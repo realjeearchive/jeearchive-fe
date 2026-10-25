@@ -1,0 +1,197 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { HierarchicalSessionData } from "../types";
+
+vi.mock("../api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../api")>();
+  return {
+    ...actual,
+    updateTestSession: vi.fn().mockResolvedValue({ success: true }),
+    submitTestSession: vi.fn().mockResolvedValue({ success: true }),
+  };
+});
+
+import { useTestEngineStore } from "../testEngineStore";
+import { updateTestSession, submitTestSession } from "../api";
+
+const FAKE_SESSION: HierarchicalSessionData = {
+  session: {
+    testId: "test-1",
+    timeLeft: 10800,
+    activeSection: null,
+    activeQuestionId: null,
+    status: "IN_PROGRESS",
+    startTime: "2026-01-01T00:00:00.000Z",
+  },
+  paper: {
+    id: "paper-1",
+    examId: "exam-1",
+    year: 2026,
+    totalMarks: 16,
+    totalDuration: 10800,
+    totalQuestions: 4,
+    exam: { name: "JEE_MAIN" },
+  },
+  Physics: {
+    SingleCorrect: [
+      {
+        id: "q1",
+        questionNumber: 1,
+        content: "Question 1",
+        subject: "Physics",
+        type: "SingleCorrect",
+        positiveMarks: 4,
+        negativeMarks: -1,
+        options: {
+          optionAtext: "A",
+          optionBtext: "B",
+          optionCtext: "C",
+          optionDtext: "D",
+        },
+      },
+      {
+        id: "q2",
+        questionNumber: 2,
+        content: "Question 2",
+        subject: "Physics",
+        type: "SingleCorrect",
+        positiveMarks: 4,
+        negativeMarks: -1,
+        options: {
+          optionAtext: "A",
+          optionBtext: "B",
+          optionCtext: "C",
+          optionDtext: "D",
+        },
+      },
+    ],
+    Integer: [
+      {
+        id: "q3",
+        questionNumber: 3,
+        content: "Question 3",
+        subject: "Physics",
+        type: "Integer",
+        positiveMarks: 4,
+        negativeMarks: 0,
+      },
+      {
+        id: "q4",
+        questionNumber: 4,
+        content: "Question 4",
+        subject: "Physics",
+        type: "Integer",
+        positiveMarks: 4,
+        negativeMarks: 0,
+      },
+    ],
+  },
+};
+
+const initialState = useTestEngineStore.getState();
+
+beforeEach(() => {
+  useTestEngineStore.setState(initialState, true);
+  localStorage.clear();
+  vi.clearAllMocks();
+});
+
+describe("initFromBackendSession", () => {
+  it("initializes the store from a hierarchical session", () => {
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+    const state = useTestEngineStore.getState();
+
+    expect(state.isInitialized).toBe(true);
+    expect(state.sections).toHaveLength(2);
+    expect(state.sections.map((s) => s.label)).toEqual([
+      "Physics - Section A (MCQ)",
+      "Physics - Section B (Numerical)",
+    ]);
+
+    const firstQuestionId = state.sections[0].questions[0].id;
+    expect(state.activeQuestionId).toBe(firstQuestionId);
+    expect(state.questionsById[firstQuestionId].status).toBe("notAnswered");
+    expect(state.questionsById[firstQuestionId].isVisited).toBe(true);
+  });
+});
+
+describe("selectOption", () => {
+  beforeEach(() => {
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+  });
+
+  it("replaces the selection for a single-correct question", () => {
+    useTestEngineStore.getState().selectOption("q1", "A");
+    useTestEngineStore.getState().selectOption("q1", "B");
+    expect(useTestEngineStore.getState().questionsById["q1"].selectedOptionIds).toEqual(["B"]);
+  });
+
+  it("toggles the selection for a multi-correct question", () => {
+    useTestEngineStore.setState((state) => ({
+      sections: state.sections.map((s) => ({
+        ...s,
+        questions: s.questions.map((q) => (q.id === "q1" ? { ...q, kind: "multi" as const } : q)),
+      })),
+    }));
+
+    useTestEngineStore.getState().selectOption("q1", "A");
+    expect(useTestEngineStore.getState().questionsById["q1"].selectedOptionIds).toEqual(["A"]);
+
+    useTestEngineStore.getState().selectOption("q1", "B");
+    expect(useTestEngineStore.getState().questionsById["q1"].selectedOptionIds).toEqual(["A", "B"]);
+
+    useTestEngineStore.getState().selectOption("q1", "A");
+    expect(useTestEngineStore.getState().questionsById["q1"].selectedOptionIds).toEqual(["B"]);
+  });
+
+  it("sets the numeric answer for a numerical question", () => {
+    useTestEngineStore.getState().selectOption("q3", "42");
+    expect(useTestEngineStore.getState().questionsById["q3"].numericAnswer).toBe("42");
+  });
+});
+
+describe("syncWithServer / buildPayload", () => {
+  beforeEach(() => {
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+  });
+
+  it("sends only changed questions plus the active question on auto-sync", async () => {
+    useTestEngineStore.getState().selectOption("q2", "A");
+    await useTestEngineStore.getState().syncWithServer();
+
+    expect(updateTestSession).toHaveBeenCalledTimes(1);
+    const payload = (updateTestSession as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    const syncedIds = Object.keys(payload.questionsById);
+
+    // q1 is the active (first) question; q2 was just changed.
+    expect(syncedIds.sort()).toEqual(["q1", "q2"]);
+  });
+
+  it("still re-syncs the active question on the next call even with no new changes", async () => {
+    // Current behaviour: `activeQuestionId` is unconditionally added to the
+    // sync set, so idsToSync is never empty while a question is active -
+    // buildPayload only returns null when there is truly nothing to send.
+    useTestEngineStore.getState().selectOption("q2", "A");
+    await useTestEngineStore.getState().syncWithServer();
+    vi.clearAllMocks();
+
+    await useTestEngineStore.getState().syncWithServer();
+    expect(updateTestSession).toHaveBeenCalledTimes(1);
+    const payload = (updateTestSession as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(Object.keys(payload.questionsById)).toEqual(["q1"]);
+  });
+});
+
+describe("submitTest", () => {
+  beforeEach(() => {
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+  });
+
+  it("sends every question, not just changed ones", async () => {
+    useTestEngineStore.getState().selectOption("q2", "A");
+    await useTestEngineStore.getState().submitTest();
+
+    expect(submitTestSession).toHaveBeenCalledTimes(1);
+    const payload = (submitTestSession as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(Object.keys(payload.questionsById).sort()).toEqual(["q1", "q2", "q3", "q4"]);
+  });
+});
