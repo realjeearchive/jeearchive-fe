@@ -2,11 +2,14 @@
 
 import React, { useState, useEffect } from "react";
 import { FiX } from "react-icons/fi";
+import { useShallow } from "zustand/react/shallow";
 import styles from "./AnnouncementBar.module.css";
 import { useAnnouncementStore } from "@/store/useAnnouncementStore";
 
 export default function AnnouncementBar() {
-  const { banner, fetchBanner } = useAnnouncementStore();
+  const { banner, fetchBanner } = useAnnouncementStore(
+    useShallow((s) => ({ banner: s.banner, fetchBanner: s.fetchBanner }))
+  );
   const [isVisible, setIsVisible] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
 

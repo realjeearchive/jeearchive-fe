@@ -12,7 +12,7 @@ import { useSingleTestStore } from "@/store/useSingleTestStore";
 import { transformSingleTestData } from "@/features/analytics/singleTestTransformer";
 
 export const OverviewTab = () => {
-  const { data } = useSingleTestStore();
+  const data = useSingleTestStore((s) => s.data);
   const uiData = transformSingleTestData(data);
 
   if (!uiData) return null;

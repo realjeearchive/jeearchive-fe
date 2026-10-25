@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 import styles from "./analyticsPage.module.css";
 import AnalyticsHeader, {
   TimeRange,
@@ -60,7 +61,17 @@ export function AnalyticsPageClient() {
     setLoading,
     setError,
     isNewUser,
-  } = useAnalyticsStore();
+  } = useAnalyticsStore(
+    useShallow((s) => ({
+      rawAnalytics: s.rawAnalytics,
+      isLoading: s.isLoading,
+      error: s.error,
+      setAnalyticsData: s.setAnalyticsData,
+      setLoading: s.setLoading,
+      setError: s.setError,
+      isNewUser: s.isNewUser,
+    }))
+  );
 
   const { isRateLimited } = useRateLimitStore();
 

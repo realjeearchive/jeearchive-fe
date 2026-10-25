@@ -6,7 +6,7 @@ import styles from "./RateLimitModal.module.css";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
 
 export const RateLimitModal = () => {
-  const { isRateLimited } = useRateLimitStore();
+  const isRateLimited = useRateLimitStore((s) => s.isRateLimited);
 
   if (!isRateLimited) return null;
 

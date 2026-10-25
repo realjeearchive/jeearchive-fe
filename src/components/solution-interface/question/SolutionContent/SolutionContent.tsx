@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import styles from "./SolutionContent.module.css";
 import parse, { DOMNode, Element, HTMLReactParserOptions } from "html-react-parser";
 import Latex from "@/components/testPlayer/Latex/Latex";
@@ -12,41 +12,46 @@ interface SolutionContentProps {
   images?: string[];
 }
 
-export const SolutionContent = ({
+const parserOptions: HTMLReactParserOptions = {
+  replace: (domNode: DOMNode) => {
+    if (domNode.type === "text") {
+      if (domNode.data && domNode.data.trim() !== "") {
+        return <Latex>{domNode.data}</Latex>;
+      }
+    }
+
+    if (domNode.type === "tag") {
+      const element = domNode as Element;
+      if (element.name === "img") {
+        const { src, alt, width, height } = element.attribs;
+        return (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt={alt || "Solution diagram or figure"}
+            width={width}
+            height={height}
+            className={styles.parsedImage}
+            loading="lazy"
+            decoding="async"
+          />
+        );
+      }
+    }
+  },
+};
+
+export const SolutionContent = React.memo(({
   solutionText,
   videoUrl,
   images,
 }: SolutionContentProps) => {
   const [showVideo, setShowVideo] = useState(false);
 
-  const parserOptions: HTMLReactParserOptions = {
-    replace: (domNode: DOMNode) => {
-      if (domNode.type === "text") {
-        if (domNode.data && domNode.data.trim() !== "") {
-          return <Latex>{domNode.data}</Latex>;
-        }
-      }
-
-      if (domNode.type === "tag") {
-        const element = domNode as Element;
-        if (element.name === "img") {
-          const { src, alt, width, height } = element.attribs;
-          return (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={src}
-              alt={alt || "Solution diagram or figure"}
-              width={width}
-              height={height}
-              className={styles.parsedImage}
-              loading="lazy"
-              decoding="async"
-            />
-          );
-        }
-      }
-    },
-  };
+  const parsedContent = useMemo(
+    () => (solutionText ? parse(sanitizeHtml(solutionText), parserOptions) : null),
+    [solutionText]
+  );
 
   return (
     <section
@@ -70,7 +75,7 @@ export const SolutionContent = ({
       </div>
 
       <div className={styles.body}>
-        {solutionText ? parse(sanitizeHtml(solutionText), parserOptions) : null}
+        {parsedContent}
         {images && images.length > 0 && (
           <div className={styles.imageGrid}>
             {images.map((src, idx) => (
@@ -92,4 +97,5 @@ export const SolutionContent = ({
       )}
     </section>
   );
-};
+});
+SolutionContent.displayName = "SolutionContent";

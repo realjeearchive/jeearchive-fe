@@ -28,7 +28,7 @@ interface SolutionHeaderProps {
   activeTab: "question" | "solution" | "history";
   onTabChange: (tab: "question" | "solution" | "history") => void;
   isCurrentQuestionSubmitted: boolean;
-  timer?: string;
+  timerSlot?: React.ReactNode;
   isTimerRunning?: boolean;
   onToggleTimer?: () => void;
   marksPos?: number;
@@ -50,7 +50,7 @@ export const SolutionHeader = ({
   activeTab,
   onTabChange,
   isCurrentQuestionSubmitted,
-  timer,
+  timerSlot,
   isTimerRunning,
   onToggleTimer,
   marksPos,
@@ -192,9 +192,9 @@ export const SolutionHeader = ({
                 onClick={onToggleTimer}
                 className={`${styles.timerBlock} ${!isTimerRunning ? styles.timerPaused : ""}`}
                 title={isTimerRunning ? "Pause Timer" : "Start Timer"}
-                aria-label={`${isTimerRunning ? "Pause" : "Start"} timer, current time ${timer || "00:00"}`}
+                aria-label={`${isTimerRunning ? "Pause" : "Start"} timer`}
               >
-                <span>{timer || "00:00"}</span>
+                <span>{timerSlot ?? "00:00"}</span>
                 {isTimerRunning ? <FiPauseCircle size={16} aria-hidden="true" /> : <FiPlayCircle size={16} aria-hidden="true" />}
               </button>
 

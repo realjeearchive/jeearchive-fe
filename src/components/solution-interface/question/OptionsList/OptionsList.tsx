@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import styles from "./OptionsList.module.css";
 import { FiCheck } from "react-icons/fi";
 import parse, { DOMNode, Element, HTMLReactParserOptions } from "html-react-parser";
@@ -20,42 +20,47 @@ interface OptionsListProps {
   userAnswer?: string[] | null;
 }
 
-export const OptionsList = ({
+const parserOptions: HTMLReactParserOptions = {
+  replace: (domNode: DOMNode) => {
+    if (domNode.type === "text") {
+      if (domNode.data && domNode.data.trim() !== "") {
+        return <Latex>{domNode.data}</Latex>;
+      }
+    }
+    if (domNode.type === "tag") {
+      const element = domNode as Element;
+      if (element.name === "img") {
+        const { src, alt, width, height } = element.attribs;
+        return (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt={alt || "Option related image"}
+            width={width}
+            height={height}
+            className={styles.parsedImage}
+            loading="lazy"
+            decoding="async"
+          />
+        );
+      }
+    }
+  },
+};
+
+export const OptionsList = React.memo(({
   options,
   correctAnswer,
   userAnswer,
 }: OptionsListProps) => {
-  const parserOptions: HTMLReactParserOptions = {
-    replace: (domNode: DOMNode) => {
-      if (domNode.type === "text") {
-        if (domNode.data && domNode.data.trim() !== "") {
-          return <Latex>{domNode.data}</Latex>;
-        }
-      }
-      if (domNode.type === "tag") {
-        const element = domNode as Element;
-        if (element.name === "img") {
-          const { src, alt, width, height } = element.attribs;
-          return (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={src}
-              alt={alt || "Option related image"}
-              width={width}
-              height={height}
-              className={styles.parsedImage}
-              loading="lazy"
-              decoding="async"
-            />
-          );
-        }
-      }
-    },
-  };
+  const parsedTexts = useMemo(
+    () => options.map((opt) => (opt.text ? parse(sanitizeHtml(opt.text), parserOptions) : null)),
+    [options]
+  );
 
   return (
     <fieldset className={styles.grid} aria-label="Answer options">
-      {options.map((opt) => {
+      {options.map((opt, index) => {
         const isCorrect = correctAnswer.includes(opt.id);
         const isUserSelected = userAnswer ? userAnswer.includes(opt.id) : false;
 
@@ -84,7 +89,7 @@ export const OptionsList = ({
 
             <div className={styles.contentWrapper}>
               <div className={styles.text}>
-                {opt.text ? parse(sanitizeHtml(opt.text), parserOptions) : null}
+                {parsedTexts[index]}
               </div>
 
               {opt.imageUrl && (
@@ -112,4 +117,5 @@ export const OptionsList = ({
       })}
     </fieldset>
   );
-};
+});
+OptionsList.displayName = "OptionsList";

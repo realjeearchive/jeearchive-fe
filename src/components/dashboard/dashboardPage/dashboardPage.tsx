@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
+import { useShallow } from "zustand/react/shallow";
 import styles from "./dashboardPage.module.css";
 
 import DashboardHeader, {
@@ -53,7 +54,17 @@ export default function DashboardPage() {
     setLoading,
     setError,
     isNewUser,
-  } = useDashboardStore();
+  } = useDashboardStore(
+    useShallow((s) => ({
+      rawReport: s.rawReport,
+      isLoading: s.isLoading,
+      error: s.error,
+      setDashboardData: s.setDashboardData,
+      setLoading: s.setLoading,
+      setError: s.setError,
+      isNewUser: s.isNewUser,
+    }))
+  );
 
   const { isRateLimited } = useRateLimitStore();
 

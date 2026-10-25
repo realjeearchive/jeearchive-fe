@@ -7,6 +7,7 @@ import { PiSidebar, PiDiscordLogo, PiFireFill, PiFire } from "react-icons/pi";
 import { IoChevronBack, IoChevronForward, IoCalendarOutline, IoTimeOutline } from "react-icons/io5";
 import { FiBell, FiTarget } from "react-icons/fi";
 import { useRouter, usePathname } from "next/navigation";
+import { useShallow } from "zustand/react/shallow";
 import { useUserStore } from "@/store";
 import { useStreakStore } from "@/store/useStreakStore";
 
@@ -62,10 +63,24 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
   const pathname = usePathname();
   const profile = useUserStore((s) => s.profile);
   
-  const { streak, loadStreak, isPopupOpen, setPopupOpen } = useStreakStore();
+  const { streak, loadStreak, isPopupOpen, setPopupOpen } = useStreakStore(
+    useShallow((s) => ({
+      streak: s.streak,
+      loadStreak: s.loadStreak,
+      isPopupOpen: s.isPopupOpen,
+      setPopupOpen: s.setPopupOpen,
+    }))
+  );
 
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
-  const { notifications, unreadCount, loadNotifications, markAsRead } = useNotificationStore();
+  const { notifications, unreadCount, loadNotifications, markAsRead } = useNotificationStore(
+    useShallow((s) => ({
+      notifications: s.notifications,
+      unreadCount: s.unreadCount,
+      loadNotifications: s.loadNotifications,
+      markAsRead: s.markAsRead,
+    }))
+  );
 
   const [renderTick, setRenderTick] = useState(0);
   const previousPathnameRef = useRef(pathname);

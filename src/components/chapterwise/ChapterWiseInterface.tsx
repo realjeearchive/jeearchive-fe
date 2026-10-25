@@ -2,6 +2,7 @@
 
 import React, { useMemo, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useShallow } from "zustand/react/shallow";
 import { useChapterPracticeStore } from "@/store/useChapterPracticeStore";
 import { fetchQuestionAttempts, ChapterAttempt, QuestionAttemptsResponse } from "@/features/chapterWise/api";
 
@@ -81,6 +82,12 @@ const formatTime = (seconds: number) => {
   return `${m}m ${s}s`;
 };
 
+// Isolated so the per-second tick only re-renders this span, not the whole header.
+const PracticeTimer = ({ questionId }: { questionId: string }) => {
+  const seconds = useChapterPracticeStore((s) => s.questionTimes[questionId] || 0);
+  return <>{formatTime(seconds)}</>;
+};
+
 export const ChapterWiseInterface = ({
   questions: rawQuestions,
   chapterName,
@@ -96,7 +103,6 @@ export const ChapterWiseInterface = ({
     activeQuestionId,
     userAnswers,
     submissions,
-    questionTimes,
     initStore,
     setActiveQuestionId,
     selectOption,
@@ -106,7 +112,22 @@ export const ChapterWiseInterface = ({
     toggleTimer,
     bookmarkedQuestions,
     toggleBookmark,
-  } = useChapterPracticeStore();
+  } = useChapterPracticeStore(
+    useShallow((s) => ({
+      activeQuestionId: s.activeQuestionId,
+      userAnswers: s.userAnswers,
+      submissions: s.submissions,
+      initStore: s.initStore,
+      setActiveQuestionId: s.setActiveQuestionId,
+      selectOption: s.selectOption,
+      submitAnswer: s.submitAnswer,
+      incrementTime: s.incrementTime,
+      isTimerRunning: s.isTimerRunning,
+      toggleTimer: s.toggleTimer,
+      bookmarkedQuestions: s.bookmarkedQuestions,
+      toggleBookmark: s.toggleBookmark,
+    }))
+  );
 
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
   
@@ -250,7 +271,6 @@ export const ChapterWiseInterface = ({
     );
 
   const hasSelectedOption = !!localUserAnswer;
-  const currentTimeSpent = questionTimes[activeQuestionId] || 0;
 
   const actualCorrectAnswer = Array.isArray(currentQuestion?.correctAnswer)
     ? currentQuestion.correctAnswer[0]
@@ -322,7 +342,7 @@ export const ChapterWiseInterface = ({
         questionStatus: "answered",
         isCorrect: isCorrect,
         marksObtained: isCorrect ? currentQuestion.meta.marksPos : -currentQuestion.meta.marksNeg,
-        timeSpent: questionTimes[activeQuestionId] || 0,
+        timeSpent: useChapterPracticeStore.getState().questionTimes[activeQuestionId] || 0,
         userAnswer: Array.isArray(localUserAnswer) ? localUserAnswer : [localUserAnswer as string],
         created_at: new Date().toISOString(),
         isAnalyzed: false,
@@ -439,7 +459,7 @@ export const ChapterWiseInterface = ({
           activeTab={activeTab as "question" | "solution" | "history"}
           onTabChange={setActiveTab}
           isCurrentQuestionSubmitted={sessionSolved[activeQuestionId] !== undefined}
-          timer={formatTime(currentTimeSpent)}
+          timerSlot={<PracticeTimer questionId={activeQuestionId} />}
           isTimerRunning={isTimerRunning}
           onToggleTimer={toggleTimer}
           marksPos={currentQuestion.meta.marksPos}

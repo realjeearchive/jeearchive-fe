@@ -3,6 +3,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useShallow } from "zustand/react/shallow";
 
 import { SolutionLayout } from "@/components/solution-interface/layout/SolutionLayout";
 import { SolutionHeader } from "@/components/solution-interface/layout/SolutionHeader";
@@ -31,9 +32,23 @@ interface SolutionPageClientProps {
 export function SolutionPageClient({ testId }: SolutionPageClientProps) {
   const router = useRouter();
 
-  const { rawSolutionData, isLoading, error, fetchData, clearData } =
-    useSolutionStore();
-  const { bookmarks, fetchBookmarks, addBookmark, removeBookmark } = useBookmarkStore();
+  const { rawSolutionData, isLoading, error, fetchData, clearData } = useSolutionStore(
+    useShallow((s) => ({
+      rawSolutionData: s.rawSolutionData,
+      isLoading: s.isLoading,
+      error: s.error,
+      fetchData: s.fetchData,
+      clearData: s.clearData,
+    }))
+  );
+  const { bookmarks, fetchBookmarks, addBookmark, removeBookmark } = useBookmarkStore(
+    useShallow((s) => ({
+      bookmarks: s.bookmarks,
+      fetchBookmarks: s.fetchBookmarks,
+      addBookmark: s.addBookmark,
+      removeBookmark: s.removeBookmark,
+    }))
+  );
   const TEST_DATA = useMemo(
     () => transformSolutionData(rawSolutionData),
     [rawSolutionData]
