@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: false, // <-- Add this right here
   poweredByHeader: false,
   compiler: { removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false },
+  images: { formats: ["image/avif", "image/webp"] },
   async headers() { return [{ source: "/:path*", headers: securityHeaders }]; },
 };
 

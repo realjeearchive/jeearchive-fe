@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/carousel"
 import { LazyMotion, domAnimation, m as motion } from "framer-motion"
 import Image from "next/image"
-import ExamInterfaceImage from '@/assets/image/test-player.png';
+import ExamInterfaceImage from '@/assets/image/test-player.webp';
 import {
   TrendingDown,
   Search,

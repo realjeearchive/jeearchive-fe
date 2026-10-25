@@ -14,7 +14,7 @@ import { PaperStructure } from "@/components/testInstructions/PaperStructure/Pap
 import { BottomConsentBar } from "@/components/testInstructions/BottomConsentBar/BottomConsentBar";
 // Ensure this path matches your file structure exactly
 import layoutStyles from "./testOverview.module.css"; 
-import instructionsLegend from "@/assets/image/instructions.png";
+import instructionsLegend from "@/assets/image/instructions.webp";
 
 interface Props {
   summaryTitle: string;
