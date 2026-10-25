@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HierarchicalSessionData } from "../types";
 
 vi.mock("../api", async (importOriginal) => {
@@ -193,5 +193,28 @@ describe("submitTest", () => {
     expect(submitTestSession).toHaveBeenCalledTimes(1);
     const payload = (submitTestSession as ReturnType<typeof vi.fn>).mock.calls[0][0];
     expect(Object.keys(payload.questionsById).sort()).toEqual(["q1", "q2", "q3", "q4"]);
+  });
+});
+
+describe("tickTimer autosave", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+  });
+
+  afterEach(() => {
+    useTestEngineStore.getState().stopTimer();
+    vi.useRealTimers();
+  });
+
+  it("auto-syncs once every 2 minutes via the single store-driven timer", async () => {
+    // 300 crosses exactly one multiple of 120 (-> 240, at tick 60) within the
+    // next 121 ticks; the next one (120) lands at tick 180, outside the window.
+    useTestEngineStore.setState({ timeLeftSeconds: 300 });
+    useTestEngineStore.getState().startTimer();
+
+    await vi.advanceTimersByTimeAsync(121_000);
+
+    expect(updateTestSession).toHaveBeenCalledTimes(1);
   });
 });

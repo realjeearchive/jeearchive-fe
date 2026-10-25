@@ -24,7 +24,6 @@ import styles from "./TestPlayerLayout.module.css";
 
 export function TestPlayerLayout() {
   const {
-    testId,
     title,
     sections,
     activeSectionId,
@@ -35,12 +34,10 @@ export function TestPlayerLayout() {
     saveAndNext,
     clearResponse,
     markForReview,
-    syncWithServer,
     startTimer,
     stopTimer,
   } = useTestEngineStore(
     useShallow((s) => ({
-      testId: s.testId,
       title: s.title,
       sections: s.sections,
       activeSectionId: s.activeSectionId,
@@ -51,7 +48,6 @@ export function TestPlayerLayout() {
       saveAndNext: s.saveAndNext,
       clearResponse: s.clearResponse,
       markForReview: s.markForReview,
-      syncWithServer: s.syncWithServer,
       startTimer: s.startTimer,
       stopTimer: s.stopTimer,
     }))
@@ -61,15 +57,6 @@ export function TestPlayerLayout() {
   const { cursorTrailEnabled } = useTestPlayerAccessibility();
   const [isMobile, setIsMobile] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  // OPTIMIZED: 2 Minute Sync Interval
-  useEffect(() => {
-    if (!isInitialized || !testId) return;
-    const syncInterval = setInterval(() => {
-      syncWithServer();
-    }, 120000);
-    return () => clearInterval(syncInterval);
-  }, [isInitialized, testId, syncWithServer]);
 
   // Centralized timer logic using the store's built-in actions
   useEffect(() => {
