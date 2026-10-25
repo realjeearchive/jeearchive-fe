@@ -43,3 +43,6 @@ next-env.d.ts
 
 # OpenNext build output
 .open-next/
+
+# Local audit report (never commit)
+FRONTEND_AUDIT.md
