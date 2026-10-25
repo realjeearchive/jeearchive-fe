@@ -80,6 +80,10 @@
   border-bottom: 1px solid var(--border-divider);
 }
 
+.inputRow:has(.input:focus-visible) {
+  border-bottom-color: var(--color-brand-primary);
+}
+
 .inputIcon {
   color: var(--icon-idle);
   flex-shrink: 0;

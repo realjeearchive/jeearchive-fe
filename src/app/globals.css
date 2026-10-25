@@ -75,6 +75,11 @@ body {
   font-family: 'jeearchive-login-font', sans-serif;
 }
 
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
 
 /* ========================================================= */
 /* 3. GLOBAL VARIABLES (:root)                               */

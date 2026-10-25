@@ -136,7 +136,7 @@
 
 .editInput {
   background: transparent;
-  border: none; 
+  border: none;
   color: var(--text-primary);
   padding: 0;
   font-size: var(--text-sm);
@@ -144,6 +144,10 @@
   width: 100%;
   outline: none;
   font-family: inherit;
+}
+
+.editInput:focus-visible {
+  box-shadow: 0 2px 0 0 var(--color-brand-primary);
 }
 
 .editInput::placeholder {
