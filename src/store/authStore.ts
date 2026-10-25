@@ -23,6 +23,17 @@ interface AuthState {
 const withDevtools: typeof devtools =
   process.env.NODE_ENV === "development" ? devtools : ((f) => f) as typeof devtools;
 
+// Not a security boundary - the API still enforces auth. This lets edge
+// middleware (which can't see the cross-origin API's refresh cookie) know
+// whether to redirect logged-out visitors before any JS runs.
+const setSessionHint = (on: boolean) => {
+  if (typeof document === "undefined") return;
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = on
+    ? `ja_session=1; Path=/; Max-Age=2592000; SameSite=Lax${secure}`
+    : `ja_session=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+};
+
 export const useAuthStore = create<AuthState>()(
   withDevtools((set, get) => ({
     accessToken: null,
@@ -34,6 +45,8 @@ export const useAuthStore = create<AuthState>()(
       set({ accessToken: token });
 
       if (!token) return;
+
+      setSessionHint(true);
 
       try {
         const payload = jwtDecode<AccessTokenPayload>(token);
@@ -69,6 +82,7 @@ export const useAuthStore = create<AuthState>()(
       } catch {
         // If refresh fails, clear token but mark as initialized so we don't loop
         set({ accessToken: null });
+        setSessionHint(false);
       } finally {
         set({ initialized: true, isLoading: false });
       }
@@ -81,6 +95,7 @@ export const useAuthStore = create<AuthState>()(
         initialized: true,
         hasLoggedOut: true,
       });
+      setSessionHint(false);
       void import("@/lib/clearUserData").then((m) => m.clearUserData());
     },
   }))
