@@ -67,6 +67,18 @@ export function TestPlayerLayout() {
     };
   }, [isInitialized, startTimer, stopTimer]);
 
+  // Flush any unsynced answers before the tab goes away, so a background
+  // tab switch or close doesn't lose answers that would otherwise wait for
+  // the next 2-minute autosave.
+  useEffect(() => {
+    if (!isInitialized) return;
+    const flush = () => { if (document.visibilityState === "hidden") useTestEngineStore.getState().syncWithServer(); };
+    const onPageHide = () => useTestEngineStore.getState().syncWithServer();
+    document.addEventListener("visibilitychange", flush);
+    window.addEventListener("pagehide", onPageHide);
+    return () => { document.removeEventListener("visibilitychange", flush); window.removeEventListener("pagehide", onPageHide); };
+  }, [isInitialized]);
+
   useEffect(() => {
     const checkScreen = () => {
       const mobile = window.innerWidth < 900;

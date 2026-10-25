@@ -218,3 +218,46 @@ describe("tickTimer autosave", () => {
     expect(updateTestSession).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("in-flight sync safety", () => {
+  beforeEach(() => {
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+  });
+
+  it("keeps changes made while a sync is in flight", async () => {
+    let resolveSync!: () => void;
+    (updateTestSession as ReturnType<typeof vi.fn>).mockImplementationOnce(
+      () => new Promise<void>((resolve) => { resolveSync = resolve; })
+    );
+
+    useTestEngineStore.getState().selectOption("q1", "A");
+    const syncPromise = useTestEngineStore.getState().syncWithServer();
+
+    // A new edit arrives while the first sync is still in flight.
+    useTestEngineStore.getState().selectOption("q2", "B");
+
+    resolveSync();
+    await syncPromise;
+
+    expect(useTestEngineStore.getState().changedQuestionIds.has("q2")).toBe(true);
+  });
+
+  it("puts ids back on sync failure, merged with anything changed meanwhile", async () => {
+    let rejectSync!: (err: Error) => void;
+    (updateTestSession as ReturnType<typeof vi.fn>).mockImplementationOnce(
+      () => new Promise<void>((_, reject) => { rejectSync = reject; })
+    );
+
+    useTestEngineStore.getState().selectOption("q1", "A");
+    const syncPromise = useTestEngineStore.getState().syncWithServer();
+
+    useTestEngineStore.getState().selectOption("q2", "B");
+
+    rejectSync(new Error("network down"));
+    await syncPromise;
+
+    const changed = useTestEngineStore.getState().changedQuestionIds;
+    expect(changed.has("q1")).toBe(true);
+    expect(changed.has("q2")).toBe(true);
+  });
+});

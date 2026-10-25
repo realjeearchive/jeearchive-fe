@@ -27,6 +27,7 @@ export interface SavedSessionData {
 
 interface TestEngineState {
   isInitialized: boolean;
+  isSyncing: boolean;
   testId: string | null;
   paperId: string | null; 
   title: string;
@@ -265,6 +266,7 @@ function moveToNextQuestion(get: StoreApi<TestEngineState>['getState'], set: Sto
 export const useTestEngineStore = create<TestEngineState>()(
   devtools((set, get) => ({
     isInitialized: false,
+    isSyncing: false,
     testId: null,
     paperId: null,
     title: "",
@@ -330,8 +332,7 @@ export const useTestEngineStore = create<TestEngineState>()(
       }
 
       if (initialQ && qMap[initialQ]?.status === "notVisited") {
-          qMap[initialQ].status = "notAnswered" as QuestionStatus;
-          qMap[initialQ].isVisited = true;
+          qMap[initialQ] = { ...qMap[initialQ], status: "notAnswered" as QuestionStatus, isVisited: true };
       }
 
       // 🔥 FIXED: Calculate the banner text exactly once here
@@ -374,16 +375,21 @@ export const useTestEngineStore = create<TestEngineState>()(
 
     syncWithServer: async () => {
       const state = get();
+      if (state.isSyncing) return;
       const payload = buildPayload(state, "IN_PROGRESS");
-      
       if (!payload) return;
 
+      const pendingIds = state.changedQuestionIds;
+      set({ changedQuestionIds: new Set(), isSyncing: true }); // new edits go into a fresh set
       try {
         console.info(`[TestEngine] Auto-syncing ${Object.keys(payload.questionsById).length} changed questions...`);
         await updateTestSession(payload);
-        set({ changedQuestionIds: new Set() });
       } catch (err) {
+        // put the unsent ids back, merged with anything changed meanwhile
+        set((s) => ({ changedQuestionIds: new Set([...pendingIds, ...s.changedQuestionIds]) }));
         console.error("[TestEngine] Auto-sync failed:", err);
+      } finally {
+        set({ isSyncing: false });
       }
     },
 
@@ -400,8 +406,7 @@ export const useTestEngineStore = create<TestEngineState>()(
         const newChanges = new Set(state.changedQuestionIds);
         
         if (newQs[questionId].status === "notVisited") {
-          newQs[questionId].status = "notAnswered" as QuestionStatus;
-          newQs[questionId].isVisited = true;
+          newQs[questionId] = { ...newQs[questionId], status: "notAnswered" as QuestionStatus, isVisited: true };
           newChanges.add(questionId);
         }
 
