@@ -5,6 +5,7 @@ import styles from "./OptionsList.module.css";
 import { FiCheck } from "react-icons/fi";
 import parse, { DOMNode, Element, HTMLReactParserOptions } from "html-react-parser";
 import Latex from "@/components/testPlayer/Latex/Latex";
+import { sanitizeHtml } from "@/features/questions/sanitize";
 
 export interface Option {
   id: string;
@@ -46,12 +47,15 @@ export const OptionsList = ({
       if (domNode.type === "tag") {
         const element = domNode as Element;
         if (element.name === "img") {
+          const { src, alt, width, height } = element.attribs;
           return (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              {...element.attribs}
+              src={src}
+              alt={alt || "Option related image"}
+              width={width}
+              height={height}
               className={styles.parsedImage}
-              alt={element.attribs.alt || "Option related image"}
               loading="lazy"
               decoding="async"
             />
@@ -121,7 +125,7 @@ export const OptionsList = ({
 
             <div className={styles.contentWrapper}>
               <div className={styles.text}>
-                {opt.text ? parse(opt.text, parserOptions) : null}
+                {opt.text ? parse(sanitizeHtml(opt.text), parserOptions) : null}
               </div>
             </div>
 

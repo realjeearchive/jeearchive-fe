@@ -7,6 +7,7 @@ import { sortQuestions } from "@/features/chapterWise/utils";
 import Styles from "./ChapterDashboard.module.css";
 
 import Latex from "@/components/testPlayer/Latex/Latex";
+import { htmlToText } from "@/features/questions/sanitize";
 import {
   Play,
   Check,
@@ -94,39 +95,14 @@ function getSubjectIconClass(subject: string) {
 // ─── THE FIX: Safely parse HTML without destroying LaTeX ────────────────────
 const prepareForPreview = (html: string) => {
   if (!html) return "";
-  
-  let text = html;
 
-  if (typeof window !== "undefined") {
-    // We add spaces around block elements so words don't get squished together
-    const preProcessed = html
-      .replace(/<br\s*\/?>/gi, " ")
-      .replace(/<\/p>|<\/div>|<\/li>/gi, " ");
-      
-    // Safely parse the HTML to strip tags and decode entities (e.g. &gt; becomes >)
-    const tempDiv = document.createElement("div");
-    tempDiv.innerHTML = preProcessed;
-    text = tempDiv.textContent || tempDiv.innerText || "";
-  } else {
-    // SSR Fallback (Basic regex replacing)
-    text = text
-      .replace(/<br\s*\/?>/gi, " ")
-      .replace(/<\/p>|<\/div>|<\/li>/gi, " ")
-      .replace(/<[^>]*>?/gm, " ")
-      .replace(/&nbsp;/g, " ")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&amp;/g, "&");
-  }
+  let text = htmlToText(html);
 
-  // Clean up extra spaces
-  text = text.replace(/\s+/g, " ").trim();
-  
   // Convert block math to inline math so it flows beautifully in a single line
   text = text.replace(/\$\$/g, "$");
   text = text.replace(/\\\[/g, "\\(");
   text = text.replace(/\\\]/g, "\\)");
-  
+
   return text;
 };
 

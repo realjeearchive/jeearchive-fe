@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import styles from "./SolutionContent.module.css";
 import parse, { DOMNode, Element, HTMLReactParserOptions } from "html-react-parser";
 import Latex from "@/components/testPlayer/Latex/Latex";
+import { sanitizeHtml } from "@/features/questions/sanitize";
 
 interface SolutionContentProps {
   solutionText: string;
@@ -27,14 +28,17 @@ export const SolutionContent = ({
       if (domNode.type === "tag") {
         const element = domNode as Element;
         if (element.name === "img") {
-          const { class: _className, src, alt, ...restAttribs } = element.attribs;
+          const { src, alt, width, height } = element.attribs;
           return (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={src}
               alt={alt || "Solution diagram or figure"}
-              className={`${styles.parsedImage} ${_className || ""}`}
-              {...restAttribs}
+              width={width}
+              height={height}
+              className={styles.parsedImage}
+              loading="lazy"
+              decoding="async"
             />
           );
         }
@@ -64,7 +68,7 @@ export const SolutionContent = ({
       </div>
 
       <div className={styles.body}>
-        {solutionText ? parse(solutionText, parserOptions) : null}
+        {solutionText ? parse(sanitizeHtml(solutionText), parserOptions) : null}
       </div>
 
       {showVideo && videoUrl && (

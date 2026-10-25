@@ -4,6 +4,7 @@ import React from "react";
 import styles from "./QuestionText.module.css";
 import parse, { DOMNode, Element, HTMLReactParserOptions } from "html-react-parser";
 import Latex from "@/components/testPlayer/Latex/Latex";
+import { sanitizeHtml } from "@/features/questions/sanitize";
 
 interface QuestionTextProps {
   content: string;
@@ -23,18 +24,17 @@ export const QuestionText = ({ content, hasImage, imageUrl }: QuestionTextProps)
       if (domNode.type === "tag") {
         const element = domNode as Element;
         if (element.name === "img") {
-          // Extract only the attributes we need, rename 'class' to avoid React warning
-          const { class: _className, src, alt, ...restAttribs } = element.attribs;
-          
+          const { src, alt, width, height } = element.attribs;
           return (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={src}
               alt={alt || "Question diagram or figure"}
-              className={`${styles.parsedImage} ${_className || ""}`}
+              width={width}
+              height={height}
+              className={styles.parsedImage}
               loading="lazy"
               decoding="async"
-              {...restAttribs}
             />
           );
         }
@@ -45,7 +45,7 @@ export const QuestionText = ({ content, hasImage, imageUrl }: QuestionTextProps)
   return (
     <div className={styles.container}>
       <div className={styles.htmlContent}>
-        {content ? parse(content, parserOptions) : null}
+        {content ? parse(sanitizeHtml(content), parserOptions) : null}
       </div>
 
       {hasImage && imageUrl && (
