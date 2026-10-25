@@ -44,5 +44,8 @@ next-env.d.ts
 # OpenNext build output
 .open-next/
 
+# Wrangler local dev state
+.wrangler/
+
 # Local audit report (never commit)
 FRONTEND_AUDIT.md
