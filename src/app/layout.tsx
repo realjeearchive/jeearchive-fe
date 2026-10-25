@@ -1,7 +1,5 @@
 import "./globals.css";
-import { AuthInitializer } from "./providers/AuthInitializer";
 import { Toaster } from "sonner";
-import RouteGuard from "@/components/auth/RouteGuard";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { GoogleAuthProviderWrapper } from "./providers/GoogleAuthProviderWrapper";
 import Script from "next/script";
@@ -55,11 +53,7 @@ export default function RootLayout({
           margin: 0,
         }}
       >
-        <AuthInitializer>
-          <GoogleAuthProviderWrapper>
-            <RouteGuard>{children}</RouteGuard>
-          </GoogleAuthProviderWrapper>
-        </AuthInitializer>
+        <GoogleAuthProviderWrapper>{children}</GoogleAuthProviderWrapper>
 
         <Toaster
           position="top-center"

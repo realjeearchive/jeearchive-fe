@@ -27,7 +27,7 @@ export function GoogleAuthButton() {
             setAccessToken(data.accessToken);
             
             toast.success('Logged in successfully.');
-            // RouteGuard will automatically handle fetching the stage and redirecting
+            // RedirectIfAuthed will automatically handle fetching the stage and redirecting
           } catch (err) {
             const message = err instanceof Error ? err.message : 'Google authentication failed';
             console.error(`[Auth: GoogleAuthButton] Login failed:`, err);

@@ -68,7 +68,7 @@ export function LoginForm() {
       
       console.info("[Auth: LoginForm] Login successful");
       toast.success('Logged in successfully.');
-      // RouteGuard will automatically handle fetching the stage and redirecting
+      // RedirectIfAuthed will automatically handle fetching the stage and redirecting
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Authentication failed';
       console.error(`[Auth: LoginForm] Login failed:`, err);
