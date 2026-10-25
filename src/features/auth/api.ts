@@ -17,7 +17,6 @@ export class ApiError extends Error {
 }
 
 let refreshPromise: Promise<string> | null = null;
-const inFlightRequests = new Map<string, Promise<Response>>();
 
 // 🚨 NEW: Global Decryption Interceptor
 async function processEncryptedResponse(response: Response): Promise<Response> {
@@ -68,7 +67,7 @@ async function processEncryptedResponse(response: Response): Promise<Response> {
   return response;
 }
 
-export async function authenticatedFetch(endpoint: string, options: RequestInit = {}): Promise<Response> {
+async function doAuthenticatedFetch(endpoint: string, options: RequestInit = {}): Promise<Response> {
   const store = useAuthStore.getState();
   const token = store.accessToken;
 
@@ -84,42 +83,48 @@ export async function authenticatedFetch(endpoint: string, options: RequestInit 
     credentials: 'include',
   };
 
-  const requestKey = `${options.method || 'GET'}:${endpoint}`;
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, config);
 
-  if (inFlightRequests.has(requestKey)) {
-    return inFlightRequests.get(requestKey)!;
+  if (response.status === 401 || response.status === 403) {
+    if (endpoint.includes('refershToken')) {
+      return response;
+    }
+
+    console.warn(`[API: Auth] 401/403 received for ${endpoint}. Attempting token refresh...`);
+    try {
+      const newToken = await getRefreshToken();
+      headers.set('Authorization', `Bearer ${newToken}`);
+      console.info(`[API: Auth] Token refreshed successfully. Retrying ${endpoint}...`);
+
+      const retryRes = await fetch(`${API_BASE_URL}${endpoint}`, { ...config, headers });
+      return processEncryptedResponse(retryRes); // 🚨 Decrypt retried requests
+    } catch (err) {
+      console.error(`[API: Auth] Token refresh failed. Logging user out.`, err);
+      store.logout();
+      return response;
+    }
   }
 
-  const fetchPromise = fetch(`${API_BASE_URL}${endpoint}`, config)
-    .then(async (response) => {
-      if (response.status === 401 || response.status === 403) {
-        if (endpoint.includes('refershToken')) {
-          return response;
-        }
+  return processEncryptedResponse(response); // 🚨 Decrypt normal requests
+}
 
-        console.warn(`[API: Auth] 401/403 received for ${endpoint}. Attempting token refresh...`);
-        try {
-          const newToken = await getRefreshToken();
-          headers.set('Authorization', `Bearer ${newToken}`);
-          console.info(`[API: Auth] Token refreshed successfully. Retrying ${endpoint}...`);
-          
-          const retryRes = await fetch(`${API_BASE_URL}${endpoint}`, { ...config, headers });
-          return processEncryptedResponse(retryRes); // 🚨 Decrypt retried requests
-        } catch (err) {
-          console.error(`[API: Auth] Token refresh failed. Logging user out.`, err);
-          store.logout();
-          return response;
-        }
-      }
-      
-      return processEncryptedResponse(response); // 🚨 Decrypt normal requests
-    })
-    .finally(() => {
-      setTimeout(() => inFlightRequests.delete(requestKey), 300);
-    });
+// Only GET requests are deduped: they're idempotent and safe to share between
+// concurrent callers. POST/PUT/DELETE always hit the network so two different
+// mutations (e.g. bookmarking two questions back-to-back) are never merged
+// into one request/response.
+const inFlightGets = new Map<string, Promise<Response>>();
 
-  inFlightRequests.set(requestKey, fetchPromise);
-  return fetchPromise;
+export async function authenticatedFetch(endpoint: string, options: RequestInit = {}): Promise<Response> {
+  const method = (options.method || 'GET').toUpperCase();
+  if (method !== 'GET') return doAuthenticatedFetch(endpoint, options);
+
+  let pending = inFlightGets.get(endpoint);
+  if (!pending) {
+    pending = doAuthenticatedFetch(endpoint, options).finally(() => inFlightGets.delete(endpoint));
+    inFlightGets.set(endpoint, pending);
+  }
+  const res = await pending;
+  return res.clone(); // each caller gets its own readable copy of the body
 }
 
 async function getRefreshToken(): Promise<string> {
