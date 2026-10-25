@@ -22,6 +22,7 @@ import {
   submitStage2Request,
   submitStage3Request,
 } from "@/features/users/api";
+import { safeRedirect } from "@/lib/safeRedirect";
 
 // --- UI OPTIONS ---
 const CATEGORIES = [
@@ -70,7 +71,7 @@ const GENDER_MAP: Record<string, string> = {
 export default function OnboardingWizard() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo") || "/dashboard";
+  const redirectTo = safeRedirect(searchParams.get("redirectTo"));
 
   const { stageNumber, setStageNumber, fetchProfile } = useUserStore();
 

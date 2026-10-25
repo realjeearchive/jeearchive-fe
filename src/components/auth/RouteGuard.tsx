@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { useUserStore } from "@/store/userStore";
 import { BrandSplashScreen } from "@/components/ui/BrandSplashScreen/BrandSplashScreen";
+import { safeRedirect } from "@/lib/safeRedirect";
 
 const PUBLIC_ROUTES = [
   "/login",
@@ -80,7 +81,7 @@ const RouteGuardInner: React.FC<{ children: React.ReactNode }> = ({ children }) 
       }
     } else {
       if (onPublic || isOnboarding) {
-        const redirectTo = searchParams.get("redirectTo") || "/dashboard";
+        const redirectTo = safeRedirect(searchParams.get("redirectTo"));
         console.info(`[Auth: RouteGuard] Fully onboarded user on public route. Redirecting to ${redirectTo}.`);
         router.replace(redirectTo);
       }

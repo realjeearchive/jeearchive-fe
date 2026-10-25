@@ -11,13 +11,14 @@ import { verifyOtpRequest, passwordEmailVerificationRequest, type VerifyOtpRespo
 
 import { useAuthStore, useUserStore } from '@/store';
 import { toast } from 'sonner';
+import { safeRedirect } from '@/lib/safeRedirect';
 
 export function VerifyEmail() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const emailFromQuery = searchParams.get('email') ?? '';
-  
-  const redirectTo = searchParams.get('redirectTo') ?? '/onboarding';
+
+  const redirectTo = safeRedirect(searchParams.get('redirectTo'), '/onboarding');
 
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
