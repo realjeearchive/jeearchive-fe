@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
- 
-import { TestSubmissionSummary } from "@/components/testPlayer/TestSubmissionSummary/TestSubmissionSummary";
+import { Suspense } from "react";
+
+import { SubmitClient } from "./SubmitClient";
+import { Loader } from "@/components/ui/loader";
 
 interface SubmitPageProps {
   params: Promise<{ examType: string; year: string; testId: string }>;
@@ -24,7 +26,13 @@ export default async function SubmitPage(props: SubmitPageProps) {
   await props.params;
   return (
     <main style={{ backgroundColor: "#fff", minHeight: "100vh" }}>
-      <TestSubmissionSummary />
+      <Suspense fallback={
+        <div className="flex h-screen items-center justify-center bg-zinc-900 text-white">
+          <Loader label="Loading your submission..." size="h-6 w-6" />
+        </div>
+      }>
+        <SubmitClient />
+      </Suspense>
     </main>
   );
 }

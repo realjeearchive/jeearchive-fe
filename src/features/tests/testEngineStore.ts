@@ -1,6 +1,7 @@
 // src/features/tests/testEngineStore.ts
 import { create, StoreApi } from "zustand";
 import { devtools } from "zustand/middleware";
+import { del as delIdb } from "idb-keyval";
 import { 
   TestSection, 
   TestQuestion, 
@@ -50,6 +51,7 @@ interface TestEngineState {
   
   createdAt: string | null;
   timerId: NodeJS.Timeout | null;
+  timeUp: boolean;
 
   // Actions
   initFromBackendSession: (data: HierarchicalSessionData) => void;
@@ -280,8 +282,9 @@ export const useTestEngineStore = create<TestEngineState>()(
     questionsById: {},
     changedQuestionIds: new Set(),
     paperMetadata: null,
-    createdAt: null, 
+    createdAt: null,
     timerId: null,
+    timeUp: false,
 
     initFromBackendSession: (data: HierarchicalSessionData) => {
       const { session, paper } = data;
@@ -531,10 +534,11 @@ export const useTestEngineStore = create<TestEngineState>()(
     },
 
     tickTimer: () => {
-      const { timeLeftSeconds, submitTest, activeSectionId, activeQuestionId, sectionTimeSpent, questionTimeSpent } = get();
-      if (timeLeftSeconds <= 0) { 
-        submitTest(); 
-        return; 
+      const { timeLeftSeconds, activeSectionId, activeQuestionId, sectionTimeSpent, questionTimeSpent } = get();
+      if (timeLeftSeconds <= 0) {
+        get().stopTimer();
+        set({ timeUp: true });
+        return;
       }
       
       const newTimeLeft = timeLeftSeconds - 1;
@@ -562,27 +566,27 @@ export const useTestEngineStore = create<TestEngineState>()(
     submitTest: async () => {
       const state = get();
       const payload = buildPayload(state, "COMPLETED");
+      if (!payload) throw new Error("No active test session to submit.");
 
       get().stopTimer();
-      
-      if (payload) {
-        try {
-            console.info(`[TestEngine] Submitting final test payload for Session: ${payload.testId}`);
-            await submitTestSession(payload);
-            console.info("[TestEngine] Test Submitted Successfully!");
-            
-            // Clean up local storage
-            if (state.testId) {
-                localStorage.removeItem(`test_progress_${state.testId}`);
-            }
-            
-            // Reset changed IDs so we don't try to sync again if something persists
-            set({ changedQuestionIds: new Set() });
-        } catch (err) {
-            console.error("[TestEngine] Final Submission failed:", err);
-            // Re-throw so the UI (TestSubmissionSummary) can catch it and show a toast
-            throw err; 
-        }
+
+      try {
+          console.info(`[TestEngine] Submitting final test payload for Session: ${payload.testId}`);
+          await submitTestSession(payload);
+          console.info("[TestEngine] Test Submitted Successfully!");
+
+          // Clean up local storage and the IndexedDB session cache
+          if (state.testId) {
+              localStorage.removeItem(`test_progress_${state.testId}`);
+              await delIdb(`test_session_${state.testId}`).catch(() => {});
+          }
+
+          // Reset changed IDs so we don't try to sync again if something persists
+          set({ changedQuestionIds: new Set() });
+      } catch (err) {
+          console.error("[TestEngine] Final Submission failed:", err);
+          // Re-throw so the UI (TestSubmissionSummary) can catch it and show a toast
+          throw err;
       }
     },
   }),

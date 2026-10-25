@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { useTestEngineStore } from "@/features/tests/testEngineStore";
 import { useShallow } from "zustand/react/shallow";
 import { useTestPlayerTheme } from "@/features/tests/useTestPlayerTheme";
@@ -36,6 +37,7 @@ export function TestPlayerLayout() {
     markForReview,
     startTimer,
     stopTimer,
+    timeUp,
   } = useTestEngineStore(
     useShallow((s) => ({
       title: s.title,
@@ -50,9 +52,11 @@ export function TestPlayerLayout() {
       markForReview: s.markForReview,
       startTimer: s.startTimer,
       stopTimer: s.stopTimer,
+      timeUp: s.timeUp,
     }))
   );
 
+  const router = useRouter();
   const { theme, setTheme } = useTestPlayerTheme();
   const { cursorTrailEnabled } = useTestPlayerAccessibility();
   const [isMobile, setIsMobile] = useState(false);
@@ -66,6 +70,13 @@ export function TestPlayerLayout() {
       stopTimer();
     };
   }, [isInitialized, startTimer, stopTimer]);
+
+  // Time's up: hand off to the submit page, which auto-submits.
+  useEffect(() => {
+    if (!timeUp) return;
+    const search = window.location.search;
+    router.replace(`${window.location.pathname}/submit${search}${search ? "&" : "?"}auto=1`);
+  }, [timeUp, router]);
 
   // Flush any unsynced answers before the tab goes away, so a background
   // tab switch or close doesn't lose answers that would otherwise wait for

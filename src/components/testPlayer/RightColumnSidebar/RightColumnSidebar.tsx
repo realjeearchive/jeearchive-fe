@@ -51,8 +51,7 @@ export function Sidebar() {
   const userName = user?.name || "Candidate";
 
   const handleSubmit = () => {
-    const currentPath = window.location.pathname;
-    router.push(`${currentPath}/submit`);
+    router.push(`${window.location.pathname}/submit${window.location.search}`); // keeps ?sid=
   };
 
   return (

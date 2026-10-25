@@ -1,19 +1,29 @@
 "use client";
 
 import { useTestEngineStore } from "@/features/tests/testEngineStore";
+import { useShallow } from "zustand/react/shallow";
 import { useDashboardStore } from "@/store/useDashboardStore";
 import { fetchDashboardData } from "@/features/dashboard/api";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import styles from "./TestSubmissionSummary.module.css";
 import { toast } from "sonner";
 
 export function TestSubmissionSummary() {
-  const { sections, questionsById, formattedBannerText, submitTest } =
-    useTestEngineStore();
+  const { sections, questionsById, formattedBannerText, submitTest } = useTestEngineStore(
+    useShallow((s) => ({
+      sections: s.sections,
+      questionsById: s.questionsById,
+      formattedBannerText: s.formattedBannerText,
+      submitTest: s.submitTest,
+    }))
+  );
   const { setDashboardData } = useDashboardStore();
   const router = useRouter();
+  const auto = useSearchParams().get("auto") === "1";
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const hasAutoSubmitted = useRef(false);
 
   const summaryData = sections.map((section) => {
     const sectionQuestions = section.questions;
@@ -43,6 +53,7 @@ export function TestSubmissionSummary() {
   const handleFinalSubmit = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
+    setSubmitError(null);
 
     try {
       await submitTest();
@@ -65,12 +76,19 @@ export function TestSubmissionSummary() {
         "[TestPlayer: Submit] Final submission failed in UI layer",
         error
       );
-      toast.error(
-        "Submission failed. Your answers are safe — please try again."
-      );
+      const message = "Submission failed. Your answers are safe — please try again.";
+      toast.error(message);
+      setSubmitError(message);
       setIsSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    if (!auto || hasAutoSubmitted.current) return;
+    hasAutoSubmitted.current = true;
+    handleFinalSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auto]);
 
   return (
     <main className={styles.pageWrapper} aria-label="Test submission summary">
@@ -111,27 +129,49 @@ export function TestSubmissionSummary() {
         </div>
 
         <div className={styles.actionSection}>
-          <p className={styles.promptText}>
-            Are you sure you wish to submit this test for marking?
-          </p>
-          <div className={styles.btnRow}>
-            <button
-              className={styles.noBtn}
-              onClick={() => router.back()}
-              disabled={isSubmitting}
-              aria-label="Go back to test paper"
-            >
-              No! Go Back to Paper
-            </button>
-            <button
-              className={styles.yesBtn}
-              onClick={handleFinalSubmit}
-              disabled={isSubmitting}
-              aria-label="Confirm test submission"
-            >
-              {isSubmitting ? "Submitting..." : "Yes! Submit the Test"}
-            </button>
-          </div>
+          {submitError ? (
+            <div role="alert" className={styles.submitErrorBox}>
+              <p className={styles.promptText}>{submitError}</p>
+              <div className={styles.btnRow}>
+                <button
+                  className={styles.yesBtn}
+                  onClick={handleFinalSubmit}
+                  disabled={isSubmitting}
+                  aria-label="Retry test submission"
+                >
+                  {isSubmitting ? "Retrying..." : "Retry submission"}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className={styles.promptText}>
+                {auto
+                  ? "Time is up. Submitting your test..."
+                  : "Are you sure you wish to submit this test for marking?"}
+              </p>
+              <div className={styles.btnRow}>
+                {!auto && (
+                  <button
+                    className={styles.noBtn}
+                    onClick={() => router.back()}
+                    disabled={isSubmitting}
+                    aria-label="Go back to test paper"
+                  >
+                    No! Go Back to Paper
+                  </button>
+                )}
+                <button
+                  className={styles.yesBtn}
+                  onClick={handleFinalSubmit}
+                  disabled={isSubmitting}
+                  aria-label="Confirm test submission"
+                >
+                  {isSubmitting ? "Submitting..." : "Yes! Submit the Test"}
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </main>

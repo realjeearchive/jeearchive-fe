@@ -196,6 +196,15 @@ describe("submitTest", () => {
   });
 });
 
+describe("submitTest on an uninitialized store", () => {
+  it("rejects loudly instead of silently doing nothing", async () => {
+    useTestEngineStore.setState(initialState, true);
+    await expect(useTestEngineStore.getState().submitTest()).rejects.toThrow(
+      "No active test session to submit."
+    );
+  });
+});
+
 describe("tickTimer autosave", () => {
   beforeEach(() => {
     vi.useFakeTimers();
