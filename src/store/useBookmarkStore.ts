@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { fetchBookmarkedQuestions, removeBookmarkApi, BookmarkedQuestion } from "@/features/bookmarks/api";
 import { toast } from "sonner";
 import { authenticatedFetch } from "@/features/auth/api";
-import { get as getIdb, set as setIdb } from "idb-keyval";
+import { cacheGet, cacheSet } from "@/lib/cache";
 
 interface BookmarkStore {
   bookmarks: BookmarkedQuestion[];
@@ -32,7 +32,7 @@ export const useBookmarkStore = create<BookmarkStore>((set, get) => ({
     let hasCachedData = false;
     
     try {
-      const cachedData = await getIdb("bookmarks_cache");
+      const cachedData = await cacheGet<BookmarkedQuestion[]>("bookmarks_cache");
       if (cachedData && Array.isArray(cachedData)) {
         hasCachedData = true;
         set({ bookmarks: cachedData, isLoading: false, error: null });
@@ -49,7 +49,7 @@ export const useBookmarkStore = create<BookmarkStore>((set, get) => ({
       const data = await fetchBookmarkedQuestions();
       set({ bookmarks: data, isLoading: false });
       try {
-        await setIdb("bookmarks_cache", data);
+        await cacheSet("bookmarks_cache", data);
       } catch (e) {
         console.error("IDB set error", e);
       }
@@ -88,7 +88,7 @@ export const useBookmarkStore = create<BookmarkStore>((set, get) => ({
       const data = await fetchBookmarkedQuestions();
       set({ bookmarks: data });
       try {
-        await setIdb("bookmarks_cache", data);
+        await cacheSet("bookmarks_cache", data);
       } catch (e) {
         console.error("IDB set error", e);
       }
@@ -107,7 +107,7 @@ export const useBookmarkStore = create<BookmarkStore>((set, get) => ({
     const optimisticBookmarks = previousBookmarks.filter((q) => q.id !== questionId);
     set({ bookmarks: optimisticBookmarks });
     try {
-      await setIdb("bookmarks_cache", optimisticBookmarks);
+      await cacheSet("bookmarks_cache", optimisticBookmarks);
     } catch (e) {
       console.error("IDB set error", e);
     }
@@ -121,7 +121,7 @@ export const useBookmarkStore = create<BookmarkStore>((set, get) => ({
       // Rollback if failed
       set({ bookmarks: previousBookmarks });
       try {
-        await setIdb("bookmarks_cache", previousBookmarks);
+        await cacheSet("bookmarks_cache", previousBookmarks);
       } catch (e) {}
     }
   }

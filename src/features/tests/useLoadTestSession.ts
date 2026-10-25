@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuthStore } from "@/store/authStore";
 import { useTestEngineStore } from "@/features/tests/testEngineStore";
 import { fetchTestSession } from "@/features/tests/api";
-import { get, set as setIdb } from "idb-keyval";
+import { cacheGet, cacheSet } from "@/lib/cache";
 import type { HierarchicalSessionData, SessionDataResponse } from "@/features/tests/types";
 
 /**
@@ -73,7 +73,7 @@ export function useLoadTestSession(sessionId: string | null) {
 
       // 1. Try to load from IndexedDB first
       try {
-        const cachedData = await get(cacheKey);
+        const cachedData = await cacheGet<HierarchicalSessionData>(cacheKey);
         if (cachedData) {
           hasCachedData = true;
           initFromBackendSession(cachedData as HierarchicalSessionData);
@@ -105,7 +105,7 @@ export function useLoadTestSession(sessionId: string | null) {
 
         // Save fresh payload to IDB
         try {
-          await setIdb(cacheKey, sessionData);
+          await cacheSet(cacheKey, sessionData);
         } catch (e) {
           console.error("[useLoadTestSession] IDB set error", e);
         }

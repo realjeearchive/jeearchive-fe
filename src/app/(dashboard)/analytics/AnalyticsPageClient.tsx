@@ -23,14 +23,14 @@ import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
 import { FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
 
-import { useAnalyticsStore } from "@/store/useAnalyticsStore";
+import { useAnalyticsStore, AnalyticsDataPayload } from "@/store/useAnalyticsStore";
 import { fetchAnalyticsData } from "@/features/analytics/api";
 import {
   transformAnalyticsData,
   TransformedAnalyticsUI,
 } from "@/features/analytics/analyticsTransformer";
 
-import { get, set as setIdb } from "idb-keyval";
+import { cacheGet, cacheSet } from "@/lib/cache";
 
 const DATA_EMPTY: TransformedAnalyticsUI = {
   global: { testsTaken: 0, avgScore: 0, accuracy: 0, avgTime: 0 },
@@ -102,7 +102,7 @@ export function AnalyticsPageClient() {
       // 1. Try to load from IndexedDB first if not in store
       if (!hasCachedData) {
         try {
-          const cachedData = await get("analytics_cache");
+          const cachedData = await cacheGet<AnalyticsDataPayload>("analytics_cache");
           if (cachedData) {
             hasCachedData = true;
             setAnalyticsData(cachedData);
@@ -124,7 +124,7 @@ export function AnalyticsPageClient() {
         if (response.success && response.data) {
           setAnalyticsData(response.data);
           try {
-            await setIdb("analytics_cache", response.data);
+            await cacheSet("analytics_cache", response.data);
           } catch (e) {
             console.error("[AnalyticsPageClient] IDB set error", e);
           }

@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { get, set } from "idb-keyval";
+import { cacheGet, cacheSet } from "@/lib/cache";
 import { fetchChapterInfo, ChapterInfoResponse, QuestionListItem } from "@/features/chapterWise/api";
 import {
   QuestionData,
@@ -150,7 +150,7 @@ export function PracticePageClient({
         const cacheKey = `chapter_info_${chapter}`;
         
         try {
-          const cachedData = await get(cacheKey);
+          const cachedData = await cacheGet<ChapterInfoResponse>(cacheKey);
           if (cachedData && isMounted) {
             hasCachedData = true;
             processAndSetQuestions(cachedData);
@@ -168,7 +168,7 @@ export function PracticePageClient({
         
         if (isMounted) {
           try {
-            await set(cacheKey, data);
+            await cacheSet(cacheKey, data);
           } catch(e) {
             console.error("IDB set error", e);
           }

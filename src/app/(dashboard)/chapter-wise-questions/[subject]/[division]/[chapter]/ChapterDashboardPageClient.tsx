@@ -19,7 +19,7 @@ interface ChapterPageClientProps {
   chapter: string;
 }
 
-import { get, set } from "idb-keyval";
+import { cacheGet, cacheSet } from "@/lib/cache";
 
 // 🔥 NEW: Utility to cleanly format slugs into Title Case just in case
 const formatSlugToTitle = (slug: string) => {
@@ -55,7 +55,7 @@ export function ChapterDashboardPageClient({
       
       try {
         // 1. Try to load from IndexedDB first
-        const cachedData = await get(cacheKey);
+        const cachedData = await cacheGet<ChapterInfoResponse>(cacheKey);
         if (cachedData && isMounted) {
           hasCachedData = true;
           setData(cachedData);
@@ -77,7 +77,7 @@ export function ChapterDashboardPageClient({
           setData(chapterData);
           // Save fresh data to IndexedDB
           try {
-            await set(cacheKey, chapterData);
+            await cacheSet(cacheKey, chapterData);
           } catch (e) {
             console.error("IDB set error", e);
           }
