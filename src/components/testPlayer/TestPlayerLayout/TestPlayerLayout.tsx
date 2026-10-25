@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { useTestEngineStore } from "@/features/tests/testEngineStore";
+import { useTestEngineStore, saveToLocal } from "@/features/tests/testEngineStore";
 import { useShallow } from "zustand/react/shallow";
 import { useTestPlayerTheme } from "@/features/tests/useTestPlayerTheme";
 import { useTestPlayerAccessibility } from "@/features/tests/useTestPlayerAccessibility";
@@ -83,8 +83,16 @@ export function TestPlayerLayout() {
   // the next 2-minute autosave.
   useEffect(() => {
     if (!isInitialized) return;
-    const flush = () => { if (document.visibilityState === "hidden") useTestEngineStore.getState().syncWithServer(); };
-    const onPageHide = () => useTestEngineStore.getState().syncWithServer();
+    const flush = () => {
+      if (document.visibilityState === "hidden") {
+        saveToLocal(useTestEngineStore.getState());
+        useTestEngineStore.getState().syncWithServer();
+      }
+    };
+    const onPageHide = () => {
+      saveToLocal(useTestEngineStore.getState());
+      useTestEngineStore.getState().syncWithServer();
+    };
     document.addEventListener("visibilitychange", flush);
     window.addEventListener("pagehide", onPageHide);
     return () => { document.removeEventListener("visibilitychange", flush); window.removeEventListener("pagehide", onPageHide); };

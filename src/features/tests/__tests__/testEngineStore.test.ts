@@ -228,6 +228,28 @@ describe("tickTimer autosave", () => {
   });
 });
 
+describe("tickTimer localStorage throttling", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+  });
+
+  afterEach(() => {
+    useTestEngineStore.getState().stopTimer();
+    vi.useRealTimers();
+  });
+
+  it("saves to localStorage at most once every 5s, not every tick", async () => {
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+    useTestEngineStore.getState().startTimer();
+
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(setItemSpy.mock.calls.length).toBeLessThanOrEqual(12);
+    setItemSpy.mockRestore();
+  });
+});
+
 describe("in-flight sync safety", () => {
   beforeEach(() => {
     useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);

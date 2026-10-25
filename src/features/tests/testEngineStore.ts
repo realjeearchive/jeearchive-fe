@@ -75,7 +75,7 @@ interface TestEngineState {
 }
 
 // --- HELPERS ---
-const saveToLocal = (state: TestEngineState) => {
+export const saveToLocal = (state: TestEngineState) => {
   if (!state.testId) return;
   const payload: SavedSessionData = {
     testId: state.testId,
@@ -94,6 +94,8 @@ const saveToLocal = (state: TestEngineState) => {
     console.warn("Failed to save progress", e);
   }
 };
+
+let lastTickSave = 0;
 
 const mapBackendStatusToFrontend = (
   att: BackendAttemptStatus
@@ -570,9 +572,14 @@ export const useTestEngineStore = create<TestEngineState>()(
         questionTimeSpent: newQuestionTimes 
       });
 
-      // Save every second so the timer and timeSpent maps are perfectly accurate 
-      // if the user refreshes without making any active selections.
-      saveToLocal(get());
+      // Throttled to once per 5s so the per-second tick doesn't hit
+      // localStorage every second; the hide/pagehide handler flushes the
+      // last few seconds immediately when the tab goes away.
+      const now = Date.now();
+      if (now - lastTickSave >= 5000) {
+        lastTickSave = now;
+        saveToLocal(get());
+      }
     },
 
     submitTest: async () => {
