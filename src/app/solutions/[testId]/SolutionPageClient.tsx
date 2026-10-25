@@ -164,6 +164,28 @@ export function SolutionPageClient({ testId }: SolutionPageClientProps) {
     );
   }
 
+  // UX guard only - the real fix is the backend not returning
+  // correctAnswer/solution for an attempt that isn't COMPLETED (SEC-002).
+  if (rawSolutionData?.session.status !== "COMPLETED") {
+    return (
+      <main
+        className="flex flex-col items-center justify-center min-h-screen text-[var(--text-secondary)] bg-[var(--bg-main)] gap-4"
+        aria-label="Solutions locked"
+      >
+        <p className="text-sm font-medium" role="alert">
+          Submit this test to view solutions.
+        </p>
+        <button
+          onClick={() => router.back()}
+          className="px-5 py-2 border border-[var(--color-brand-primary)] text-[var(--color-brand-primary)] text-sm font-medium rounded-md hover:bg-[var(--color-brand-primary)] hover:text-black transition-colors duration-200"
+          aria-label="Back to test"
+        >
+          Back to Test
+        </button>
+      </main>
+    );
+  }
+
   return (
     <SolutionLayout
       isSidebarOpen={isSidebarOpen}
