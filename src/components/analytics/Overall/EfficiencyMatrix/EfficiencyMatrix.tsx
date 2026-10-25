@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef, useMemo } from "react";
-import * as echarts from "echarts";
+import React, { useMemo } from "react";
+import { ResponsivePie } from "@nivo/pie";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
-import { FiZap, FiLock } from "react-icons/fi";
+import { analyticsChartTheme } from "../../Shared/chartTheme";
+import { FiLock } from "react-icons/fi";
 import styles from "./EfficiencyMatrix.module.css";
 
 interface QuestionTypeEfficiency {
@@ -35,10 +36,13 @@ const getShortLabel = (type: string): string => {
   return map[type] || type;
 };
 
-export const EfficiencyMatrix: React.FC<EfficiencyMatrixProps> = ({ data }) => {
-  const chartRef = useRef<HTMLDivElement>(null);
-  const chartInstance = useRef<echarts.ECharts | null>(null);
+const DUMMY_TYPES: QuestionTypeEfficiency[] = [
+  { type: "Single Correct", accuracy: 80, color: "#3B82F6" },
+  { type: "Multiple Correct", accuracy: 60, color: "#10B981" },
+  { type: "Numerical", accuracy: 45, color: "#F59E0B" },
+];
 
+export const EfficiencyMatrix: React.FC<EfficiencyMatrixProps> = ({ data }) => {
   const isZero = useMemo(() => {
     return data.questionTypes.every((qt) => qt.accuracy === 0);
   }, [data.questionTypes]);
@@ -49,108 +53,45 @@ export const EfficiencyMatrix: React.FC<EfficiencyMatrixProps> = ({ data }) => {
 
   const hasData = !isZero && activeTypes.length > 0;
 
-  useEffect(() => {
-    if (!chartRef.current) return;
-
-    if (chartInstance.current) {
-      chartInstance.current.dispose();
-    }
-
-    const dummyTypes = [
-      { type: "Single Correct", accuracy: 80, color: "#3B82F6" },
-      { type: "Multiple Correct", accuracy: 60, color: "#10B981" },
-      { type: "Numerical", accuracy: 45, color: "#F59E0B" },
-    ];
-
-    const typesToRender = hasData ? activeTypes : dummyTypes;
-
-    chartInstance.current = echarts.init(chartRef.current);
-
-    const chartData = typesToRender.map((qt) => ({
-      value: qt.accuracy,
-      name: getShortLabel(qt.type),
-      itemStyle: {
-        color: qt.color,
-      },
-    }));
-
-    const option: echarts.EChartsOption = {
-      tooltip: {
-        trigger: "item",
-        backgroundColor: "#1a1917",
-        borderColor: "rgba(255,255,255,0.1)",
-        textStyle: {
-          color: "#fff",
-          fontSize: 12,
-        },
-        formatter: (params: unknown) => {
-          const p = params as { name: string; value: number };
-          return `<strong>${p.name}</strong><br/>Accuracy: ${p.value}%`;
-        },
-      },
-      legend: {
-        bottom: 0,
-        textStyle: {
-          color: "rgba(255,255,255,0.5)",
-          fontSize: 10,
-        },
-        itemWidth: 8,
-        itemHeight: 8,
-        itemGap: 16,
-      },
-      series: [
-        {
-          name: "Accuracy",
-          type: "pie",
-          radius: typesToRender.length > 3 ? ["25%", "65%"] : ["30%", "70%"],
-          center: ["50%", "45%"],
-          roseType: "area",
-          itemStyle: {
-            borderRadius: 4,
-            borderColor: "#1a1917",
-            borderWidth: 2,
-          },
-          label: {
-            show: false,
-          },
-          emphasis: {
-            scaleSize: 6,
-            label: {
-              show: true,
-              fontSize: 11,
-              fontWeight: "bold",
-              color: "#fff",
-            },
-          },
-          data: chartData,
-        },
-      ],
-    };
-
-    chartInstance.current.setOption(option);
-
-    const handleResize = () => {
-      chartInstance.current?.resize();
-    };
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, [activeTypes, isZero, hasData]);
-
-  useEffect(() => {
-    return () => {
-      chartInstance.current?.dispose();
-      chartInstance.current = null;
-    };
-  }, []);
+  const typesToRender = hasData ? activeTypes : DUMMY_TYPES;
+  const pieData = typesToRender.map((qt) => ({
+    id: getShortLabel(qt.type),
+    label: getShortLabel(qt.type),
+    value: qt.accuracy,
+    color: qt.color,
+  }));
 
   return (
     <AnalyticsCard title="Format Efficiency" subtitle="Accuracy by question type">
       <div className={styles.container}>
         <div className={!hasData ? styles.blurredChart : styles.fullChart}>
-          <div ref={chartRef} className={styles.chartArea} role="img" aria-label="Pie chart showing accuracy by question type" />
+          <div
+            className={styles.chartArea}
+            role="img"
+            aria-label={`Accuracy by question type: ${pieData.map((d) => `${d.label} ${d.value}%`).join(", ")}`}
+          >
+            <ResponsivePie
+              data={pieData}
+              theme={analyticsChartTheme}
+              margin={{ top: 10, right: 10, bottom: 40, left: 10 }}
+              innerRadius={0.35}
+              padAngle={1.5}
+              cornerRadius={4}
+              colors={({ data: d }) => d.color}
+              enableArcLinkLabels={false}
+              arcLabelsSkipAngle={20}
+              arcLabel={(d) => `${d.value}%`}
+              arcLabelsTextColor="#ffffff"
+              legends={[{ anchor: "bottom", direction: "row", translateY: 30, itemWidth: 70, itemHeight: 12, symbolSize: 8, itemTextColor: "rgba(255,255,255,0.5)" }]}
+              tooltip={({ datum }) => (
+                <div className={styles.tooltip}>
+                  <strong>{datum.label}</strong>
+                  <br />
+                  Accuracy: {datum.value}%
+                </div>
+              )}
+            />
+          </div>
         </div>
         {!hasData && (
           <div className={styles.emptyOverlay}>

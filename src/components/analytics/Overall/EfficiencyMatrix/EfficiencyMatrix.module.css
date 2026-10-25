@@ -61,6 +61,16 @@
   flex-shrink: 0;
 }
 
+.tooltip {
+  background: var(--bg-surface);
+  border: 1px solid var(--glass-border-subtle);
+  border-radius: var(--shape-radius-sm);
+  padding: var(--space-xs) var(--space-sm);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+}
+
 .statsRow {
   display: flex;
   align-items: center;
