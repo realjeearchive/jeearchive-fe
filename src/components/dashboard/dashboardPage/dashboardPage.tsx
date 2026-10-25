@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import styles from "./dashboardPage.module.css";
 
 import DashboardHeader, {
@@ -8,10 +9,26 @@ import DashboardHeader, {
 } from "@/components/dashboard/DashboardHeader/DashboardHeader";
 import KpiCard from "@/components/dashboard/KpiCard/KpiCard";
 import PyqProgressCard from "@/components/dashboard/PyqProgressCard/PyqProgressCard";
-import ScoreGrowthChart from "@/components/dashboard/ScoreGrowthChart/ScoreGrowthChart";
-import SubjectScoreChart from "@/components/dashboard/SubjectScoreChart/SubjectScoreChart";
-import SubjectBalanceRadar from "@/components/dashboard/SubjectBalanceRadar/SubjectBalanceRadar";
-import QuestionTypeBar from "@/components/dashboard/QuestionTypeBar/QuestionsTypeBar";
+
+const ChartSkeleton = ({ height }: { height: number }) => (
+  <div style={{ height, borderRadius: 12, background: "var(--bg-surface)" }} aria-hidden="true" />
+);
+const ScoreGrowthChart = dynamic(() => import("@/components/dashboard/ScoreGrowthChart/ScoreGrowthChart"), {
+  ssr: false,
+  loading: () => <ChartSkeleton height={250} />,
+});
+const SubjectScoreChart = dynamic(() => import("@/components/dashboard/SubjectScoreChart/SubjectScoreChart"), {
+  ssr: false,
+  loading: () => <ChartSkeleton height={280} />,
+});
+const SubjectBalanceRadar = dynamic(() => import("@/components/dashboard/SubjectBalanceRadar/SubjectBalanceRadar"), {
+  ssr: false,
+  loading: () => <ChartSkeleton height={280} />,
+});
+const QuestionTypeBar = dynamic(() => import("@/components/dashboard/QuestionTypeBar/QuestionsTypeBar"), {
+  ssr: false,
+  loading: () => <ChartSkeleton height={280} />,
+});
 
 import WelcomeBanner from "@/components/dashboard/WelcomeBanner/WelcomeBanner";
 import { Loader } from "@/components/ui/loader";
