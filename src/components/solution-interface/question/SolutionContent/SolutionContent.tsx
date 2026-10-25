@@ -9,11 +9,13 @@ import { sanitizeHtml } from "@/features/questions/sanitize";
 interface SolutionContentProps {
   solutionText: string;
   videoUrl?: string | null;
+  images?: string[];
 }
 
 export const SolutionContent = ({
   solutionText,
   videoUrl,
+  images,
 }: SolutionContentProps) => {
   const [showVideo, setShowVideo] = useState(false);
 
@@ -69,6 +71,14 @@ export const SolutionContent = ({
 
       <div className={styles.body}>
         {solutionText ? parse(sanitizeHtml(solutionText), parserOptions) : null}
+        {images && images.length > 0 && (
+          <div className={styles.imageGrid}>
+            {images.map((src, idx) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={idx} src={src} alt={`Solution diagram ${idx + 1}`} className={styles.parsedImage} loading="lazy" decoding="async" />
+            ))}
+          </div>
+        )}
       </div>
 
       {showVideo && videoUrl && (

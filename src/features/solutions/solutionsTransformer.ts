@@ -1,4 +1,5 @@
 import { SolutionDataPayload, SolutionQuestion, SubjectGroup } from "./solutionsApi";
+import { practiceSection, buildOptions, firstImage, allImages } from "@/features/questions/normalize";
 
 export type Subject = "Physics" | "Chemistry" | "Mathematics";
 export type SectionType = "Single Correct" | "Numerical" | "Multiple Correct";
@@ -7,6 +8,7 @@ export type QuestionStatus = "correct" | "incorrect" | "unattempted";
 export interface TransformedOption {
   id: string;
   text: string;
+  imageUrl?: string | null;
 }
 
 export interface TransformedQuestion {
@@ -15,6 +17,7 @@ export interface TransformedQuestion {
   subject: Subject;
   section: SectionType;
   comprehensionContent?: string; // 🔥 NEW: Added Passage support
+  comprehensionImageUrl?: string | null;
   text: string;
   hasImage: boolean;
   imageUrl?: string;
@@ -25,6 +28,7 @@ export interface TransformedQuestion {
   chapter: string;
   topic: string;
   solution: string;
+  solutionImages: string[];
   stats: {
     userTime: string;
     avgTime: string;
@@ -100,15 +104,9 @@ export const transformSolutionData = (data: SolutionDataPayload | null): Transfo
       if (!qList || !Array.isArray(qList)) return;
       
       qList.forEach((q: SolutionQuestion) => {
-        
+
         // --- A. Format Options ---
-        const options: TransformedOption[] = [];
-        if (q.options) {
-          if (q.options.optionAtext) options.push({ id: "A", text: extractText(q.options.optionAtext) });
-          if (q.options.optionBtext) options.push({ id: "B", text: extractText(q.options.optionBtext) });
-          if (q.options.optionCtext) options.push({ id: "C", text: extractText(q.options.optionCtext) });
-          if (q.options.optionDtext) options.push({ id: "D", text: extractText(q.options.optionDtext) });
-        }
+        const options: TransformedOption[] = buildOptions(q.options);
 
         // --- B. Determine User Status ---
         let status: QuestionStatus = "unattempted";
@@ -123,9 +121,7 @@ export const transformSolutionData = (data: SolutionDataPayload | null): Transfo
         }
 
         // --- C. Map Backend Type to UI Section Name ---
-        let uiSection: SectionType = "Single Correct";
-        if (sectionKey.includes("Multi")) uiSection = "Multiple Correct";
-        if (sectionKey.includes("Integer")) uiSection = "Numerical";
+        const uiSection: SectionType = practiceSection(sectionKey);
 
         // --- D. Push to flattened array ---
         questions.push({
@@ -134,16 +130,18 @@ export const transformSolutionData = (data: SolutionDataPayload | null): Transfo
           subject: subject,
           section: uiSection,
           comprehensionContent: extractText(q.comprehensionContent), // 🔥 Extract passage
+          comprehensionImageUrl: firstImage(q.comprehensionImage),
           text: extractText(q.content),
-          hasImage: false, 
-          imageUrl: undefined,
+          hasImage: !!firstImage(q.image),
+          imageUrl: firstImage(q.image) ?? undefined,
           options: options,
           correctAnswer: correctAnsArr, // 🔥 Pass array directly
           userAnswer: userAnswerArr.length > 0 ? userAnswerArr : null, // 🔥 Pass array directly
           status: status,
           chapter: q.chapter || "Mixed Concepts",
-          topic: "JEE Syllabus", 
+          topic: "JEE Syllabus",
           solution: extractText(q.solution?.text) || "<p>Detailed solution not available.</p>",
+          solutionImages: allImages(q.solution?.image),
           stats: {
             userTime: formatTime(q.attemptStatus?.timeSpent),
             avgTime: "--", 

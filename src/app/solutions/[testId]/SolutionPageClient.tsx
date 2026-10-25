@@ -238,7 +238,11 @@ export function SolutionPageClient({ testId }: SolutionPageClientProps) {
             >
               Passage
             </div>
-            <QuestionText content={currentQuestion.comprehensionContent} />
+            <QuestionText
+              content={currentQuestion.comprehensionContent}
+              hasImage={!!currentQuestion.comprehensionImageUrl}
+              imageUrl={currentQuestion.comprehensionImageUrl ?? undefined}
+            />
           </section>
         )}
 
@@ -294,7 +298,7 @@ export function SolutionPageClient({ testId }: SolutionPageClientProps) {
           topic={currentQuestion.topic}
         />
 
-        <SolutionContent solutionText={currentQuestion.solution} />
+        <SolutionContent solutionText={currentQuestion.solution} images={currentQuestion.solutionImages} />
       </QuestionMain>
     </SolutionLayout>
   );

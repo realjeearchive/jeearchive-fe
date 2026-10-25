@@ -36,6 +36,10 @@ export interface SolutionOption {
   optionBtext?: string;
   optionCtext?: string;
   optionDtext?: string;
+  optionAimage?: string[];
+  optionBimage?: string[];
+  optionCimage?: string[];
+  optionDimage?: string[];
 }
 
 export interface SolutionExplanation {
@@ -43,6 +47,7 @@ export interface SolutionExplanation {
   questionId: string;
   text: string;
   videoUrl?: string | null;
+  image?: string[];
 }
 
 export interface AttemptStatus {
@@ -60,6 +65,8 @@ export interface SolutionQuestion {
   type: string;
   questionNumber: number;
   comprehensionContent: string;
+  image?: string[];
+  comprehensionImage?: string[];
   positiveMarks: number;
   negativeMarks: number;
   isOutOfSyllabus: boolean;

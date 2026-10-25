@@ -11,6 +11,7 @@ interface Option {
   id: string;
   text: string;
   percentage?: number;
+  imageUrl?: string | null;
 }
 
 interface OptionsListProps {
@@ -85,6 +86,11 @@ export const OptionsList = ({
               <div className={styles.text}>
                 {opt.text ? parse(sanitizeHtml(opt.text), parserOptions) : null}
               </div>
+
+              {opt.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={opt.imageUrl} alt={`Option ${opt.id}`} className={styles.parsedImage} loading="lazy" decoding="async" />
+              )}
 
               {opt.percentage && (
                 <span className={styles.statsText}>
