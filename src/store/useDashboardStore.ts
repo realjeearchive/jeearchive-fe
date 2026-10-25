@@ -151,24 +151,26 @@ export interface DashboardDataPayload {
 
 // --- STORE DEFINITION ---
 interface DashboardStore {
-  rawReport: DashboardDataPayload | null; 
+  rawReport: DashboardDataPayload | null;
   isLoading: boolean;
   error: string | null;
-  
+
   setDashboardData: (data: DashboardDataPayload) => void;
   setLoading: (val: boolean) => void;
   setError: (msg: string | null) => void;
   isNewUser: () => boolean;
+  reset: () => void;
 }
 
+const dashboardInitialState = { rawReport: null, isLoading: true, error: null };
+
 export const useDashboardStore = create<DashboardStore>((set, get) => ({
-  rawReport: null,
-  isLoading: true,
-  error: null,
+  ...dashboardInitialState,
 
   setDashboardData: (data) => set({ rawReport: data, isLoading: false, error: null }),
   setLoading: (val) => set({ isLoading: val }),
   setError: (msg) => set({ error: msg, isLoading: false }),
+  reset: () => set(dashboardInitialState),
 
   isNewUser: () => {
     const report = get().rawReport;

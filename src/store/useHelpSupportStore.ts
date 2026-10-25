@@ -11,12 +11,14 @@ interface HelpSupportState {
   // Actions
   submitBugReport: (description: string, type: "TechnicalGlitch" | "Review") => Promise<boolean>;
   clearError: () => void;
+  reset: () => void;
 }
+
+const helpSupportInitialState = { isSubmitting: false, error: null };
 
 export const useHelpSupportStore = create<HelpSupportState>((set, get) => ({
   // Initial state
-  isSubmitting: false,
-  error: null,
+  ...helpSupportInitialState,
   
   // Submit bug report
   submitBugReport: async (description: string, type: "TechnicalGlitch" | "Review") => {
@@ -72,5 +74,7 @@ export const useHelpSupportStore = create<HelpSupportState>((set, get) => ({
   // Clear error
   clearError: () => {
     set({ error: null });
-  }
+  },
+
+  reset: () => set(helpSupportInitialState),
 }));

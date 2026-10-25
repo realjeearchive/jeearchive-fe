@@ -71,6 +71,7 @@ interface TestEngineState {
   
   startTimer: () => void;
   stopTimer: () => void;
+  reset: () => void;
 }
 
 // --- HELPERS ---
@@ -265,8 +266,8 @@ function moveToNextQuestion(get: StoreApi<TestEngineState>['getState'], set: Sto
   }
 }
 
-export const useTestEngineStore = create<TestEngineState>()(
-  devtools((set, get) => ({
+function createInitialTestEngineState() {
+  return {
     isInitialized: false,
     isSyncing: false,
     testId: null,
@@ -275,16 +276,22 @@ export const useTestEngineStore = create<TestEngineState>()(
     formattedBannerText: "",
     sections: [],
     timeLeftSeconds: 0,
-    sectionTimeSpent: {}, 
+    sectionTimeSpent: {},
     questionTimeSpent: {},
     activeSectionId: null,
     activeQuestionId: null,
     questionsById: {},
-    changedQuestionIds: new Set(),
+    changedQuestionIds: new Set<string>(),
     paperMetadata: null,
     createdAt: null,
     timerId: null,
     timeUp: false,
+  };
+}
+
+export const useTestEngineStore = create<TestEngineState>()(
+  devtools((set, get) => ({
+    ...createInitialTestEngineState(),
 
     initFromBackendSession: (data: HierarchicalSessionData) => {
       const { session, paper } = data;
@@ -531,6 +538,11 @@ export const useTestEngineStore = create<TestEngineState>()(
         clearInterval(timerId);
         set({ timerId: null });
       }
+    },
+
+    reset: () => {
+      get().stopTimer();
+      set(createInitialTestEngineState());
     },
 
     tickTimer: () => {

@@ -23,9 +23,10 @@ interface ChapterPracticeState {
   
   toggleTimer: () => void;
   toggleBookmark: (questionId: string) => Promise<void>;
+  reset: () => void;
 }
 
-export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) => ({
+const chapterPracticeInitialState = {
   questions: [],
   activeQuestionId: "",
   userAnswers: {},
@@ -33,7 +34,13 @@ export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) =
   revealedSolutions: {},
   questionTimes: {},
   isTimerRunning: false,
-  bookmarkedQuestions: {}, 
+  bookmarkedQuestions: {},
+};
+
+export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) => ({
+  ...chapterPracticeInitialState,
+
+  reset: () => set(chapterPracticeInitialState),
 
   initStore: (fetchedQuestions, initialQuestionId) => {
     const state = get();

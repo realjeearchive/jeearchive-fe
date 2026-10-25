@@ -33,6 +33,12 @@ export const useAuthStore = create<AuthState>()(
 
           try {
             const payload = jwtDecode<AccessTokenPayload>(token);
+
+            const prevId = useUserStore.getState().profile?.id;
+            if (prevId && prevId !== payload.id) {
+              void import("@/lib/clearUserData").then((m) => m.clearUserData());
+            }
+
             useUserStore.getState().setProfile({
               id: payload.id,
               name: payload.name,
@@ -71,9 +77,7 @@ export const useAuthStore = create<AuthState>()(
             initialized: true,
             hasLoggedOut: true,
           });
-          if (typeof window !== "undefined") {
-            localStorage.removeItem("dashboard_cache");
-          }
+          void import("@/lib/clearUserData").then((m) => m.clearUserData());
         },
       }),
       {

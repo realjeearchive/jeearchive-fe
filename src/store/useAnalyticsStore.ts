@@ -225,15 +225,17 @@ interface AnalyticsStore {
   setLoading: (val: boolean) => void;
   setError: (msg: string | null) => void;
   isNewUser: () => boolean;
+  reset: () => void;
 }
 
+const analyticsInitialState = { rawAnalytics: null, isLoading: true, error: null };
+
 export const useAnalyticsStore = create<AnalyticsStore>((set, get) => ({
-  rawAnalytics: null,
-  isLoading: true,
-  error: null,
+  ...analyticsInitialState,
   setAnalyticsData: (data) => set({ rawAnalytics: data, isLoading: false, error: null }),
   setLoading: (val) => set({ isLoading: val }),
   setError: (msg) => set({ error: msg, isLoading: false }),
+  reset: () => set(analyticsInitialState),
   isNewUser: () => {
     const data = get().rawAnalytics;
     return !data || !data.overall?.allTests || data.overall.allTests.length === 0;

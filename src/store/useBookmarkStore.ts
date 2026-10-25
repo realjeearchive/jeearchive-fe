@@ -14,12 +14,19 @@ interface BookmarkStore {
   fetchBookmarks: () => Promise<void>;
   addBookmark: (questionId: string) => Promise<void>;
   removeBookmark: (questionId: string) => Promise<void>;
+  reset: () => void;
 }
 
-export const useBookmarkStore = create<BookmarkStore>((set, get) => ({
+const bookmarkInitialState: Pick<BookmarkStore, "bookmarks" | "isLoading" | "error"> = {
   bookmarks: [],
   isLoading: true,
   error: null,
+};
+
+export const useBookmarkStore = create<BookmarkStore>((set, get) => ({
+  ...bookmarkInitialState,
+
+  reset: () => set(bookmarkInitialState),
 
   fetchBookmarks: async () => {
     let hasCachedData = false;

@@ -5,14 +5,17 @@ interface AnnouncementStore {
   banner: BackendBannerData | null;
   isLoading: boolean;
   fetchBanner: () => Promise<void>;
+  reset: () => void;
 }
 
+const announcementInitialState = { banner: null, isLoading: false };
+
 export const useAnnouncementStore = create<AnnouncementStore>((set) => ({
-  banner: null,
-  isLoading: false,
+  ...announcementInitialState,
   fetchBanner: async () => {
     set({ isLoading: true });
     const data = await fetchBannerData();
     set({ banner: data, isLoading: false });
   },
+  reset: () => set(announcementInitialState),
 }));

@@ -10,13 +10,15 @@ interface StreakStore {
   isPopupOpen: boolean;
   loadStreak: () => Promise<void>;
   setPopupOpen: (isOpen: boolean) => void;
+  reset: () => void;
 }
 
+const streakInitialState = { streak: null, isLoading: false, error: null, isPopupOpen: false };
+
 export const useStreakStore = create<StreakStore>((set) => ({
-  streak: null,
-  isLoading: false,
-  error: null,
-  isPopupOpen: false,
+  ...streakInitialState,
+
+  reset: () => set(streakInitialState),
 
   loadStreak: async () => {
     try {

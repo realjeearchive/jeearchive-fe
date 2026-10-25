@@ -11,6 +11,7 @@ interface NotificationStore {
   
   loadNotifications: () => Promise<void>;
   markAsRead: (id: string) => void; // No longer a Promise since there is no API call
+  reset: () => void;
 }
 
 // --- Local Storage Helpers ---
@@ -38,10 +39,12 @@ const saveReadId = (id: string) => {
 };
 // -----------------------------
 
+const notificationInitialState = { notifications: [], unreadCount: 0, isLoading: false };
+
 export const useNotificationStore = create<NotificationStore>((set, get) => ({
-  notifications: [],
-  unreadCount: 0,
-  isLoading: false,
+  ...notificationInitialState,
+
+  reset: () => set(notificationInitialState),
 
   loadNotifications: async () => {
     set({ isLoading: true });
