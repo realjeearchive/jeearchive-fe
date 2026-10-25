@@ -69,7 +69,7 @@ export function OnboardingCarousel() {
                   {/* Top Text */}
                   <div className="flex justify-center items-center max-w-lg z-10 pt-8 lg:pt-12 px-4 lg:px-0">
                     <motion.h2
-                      initial={{ opacity: 0, x: -20 }}
+                      initial={slide.id === 1 ? false : { opacity: 0, x: -20 }}
                       whileInView={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.5, delay: 0.2 }}
                       className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-none tracking-tight text-center drop-shadow-sm"
@@ -80,7 +80,7 @@ export function OnboardingCarousel() {
 
                   {/* Bottom App Card Area */}
                   <div className="flex-1 w-full flex items-center justify-center perspective-1000 relative">
-                    <InnerAppCard slideId={slide.id} />
+                    <InnerAppCard slideId={slide.id} isFirst={slide.id === 1} />
                   </div>
 
                 </CardContent>
@@ -95,7 +95,7 @@ export function OnboardingCarousel() {
 }
 
 // ─── App Window Container ──────────────────────────────────────────────────
-function InnerAppCard({ slideId }: { slideId: number }) {
+function InnerAppCard({ slideId, isFirst = false }: { slideId: number; isFirst?: boolean }) {
   // Both cards share the same fixed height so they're perfectly uniform
   const CARD_H = "h-[480px]"
 
@@ -104,7 +104,7 @@ function InnerAppCard({ slideId }: { slideId: number }) {
       <div className={`relative w-full max-w-[360px] ${CARD_H} flex items-center justify-center scale-[0.75] sm:scale-[0.85] lg:scale-100 origin-top lg:origin-center`}>
         {/* Back ghost card */}
         <motion.div
-          initial={{ rotate: 0, x: 0, y: 0, opacity: 0 }}
+          initial={isFirst ? false : { rotate: 0, x: 0, y: 0, opacity: 0 }}
           whileInView={{ rotate: -5, x: -28, y: -8, opacity: 1 }}
           transition={{ delay: 0.45, type: "spring", stiffness: 60, damping: 15 }}
           className="absolute inset-0 bg-orange-50 rounded-3xl shadow-lg border border-orange-100 overflow-hidden z-0"
@@ -125,12 +125,12 @@ function InnerAppCard({ slideId }: { slideId: number }) {
 
         {/* Front main card */}
         <motion.div
-          initial={{ y: 80, opacity: 0 }}
+          initial={isFirst ? false : { y: 80, opacity: 0 }}
           whileInView={{ y: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 75, damping: 18 }}
           className="relative z-10 w-full h-full bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-slate-100/80"
         >
-          <CardOnePYQ />
+          <CardOnePYQ isFirst={isFirst} />
         </motion.div>
       </div>
     )
@@ -170,7 +170,7 @@ function InnerAppCard({ slideId }: { slideId: number }) {
 }
 
 // ─── CARD 1: PYQ Topic Detail ─────────────────────────────────────────────
-function CardOnePYQ() {
+function CardOnePYQ({ isFirst = false }: { isFirst?: boolean }) {
   const totalQ = 238
   const solved = 163
   const mainsTotal = 191
@@ -195,7 +195,7 @@ function CardOnePYQ() {
         {/* Topic row */}
         <div className="flex items-center gap-3 mb-3">
           <motion.div
-            initial={{ scale: 0.6, opacity: 0 }}
+            initial={isFirst ? false : { scale: 0.6, opacity: 0 }}
             whileInView={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.2, type: "spring", stiffness: 200, damping: 18 }}
             className="h-10 w-10 rounded-xl bg-gradient-to-br from-orange-100 to-orange-50 border border-orange-200/60 flex items-center justify-center shrink-0 shadow-sm"
@@ -204,7 +204,7 @@ function CardOnePYQ() {
           </motion.div>
           <div className="flex-1 min-w-0">
             <motion.h2
-              initial={{ opacity: 0, x: -10 }}
+              initial={isFirst ? false : { opacity: 0, x: -10 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.25, duration: 0.4 }}
               className="font-bold text-slate-900 text-[15px] leading-tight"
@@ -212,7 +212,7 @@ function CardOnePYQ() {
               Current Electricity
             </motion.h2>
             <motion.p
-              initial={{ opacity: 0 }}
+              initial={isFirst ? false : { opacity: 0 }}
               whileInView={{ opacity: 1 }}
               transition={{ delay: 0.35 }}
               className="text-[10.5px] text-slate-400 font-medium mt-0.5"
@@ -225,7 +225,7 @@ function CardOnePYQ() {
         {/* Pills */}
         <div className="flex items-center gap-2 mb-3">
           <motion.span
-            initial={{ opacity: 0, y: 6 }}
+            initial={isFirst ? false : { opacity: 0, y: 6 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.38, type: "spring" }}
             className="flex items-center gap-1.5 text-[10px] font-bold px-3 py-1.5 rounded-full bg-emerald-500 text-white shadow-sm shadow-emerald-200"
@@ -233,7 +233,7 @@ function CardOnePYQ() {
             <CheckCircle2 size={9} strokeWidth={3} /> JEE Main
           </motion.span>
           <motion.span
-            initial={{ opacity: 0, y: 6 }}
+            initial={isFirst ? false : { opacity: 0, y: 6 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.46, type: "spring" }}
             className="flex items-center gap-1.5 text-[10px] font-bold px-3 py-1.5 rounded-full border-2 border-orange-400 text-orange-500 bg-orange-50"
@@ -244,7 +244,7 @@ function CardOnePYQ() {
 
         {/* Practice CTA — orange gradient, no black */}
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={isFirst ? false : { opacity: 0, y: 8 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.52, duration: 0.4 }}
           whileHover={{ scale: 1.02, y: -1 }}
@@ -260,7 +260,7 @@ function CardOnePYQ() {
       {/* ── Search ── */}
       <div className="px-4 pt-2.5 pb-2 shrink-0">
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={isFirst ? false : { opacity: 0 }}
           whileInView={{ opacity: 1 }}
           transition={{ delay: 0.55 }}
           className="relative group"
@@ -278,7 +278,7 @@ function CardOnePYQ() {
       <div className="px-4 pb-2.5 shrink-0">
         <p className="text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Progress</p>
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={isFirst ? false : { opacity: 0, y: 8 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.58, type: "spring", stiffness: 100 }}
           className="bg-white rounded-2xl border border-slate-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)] p-3 flex items-center gap-3"
@@ -293,7 +293,7 @@ function CardOnePYQ() {
                 stroke="#1E7CD3"
                 strokeWidth="4"
                 strokeLinecap="round"
-                initial={{ strokeDasharray: `0 ${circ}` }}
+                initial={isFirst ? false : { strokeDasharray: `0 ${circ}` }}
                 whileInView={{ strokeDasharray: `${solvedDash} ${circ}` }}
                 transition={{ duration: 1.4, delay: 0.7, ease: "easeOut" }}
               />
@@ -301,7 +301,7 @@ function CardOnePYQ() {
             <div className="absolute inset-0 flex flex-col items-center justify-center ">
               <motion.span
                 className="text-[14px] font-bold text-blue-600 leading-none"
-                initial={{ opacity: 0, scale: 0.7 }}
+                initial={isFirst ? false : { opacity: 0, scale: 0.7 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.9, type: "spring" }}
               >
@@ -315,7 +315,7 @@ function CardOnePYQ() {
           {/* Mains / Advanced breakdown */}
           <div className="flex-1 grid grid-cols-2 gap-2">
             <motion.div
-              initial={{ opacity: 0, x: 8 }}
+              initial={isFirst ? false : { opacity: 0, x: 8 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.72 }}
               className="bg-blue-50/80 rounded-xl px-2.5 py-2 border border-blue-100/60"
@@ -324,7 +324,7 @@ function CardOnePYQ() {
               <p className="text-[13px] font-bold text-slate-700 leading-none">0/{mainsTotal}</p>
             </motion.div>
             <motion.div
-              initial={{ opacity: 0, x: 8 }}
+              initial={isFirst ? false : { opacity: 0, x: 8 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.8 }}
               className="bg-orange-50/80 rounded-xl px-2.5 py-2 border border-orange-100/60"
@@ -341,7 +341,7 @@ function CardOnePYQ() {
         {/* Toggle tabs */}
         <div className="flex items-center gap-2 mb-2 shrink-0">
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={isFirst ? false : { opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ delay: 0.62 }}
             className="h-6 w-6 rounded-lg bg-white border border-slate-200 flex items-center justify-center shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
@@ -349,7 +349,7 @@ function CardOnePYQ() {
             <Filter size={11} className="text-slate-500" />
           </motion.div>
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={isFirst ? false : { opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ delay: 0.65 }}
             className="flex bg-white border border-slate-200 rounded-xl overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.05)]"
@@ -369,7 +369,7 @@ function CardOnePYQ() {
           {questions.map((q, i) => (
             <motion.div
               key={q.id}
-              initial={{ x: -14, opacity: 0 }}
+              initial={isFirst ? false : { x: -14, opacity: 0 }}
               whileInView={{ x: 0, opacity: 1 }}
               transition={{ delay: 0.72 + i * 0.11, type: "spring", stiffness: 130, damping: 22 }}
               whileHover={{ x: 3, backgroundColor: "#FFF8F7" }}
@@ -651,6 +651,7 @@ function CardThreeExamImage() {
             src={ExamInterfaceImage}
             alt="Exam UI Back"
             className="w-full h-full object-cover grayscale opacity-70"
+            sizes="(max-width: 1024px) 80vw, 560px"
           />
         </motion.div>
 
@@ -668,6 +669,7 @@ function CardThreeExamImage() {
             src={ExamInterfaceImage}
             alt="Exam UI Middle"
             className="w-full h-full object-cover grayscale opacity-50"
+            sizes="(max-width: 1024px) 80vw, 560px"
           />
         </motion.div>
 
@@ -682,7 +684,6 @@ function CardThreeExamImage() {
             alt="NTA Interface Live Preview"
             fill
             className="w-full h-full object-cover"
-            priority={true}
             sizes="(max-width: 768px) 100vw, 760px"
           />
           <div className="absolute inset-0 pointer-events-none shadow-[inset_0_0_20px_rgba(0,0,0,0.1)] rounded-xl" />

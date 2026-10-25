@@ -19,7 +19,7 @@ export default function AuthLayout({
   return (
     <div className="onboarding">
       <RedirectIfAuthed />
-      <div className="carousel-wrapper">
+      <div className="carousel-wrapper" aria-hidden="true">
         <OnboardingCarousel />
       </div>
 
