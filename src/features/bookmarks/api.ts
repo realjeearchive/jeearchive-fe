@@ -9,6 +9,12 @@ export interface BookmarkOption {
   optionBtext?: string;
   optionCtext?: string;
   optionDtext?: string;
+  // Needs verification: confirm /bookMarked/get actually returns these
+  // (see FRONTEND_AUDIT.md Section 10 note for BUG-007/Step 1.11).
+  optionAimage?: string[];
+  optionBimage?: string[];
+  optionCimage?: string[];
+  optionDimage?: string[];
 }
 
 export interface BookmarkedQuestion {
@@ -20,6 +26,10 @@ export interface BookmarkedQuestion {
   type: string;
   questionNumber: number;
   comprehensionContent: string;
+  // Needs verification: confirm /bookMarked/get actually returns these
+  // (see FRONTEND_AUDIT.md Section 10 note for BUG-007/Step 1.11).
+  image?: string[];
+  comprehensionImage?: string[];
   positiveMarks: number;
   negativeMarks: number;
   isOutOfSyllabus: boolean;

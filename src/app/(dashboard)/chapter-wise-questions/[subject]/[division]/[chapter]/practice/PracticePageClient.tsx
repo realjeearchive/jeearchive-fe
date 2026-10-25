@@ -13,6 +13,7 @@ import {
 import { chapterConfig } from "@/features/chapterWise/config";
 import { sortQuestions } from "@/features/chapterWise/utils";
 import { Loader } from "@/components/ui/loader";
+import { normalizeQuestionType, practiceSection, buildOptions, firstImage } from "@/features/questions/normalize";
 
 const ChapterWiseInterface = dynamic(
   () => import("@/components/chapterwise/ChapterWiseInterface").then((mod) => mod.ChapterWiseInterface),
@@ -107,34 +108,22 @@ export function PracticePageClient({
         const sortedQuestions = sortQuestions(sourceQuestions);
 
         const mapped: QuestionData[] = sortedQuestions.map((q: QuestionListItem, index: number) => {
-          const options = [];
-          if (
-            (q.type === "SingleCorrect" || q.type === "MultiCorrect" || q.type === "Comprehension") &&
-            q.options
-          ) {
-            if (q.options.optionAtext) options.push({ id: "A", text: q.options.optionAtext });
-            if (q.options.optionBtext) options.push({ id: "B", text: q.options.optionBtext });
-            if (q.options.optionCtext) options.push({ id: "C", text: q.options.optionCtext });
-            if (q.options.optionDtext) options.push({ id: "D", text: q.options.optionDtext });
-          }
+          const { kind } = normalizeQuestionType(q.type);
+          const options = kind === "numerical" ? [] : buildOptions(q.options);
 
           const isCorrect = q.attemptStatus === "Successfully attempted";
           const isIncorrect = q.attemptStatus === "Not successfully done";
-
-          let sectionType = "Single Correct";
-          if (q.type === "Numerical" || q.type === "Integer") sectionType = "Numerical";
-          else if (q.type === "MultiCorrect") sectionType = "Multiple Correct";
-          else if (q.type === "Comprehension") sectionType = "Comprehension";
 
           return {
             id: q.id,
             number: index + 1,
             subject: validSubject,
-            section: sectionType as SectionType,
+            section: practiceSection(q.type) as SectionType,
             comprehensionContent: q.comprehensionContent,
+            comprehensionImageUrl: firstImage(q.comprehensionImage) ?? undefined,
             text: q.content,
-            hasImage: !!(q.image && q.image.length > 0),
-            imageUrl: q.image?.[0] || undefined,
+            hasImage: !!firstImage(q.image),
+            imageUrl: firstImage(q.image) ?? undefined,
             options,
             correctAnswer: Array.isArray(q.correctAnswer)
               ? q.correctAnswer

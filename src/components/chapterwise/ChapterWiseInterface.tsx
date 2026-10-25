@@ -33,6 +33,7 @@ export interface Option {
   id: string;
   text: string;
   percentage?: number;
+  imageUrl?: string | null;
 }
 export interface QuestionStatsData {
   userTime: string;
@@ -56,6 +57,7 @@ export interface QuestionData {
   options: Option[];
   correctAnswer: string | string[];
   comprehensionContent?: string;
+  comprehensionImageUrl?: string | null;
   userAnswer: string | null;
   status: StatusString;
   isBookmarked?: boolean;
@@ -512,7 +514,11 @@ export const ChapterWiseInterface = ({
             >
               Passage
             </div>
-            <QuestionText content={currentQuestion.comprehensionContent} />
+            <QuestionText
+              content={currentQuestion.comprehensionContent}
+              hasImage={!!currentQuestion.comprehensionImageUrl}
+              imageUrl={currentQuestion.comprehensionImageUrl ?? undefined}
+            />
           </section>
         )}
 

@@ -7,6 +7,7 @@ import { Loader } from "@/components/ui/loader";
 import { useRouter } from "next/navigation";
 import { FiBookmark } from "react-icons/fi";
 import Styles from "./bookmarkPractice.module.css";
+import { practiceSection, buildOptions, firstImage, normalizeQuestionType } from "@/features/questions/normalize";
 
 export default function BookmarkPracticeContent() {
   const router = useRouter();
@@ -36,28 +37,19 @@ export default function BookmarkPracticeContent() {
     if (isLoading || bookmarks.length === 0) return [];
 
     return bookmarks.map((q, index) => {
-      const options = [];
-      if (q.options) {
-        if (q.options.optionAtext) options.push({ id: "A", text: q.options.optionAtext });
-        if (q.options.optionBtext) options.push({ id: "B", text: q.options.optionBtext });
-        if (q.options.optionCtext) options.push({ id: "C", text: q.options.optionCtext });
-        if (q.options.optionDtext) options.push({ id: "D", text: q.options.optionDtext });
-      }
-
-      let sectionType = "Single Correct";
-      if (q.type === "Numerical" || q.type === "Integer") sectionType = "Numerical";
-      else if (q.type.toLowerCase().includes("multi")) sectionType = "Multiple Correct";
-      else if (q.type === "Comprehension") sectionType = "Comprehension";
+      const { kind } = normalizeQuestionType(q.type);
+      const options = kind === "numerical" ? [] : buildOptions(q.options);
 
       return {
         id: q.id,
         number: index + 1,
         subject: q.subject || "Mixed",
-        section: sectionType as unknown as QuestionData["section"],
+        section: practiceSection(q.type) as unknown as QuestionData["section"],
         comprehensionContent: q.comprehensionContent,
+        comprehensionImageUrl: firstImage(q.comprehensionImage) ?? undefined,
         text: q.content,
-        hasImage: false,
-        imageUrl: undefined,
+        hasImage: !!firstImage(q.image),
+        imageUrl: firstImage(q.image) ?? undefined,
         options,
         correctAnswer: Array.isArray(q.correctAnswer)
           ? q.correctAnswer

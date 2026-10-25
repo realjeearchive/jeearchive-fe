@@ -1,6 +1,7 @@
 // src/features/tests/api.ts
 import { decryptData } from "@/lib/decrypt";
-import { authenticatedFetch, ApiError } from "@/features/auth/api"; 
+import { authenticatedFetch, ApiError } from "@/features/auth/api";
+import { normalizeQuestionType, firstImage, buildOptions } from "@/features/questions/normalize";
 // 🚨 NEW: Import the rate limit store
 import { useRateLimitStore } from "@/store/useRateLimitStore";
 
@@ -15,7 +16,6 @@ import {
   CreateTestResponse,
   SessionDataResponse,
   UpdateTestStatusPayload,
-  BackendOptionsObject
 } from "./types";
 
 // --- NEW TYPES FOR BULK ATTEMPT STATUS ---
@@ -200,31 +200,23 @@ function mapBackendDataToDefinition(paperId: string, questions: BackendQuestion[
 }
 
 export function mapSingleQuestion(q: BackendQuestion, globalIndex: number, sectionId: string, localIndex: number): TestQuestion {
-  let kind: TestQuestion['kind'] = 'single';
-  const typeStr = q.type ? q.type.toLowerCase() : "";
-  
-  if (typeStr.includes('integer') || typeStr.includes('numerical')) kind = 'numerical';
-  else if (typeStr.includes('multi')) kind = 'multi';
-  else if (typeStr.includes('comprehension')) kind = 'comprehension';
+  const { kind: baseKind, isComprehension } = normalizeQuestionType(q.type);
+  // Preserve existing behaviour: only a comprehension *single-correct* question
+  // gets the "comprehension" kind; comprehension multi/numerical keep their
+  // own kind (nothing branches on kind === "comprehension" for rendering -
+  // options visibility is driven by kind !== "numerical" - so this only
+  // affects labels, and changing it isn't part of this fix).
+  const kind: TestQuestion['kind'] = isComprehension && baseKind === 'single' ? 'comprehension' : baseKind;
 
   const imgArray = Array.isArray(q.image) ? q.image : (q.image ? [q.image] : []);
-  const optionsList: TestOption[] = [];
-  
-  if (kind !== 'numerical' && q.options) {
-    ['A', 'B', 'C', 'D'].forEach((lbl) => {
-      const textKey = `option${lbl}text` as keyof BackendOptionsObject;
-      const imgKey = `option${lbl}image` as keyof BackendOptionsObject;
-      const optText = q.options![textKey];
-      const optImgs = q.options![imgKey];
 
-      optionsList.push({
-        id: lbl,
-        label: lbl,
-        text: (typeof optText === 'string') ? optText : '',
-        imageUrl: (Array.isArray(optImgs) && optImgs.length > 0) ? optImgs[0] : null
-      });
-    });
-  }
+  // NTA always shows 4 options (A-D), even when one is empty, so this keeps
+  // producing all 4 instead of buildOptions' "only if text or image" filter.
+  const normalizedOptions = kind !== 'numerical' ? buildOptions(q.options) : [];
+  const optionsList: TestOption[] = kind === 'numerical' ? [] : (['A', 'B', 'C', 'D'] as const).map((lbl) => {
+    const match = normalizedOptions.find((o) => o.id === lbl);
+    return { id: lbl, label: lbl, text: match?.text ?? '', imageUrl: match?.imageUrl ?? null };
+  });
 
   return {
     id: q.id,
@@ -234,11 +226,11 @@ export function mapSingleQuestion(q: BackendQuestion, globalIndex: number, secti
     kind: kind,
     contentText: q.content || "",
     comprehensionContent: q.comprehensionContent || null,
-    images: imgArray, 
-    contentImageUrl: imgArray.length > 0 ? imgArray[0] : null,
+    images: imgArray,
+    contentImageUrl: firstImage(q.image),
     options: optionsList,
     correctMarks: q.positiveMarks || 4,
-    negativeMarks: q.negativeMarks || (kind === 'numerical' ? 0 : -1), 
+    negativeMarks: q.negativeMarks || (kind === 'numerical' ? 0 : -1),
     sectionId: sectionId
   };
 }
