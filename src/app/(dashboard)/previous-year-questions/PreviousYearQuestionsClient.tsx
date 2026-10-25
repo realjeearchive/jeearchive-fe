@@ -133,6 +133,7 @@ export function PreviousYearQuestionsClient() {
         meta: `Full Test • ${paper.totalMarks} Marks`,
         status: status,
         sessionId: paper.latestAttempt?.testId,
+        createdAt: paper.latestAttempt?.createdAt,
       };
     });
   }, [papersWithStatus, isMains, displayTitle]);
@@ -162,8 +163,8 @@ export function PreviousYearQuestionsClient() {
     );
   };
 
-  const handleAnalytics = (sessionId: string) => {
-    router.push(`/analytics/tests/${sessionId}`);
+  const handleAnalytics = (sessionId: string, createdAt?: string) => {
+    router.push(`/analytics/tests/${sessionId}${createdAt ? `?t=${encodeURIComponent(createdAt)}` : ""}`);
   };
 
   const handleSolutions = (sessionId: string) => {

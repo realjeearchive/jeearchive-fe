@@ -15,6 +15,7 @@ interface RecentTestUI {
   score: number;
   totalMarks: number;
   date: string;
+  createdAt: string;
 }
 
 interface RecentTestsListProps {
@@ -29,9 +30,9 @@ export const RecentTestsList: React.FC<RecentTestsListProps> = ({ data, isEmpty 
   const hasData = !isEmpty && data && data.length > 0;
 
   const dummyData: RecentTestUI[] = [
-    { id: "1", title: "Full Syllabus Mock Test 1", meta: "JEE Advanced Pattern", status: "COMPLETED", score: 120, totalMarks: 360, date: "2 days ago" },
-    { id: "2", title: "Physics Part Test", meta: "Mains Pattern", status: "COMPLETED", score: 45, totalMarks: 100, date: "5 days ago" },
-    { id: "3", title: "Chemistry Part Test", meta: "Mains Pattern", status: "COMPLETED", score: 70, totalMarks: 100, date: "1 week ago" }
+    { id: "1", title: "Full Syllabus Mock Test 1", meta: "JEE Advanced Pattern", status: "COMPLETED", score: 120, totalMarks: 360, date: "2 days ago", createdAt: "" },
+    { id: "2", title: "Physics Part Test", meta: "Mains Pattern", status: "COMPLETED", score: 45, totalMarks: 100, date: "5 days ago", createdAt: "" },
+    { id: "3", title: "Chemistry Part Test", meta: "Mains Pattern", status: "COMPLETED", score: 70, totalMarks: 100, date: "1 week ago", createdAt: "" }
   ];
 
   const listData = hasData ? data : dummyData;
@@ -56,7 +57,7 @@ export const RecentTestsList: React.FC<RecentTestsListProps> = ({ data, isEmpty 
 
                 <button
                   className={styles.btn}
-                  onClick={() => router.push(`/analytics/tests/${test.id}`)}
+                  onClick={() => router.push(`/analytics/tests/${test.id}?t=${encodeURIComponent(test.createdAt)}`)}
                   title="View Analytics"
                   aria-label={`View analytics for ${test.title}`}
                   disabled={!hasData}

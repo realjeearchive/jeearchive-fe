@@ -16,6 +16,7 @@ export interface RecentTestUI {
   score: number;
   totalMarks: number;
   date: string;
+  createdAt: string;
 }
 
 export interface QuestionTypeEfficiency {
@@ -291,6 +292,7 @@ export const transformAnalyticsData = (
         score: t.marks || 0,
         totalMarks: t.maxMarks || 300,
         date: formattedDate,
+        createdAt: t.createdAt,
       };
     },
   );

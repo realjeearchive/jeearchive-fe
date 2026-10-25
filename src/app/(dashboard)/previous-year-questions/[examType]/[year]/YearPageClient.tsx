@@ -83,6 +83,7 @@ export function YearPageClient({ examType, year }: YearPageClientProps) {
       meta: `Full Test • ${paper.totalMarks} Marks`,
       status: status,
       sessionId: paper.latestAttempt?.testId,
+      createdAt: paper.latestAttempt?.createdAt,
     };
   });
 
@@ -111,8 +112,8 @@ export function YearPageClient({ examType, year }: YearPageClientProps) {
     handleStart(paperId);
   };
 
-  const handleAnalytics = (paperId: string) => {
-    router.push(`/analytics/tests/${paperId}`);
+  const handleAnalytics = (paperId: string, createdAt?: string) => {
+    router.push(`/analytics/tests/${paperId}${createdAt ? `?t=${encodeURIComponent(createdAt)}` : ""}`);
   };
 
   const handleSolutions = (paperId: string) => {

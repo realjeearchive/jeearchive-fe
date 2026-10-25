@@ -20,6 +20,7 @@ export interface TestCardItem {
   meta: string;
   status: "COMPLETED" | "IN_PROGRESS" | "PAUSED" | "NOT_ATTEMPTED";
   sessionId?: string;
+  createdAt?: string;
 }
 
 interface TestListSectionProps {
@@ -29,7 +30,7 @@ interface TestListSectionProps {
   onStart: (paperId: string) => void;
   onResume: (paperId: string, sessionId: string) => void;
   onRestart: (paperId: string) => void;
-  onViewAnalytics: (sessionId: string) => void;
+  onViewAnalytics: (sessionId: string, createdAt?: string) => void;
   onViewSolutions: (sessionId: string) => void;
 }
 
@@ -99,7 +100,7 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
           <div className={styles.actionRow}>
             <button
               className={`${styles.btn} ${styles.btnAnalytics}`}
-              onClick={() => item.sessionId && onViewAnalytics(item.sessionId)}
+              onClick={() => item.sessionId && onViewAnalytics(item.sessionId, item.createdAt)}
               aria-label={`View analytics for ${item.title}`}
             >
               <FiBarChart2 size={14} aria-hidden="true" />

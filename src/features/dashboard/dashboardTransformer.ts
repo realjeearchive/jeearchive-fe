@@ -185,7 +185,7 @@ export const transformDashboardData = (data: DashboardDataPayload | null, examFi
       id: test.testId,
       title: title,
       meta: `Score: ${test.overall?.marks}/${test.overall?.maxMarks || 300} • ${formattedDate}`,
-      href: `/analytics/tests/${test.testId}`
+      href: `/analytics/tests/${test.testId}?t=${encodeURIComponent(test.createdAt)}`
     };
   });
 

@@ -14,6 +14,7 @@ interface RecentTestUI {
   score: number;
   totalMarks: number;
   date: string;
+  createdAt: string;
 }
 
 interface Props {
@@ -78,7 +79,7 @@ export default function AllRecentTestsPopup({ isOpen, onClose, data }: Props) {
 
                   <button
                     className={styles.actionBtn}
-                    onClick={() => router.push(`/analytics/tests/${test.id}`)}
+                    onClick={() => router.push(`/analytics/tests/${test.id}?t=${encodeURIComponent(test.createdAt)}`)}
                     title="View Analytics"
                     aria-label={`View analytics for ${test.title}`}
                   >

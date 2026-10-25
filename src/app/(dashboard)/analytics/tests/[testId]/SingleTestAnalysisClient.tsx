@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./analysis.module.css";
 import dynamic from "next/dynamic";
 
@@ -44,8 +44,10 @@ const findTestById = (
   return null;
 };
 
-export function SingleTestAnalysisClient({ testId }: SingleTestAnalysisClientProps) {
+function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const createdAtParam = searchParams.get("t");
 
   const { rawAnalytics, setAnalyticsData, isLoading: isGlobalLoading } = useAnalyticsStore();
   const { data, isLoading: isTestLoading, error, fetchData, clearData } = useSingleTestStore();
@@ -57,10 +59,36 @@ export function SingleTestAnalysisClient({ testId }: SingleTestAnalysisClientPro
   useEffect(() => {
     let isMounted = true;
 
+    const loadGlobalAnalytics = async () => {
+      if (rawAnalytics) return;
+      setIsFetchingGlobal(true);
+      try {
+        const globalRes = await fetchAnalyticsData();
+        if (!isMounted) return;
+        if (globalRes.success && globalRes.data) {
+          setAnalyticsData(globalRes.data);
+        }
+        // Non-fatal when ?t= is present: the single-test view still renders
+        // without the window; only the header title waits for it.
+      } finally {
+        if (isMounted) setIsFetchingGlobal(false);
+      }
+    };
+
     const loadTestData = async () => {
       setLocalError(null);
 
       try {
+        if (createdAtParam) {
+          // Fast path: createdAt came in on the link, so fetch the single
+          // test and the analytics window in parallel instead of waiting
+          // for the window to resolve the test's createdAt first.
+          await Promise.all([fetchData(testId, createdAtParam), loadGlobalAnalytics()]);
+          return;
+        }
+
+        // No ?t=: fall back to resolving createdAt from the analytics
+        // window first, then fetching the single test.
         let currentGlobalData = rawAnalytics;
 
         if (!currentGlobalData) {
@@ -110,9 +138,13 @@ export function SingleTestAnalysisClient({ testId }: SingleTestAnalysisClientPro
       isMounted = false;
       clearData();
     };
-  }, [testId]);
+  }, [testId, createdAtParam]);
 
-  const isLoading = isGlobalLoading || isTestLoading || isFetchingGlobal;
+  // With ?t= present we don't wait on the (possibly slower) analytics
+  // window to render - only on the single-test fetch.
+  const isLoading = createdAtParam
+    ? isTestLoading
+    : isGlobalLoading || isTestLoading || isFetchingGlobal;
 
   if (isLoading && !isRateLimited) {
     return (
@@ -220,5 +252,19 @@ export function SingleTestAnalysisClient({ testId }: SingleTestAnalysisClientPro
         </div>
       </section>
     </>
+  );
+}
+
+export function SingleTestAnalysisClient({ testId }: SingleTestAnalysisClientProps) {
+  return (
+    <Suspense
+      fallback={
+        <section className={styles.loaderContainer} aria-label="Loading test analysis">
+          <Loader label="Crunching detailed test performance..." />
+        </section>
+      }
+    >
+      <SingleTestAnalysisInner testId={testId} />
+    </Suspense>
   );
 }
