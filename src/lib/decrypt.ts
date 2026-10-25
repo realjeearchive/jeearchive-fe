@@ -1,9 +1,11 @@
 import CryptoJS from 'crypto-js';
 
-// Fallback hardcoded key - ensure this matches your backend config exactly
-const ENCRYPTION_KEY = process.env.NEXT_PUBLIC_ENCRYPTION_KEY || '12345678901734569890123456789012';
+const ENCRYPTION_KEY = process.env.NEXT_PUBLIC_ENCRYPTION_KEY;
+if (!ENCRYPTION_KEY && typeof window !== "undefined") console.error("NEXT_PUBLIC_ENCRYPTION_KEY is not set");
 
 export const decryptData = <T>(encryptedString: string): T | null => {
+  if (!ENCRYPTION_KEY) return null;
+
   // 1. Debug: Check if env var is loaded or falling back
   if (!encryptedString || typeof encryptedString !== 'string') {
     console.error("[Debug] Invalid input:", encryptedString);
