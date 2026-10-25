@@ -56,7 +56,7 @@ export function BottomConsentBar({ note, onConsent, customLabel = "I am ready to
             type="button"
             className={styles.readyButton}
             onClick={handleBegin}
-            disabled={!isChecked}
+            aria-disabled={!isChecked}
             aria-label={customLabel}
             style={{ 
               opacity: isChecked ? 1 : 0.7, 

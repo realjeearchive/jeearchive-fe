@@ -23,7 +23,7 @@ export default function TermsOfServicePage() {
             By using JEE Archive, you agree to these terms. Please read them before accessing the platform.
           </p>
           <span className={styles.pageMeta}>
-            Last updated {new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+            Last updated 25 October 2026
           </span>
         </div>
 

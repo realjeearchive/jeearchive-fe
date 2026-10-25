@@ -6,7 +6,7 @@ import styles from "./analysis.module.css";
 import dynamic from "next/dynamic";
 
 const AnalysisLayout = dynamic(() => import("@/components/analytics/TestAnalysis/AnalysisLayout").then(mod => mod.AnalysisLayout));
-import { FiDownload, FiBookOpen, FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
+import { FiBookOpen, FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
 import { Loader } from "@/components/ui/loader";
 
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
@@ -210,10 +210,6 @@ export function SingleTestAnalysisClient({ testId }: SingleTestAnalysisClientPro
         </div>
 
         <div className={styles.footerActions}>
-          <button className={`${styles.btn} ${styles.reportBtn}`} aria-label="Download report">
-            <FiDownload size={14} aria-hidden="true" /> Report
-          </button>
-
           <button
             className={`${styles.btn} ${styles.solutionsBtn}`}
             onClick={() => router.push(`/solutions/${testId}`)}

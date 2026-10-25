@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MdArrowBack } from 'react-icons/md';
 import styles from '../StaticPage.module.css';
+import { SUPPORT_EMAIL } from '@/config/contact';
 
 export const metadata = {
   title: 'Privacy Policy | JEE Archive',
@@ -23,7 +24,7 @@ export default function PrivacyPolicyPage() {
             Your data helps us improve your preparation. We do not sell it. Here is exactly what we collect and why.
           </p>
           <span className={styles.pageMeta}>
-            Last updated {new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+            Last updated 25 October 2026
           </span>
         </div>
 
@@ -83,8 +84,8 @@ export default function PrivacyPolicyPage() {
             <div className={styles.sectionBody}>
               <p>
                 Questions about this policy or our data practices? Reach us at{' '}
-                <a href="mailto:support@jeearchive.com" style={{ color: 'var(--color-brand-primary, #F59E0B)', textDecoration: 'none' }}>
-                  techjeearchive@gmail.com
+                <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--color-brand-primary, #F59E0B)', textDecoration: 'none' }}>
+                  {SUPPORT_EMAIL}
                 </a>
                 {' '}and we will respond within 24 hours.
               </p>

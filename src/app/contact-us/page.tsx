@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MdArrowBack, MdEmail, MdForum, MdExpandMore } from 'react-icons/md';
 import styles from '../StaticPage.module.css';
+import { SUPPORT_EMAIL, DISCORD_URL } from '@/config/contact';
 
 export const metadata = {
   title: 'Contact Us | JEE Archive',
@@ -30,9 +31,9 @@ export default function ContactUsPage() {
             <MdEmail className={styles.contactChannelIcon} />
             <div className={styles.contactChannelInfo}>
               <div className={styles.contactChannelTitle}>Email Support</div>
-              <div className={styles.contactChannelDesc}>techjeearchive@gmail.com · replies within 24 hours</div>
+              <div className={styles.contactChannelDesc}>{SUPPORT_EMAIL} · replies within 24 hours</div>
             </div>
-            <a href="mailto:support@jeearchive.com" className={styles.contactLink}>
+            <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.contactLink}>
               Send email
               <MdExpandMore className={styles.contactLinkArrow} style={{ transform: 'rotate(-90deg)' }} />
             </a>
@@ -44,7 +45,7 @@ export default function ContactUsPage() {
               <div className={styles.contactChannelTitle}>Discord Community</div>
               <div className={styles.contactChannelDesc}>Thousands of aspirants — questions, strategy, peer help</div>
             </div>
-            <a href="#" className={styles.contactLink}>
+            <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
               Join server
               <MdExpandMore className={styles.contactLinkArrow} style={{ transform: 'rotate(-90deg)' }} />
             </a>

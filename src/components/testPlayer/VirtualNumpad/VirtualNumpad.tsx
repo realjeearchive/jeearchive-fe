@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import styles from "./VirtualNumpad.module.css";
-import { FiDelete, FiCheck } from "react-icons/fi";
+import { FiDelete } from "react-icons/fi";
 
 interface Props {
   initialValue: string;
@@ -18,11 +18,6 @@ export default function VirtualNumpad({ initialValue, onChange }: Props) {
 
   const handlePress = (key: string) => {
     let nextValue = localValue;
-
-    if (key === "ENTER") {
-      setLocalValue("");
-      return;
-    }
 
     if (key === "BACKSPACE") {
       nextValue = nextValue.slice(0, -1);
@@ -78,10 +73,6 @@ export default function VirtualNumpad({ initialValue, onChange }: Props) {
 
         <button className={`${styles.key} ${styles.backspace}`} onClick={() => handlePress("BACKSPACE")} aria-label="Backspace">
           <FiDelete aria-hidden="true" />
-        </button>
-
-        <button className={`${styles.key} ${styles.enter}`} onClick={() => handlePress("ENTER")} aria-label="Clear input">
-          <FiCheck size={20} aria-hidden="true" />
         </button>
       </div>
     </div>

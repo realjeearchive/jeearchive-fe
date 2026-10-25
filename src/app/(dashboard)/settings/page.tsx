@@ -1,11 +1,5 @@
-import React from 'react'
+import { redirect } from "next/navigation";
 
-const Settings = () => {
-  return (
-    <div>
-      settings page...
-    </div>
-  )
+export default function Settings() {
+  redirect("/profile");
 }
-
-export default Settings

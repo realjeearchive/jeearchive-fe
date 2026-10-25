@@ -10,11 +10,12 @@ import {
   FiExternalLink,
 } from "react-icons/fi";
 import { useHelpSupport } from "@/features/helpSupport/useHelpSupport";
+import { SUPPORT_EMAIL, DISCORD_URL } from "@/config/contact";
 
 const FAQ_LIST = [
   {
     q: "How do I reset my mock test progress?",
-    a: "Go to Analytics and select 'Reset Data' in the settings menu.",
+    a: "Each attempt is saved separately; start a fresh attempt from the paper list.",
   },
   {
     q: "Are the PYQs officially from NTA?",
@@ -44,11 +45,11 @@ export default function HelpSupportContent() {
   };
 
   const handleEmailClick = () => {
-    window.location.href = "mailto:techjeearchive@gmail.com";
+    window.location.href = `mailto:${SUPPORT_EMAIL}`;
   };
 
   const handleDiscordClick = () => {
-    window.open("https://discord.com/invite/8Q9Nb2fATj", "_blank");
+    window.open(DISCORD_URL, "_blank", "noopener,noreferrer");
   };
 
   const handleReportBug = async () => {
@@ -78,14 +79,14 @@ export default function HelpSupportContent() {
           <button
             className={styles.contactCard}
             onClick={handleEmailClick}
-            aria-label="Send email to techjeearchive@gmail.com"
+            aria-label={`Send email to ${SUPPORT_EMAIL}`}
           >
             <div className={styles.contactIconWrap}>
               <FiMail size={18} aria-hidden="true" />
             </div>
             <div className={styles.contactBody}>
               <span className={styles.contactLabel}>Official Support Email</span>
-              <span className={styles.contactValue}>techjeearchive@gmail.com</span>
+              <span className={styles.contactValue}>{SUPPORT_EMAIL}</span>
             </div>
             <FiExternalLink size={14} className={styles.contactArrow} aria-hidden="true" />
           </button>

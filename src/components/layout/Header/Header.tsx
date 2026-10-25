@@ -14,6 +14,7 @@ import { useNotificationStore } from "@/store/useNotificationStore";
 import { NotificationPopup } from "@/components/popups/NotificationPopup/NotificationPopup";
 import { StreakPopup } from "@/components/popups/StreakPopup/StreakPopup";
 import { DailyGoalPopup } from "@/components/popups/DailyGoalPopup/DailyGoalPopup";
+import { DISCORD_URL } from "@/config/contact";
 
 interface HeaderProps {
   isSidebarToggled: boolean;
@@ -254,7 +255,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
         </div>
         
         <a
-          href="https://discord.com/invite/8Q9Nb2fATj"
+          href={DISCORD_URL}
           target="_blank"
           rel="noopener noreferrer"
           className={styles.iconButton}

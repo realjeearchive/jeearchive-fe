@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import styles from "./SolutionHeader.module.css";
-import { FiArrowLeft, FiSettings, FiMenu, FiMaximize2, FiMinimize2 } from "react-icons/fi";
+import { FiArrowLeft, FiMenu, FiMaximize2, FiMinimize2 } from "react-icons/fi";
 import { TbMathFunction, TbAtom, TbFlask } from "react-icons/tb";
 import { Subject } from "@/features/solutions/solutionsTransformer";
 
@@ -86,10 +86,6 @@ export const SolutionHeader = ({
               <FiMaximize2 size={14} aria-hidden="true" />
             )}
             <span>{isFullscreen ? "Exit" : "Fullscreen"}</span>
-          </button>
-
-          <button className={styles.settingsBtn} aria-label="Settings">
-            <FiSettings size={14} aria-hidden="true" /> <span>Settings</span>
           </button>
 
           {!isSidebarOpen && (
