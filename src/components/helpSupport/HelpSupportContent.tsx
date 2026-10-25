@@ -69,7 +69,7 @@ export default function HelpSupportContent() {
   }, []);
 
   return (
-    <main className={styles.container} aria-label="Help and support">
+    <section className={styles.container} aria-label="Help and support">
       <h1 className={styles.pageTitle}>Help & Support</h1>
 
       {/* ── Contact ── */}
@@ -227,6 +227,6 @@ export default function HelpSupportContent() {
           </button>
         </div>
       </section>
-    </main>
+    </section>
   );
 }

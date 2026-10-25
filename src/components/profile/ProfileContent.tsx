@@ -114,7 +114,7 @@ export default function ProfileContent() {
 
   return (
     <>
-      <main className={styles.container} aria-label="Account details">
+      <section className={styles.container} aria-label="Account details">
         <h1 className={styles.pageTitle}>Account Settings</h1>
 
         <section className={styles.topSection} aria-label="Profile information">
@@ -291,7 +291,7 @@ export default function ProfileContent() {
             Log Out
           </button>
         </div>
-      </main>
+      </section>
 
       <LogoutConfirmModal
         open={showLogoutModal}

@@ -6,7 +6,7 @@ import { FiList } from "react-icons/fi";
 
 export const QuestionWiseTab = () => {
   return (
-    <main className={styles.container} aria-label="Question wise analysis">
+    <section className={styles.container} aria-label="Question wise analysis">
       <div className={styles.placeholderCard}>
         <div className={styles.iconWrapper} aria-hidden="true">
           <FiList size={32} />
@@ -19,6 +19,6 @@ export const QuestionWiseTab = () => {
           Stay tuned!
         </p>
       </div>
-    </main>
+    </section>
   );
 };

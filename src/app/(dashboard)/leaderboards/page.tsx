@@ -18,9 +18,9 @@ export const metadata: Metadata = {
 
 const Leaderboards = () => {
   return (
-    <main className="overflow-hidden h-[94vh]" aria-label="Leaderboard">
+    <section className="overflow-hidden h-[94vh]" aria-label="Leaderboard">
       <Leaderboard />
-    </main>
+    </section>
   );
 };
 

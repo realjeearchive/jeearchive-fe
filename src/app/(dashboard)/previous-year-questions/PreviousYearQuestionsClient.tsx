@@ -182,7 +182,7 @@ export function PreviousYearQuestionsClient() {
     <>
       <RateLimitModal />
 
-      <main className={Styles.pageContainer} aria-label="Previous year JEE question papers">
+      <section className={Styles.pageContainer} aria-label="Previous year JEE question papers">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -313,7 +313,7 @@ export function PreviousYearQuestionsClient() {
             )}
           </section>
         </div>
-      </main>
+      </section>
     </>
   );
 }

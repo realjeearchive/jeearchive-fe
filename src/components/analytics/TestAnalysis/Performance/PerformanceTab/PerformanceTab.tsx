@@ -6,7 +6,7 @@ import { FiLayers } from "react-icons/fi";
 
 export const PerformanceTab = () => {
   return (
-    <main className={styles.container} aria-label="Performance analysis">
+    <section className={styles.container} aria-label="Performance analysis">
       <div className={styles.placeholderCard}>
         <div className={styles.iconWrapper} aria-hidden="true">
           <FiLayers size={32} />
@@ -19,6 +19,6 @@ export const PerformanceTab = () => {
           Stay tuned for the next update!
         </p>
       </div>
-    </main>
+    </section>
   );
 };

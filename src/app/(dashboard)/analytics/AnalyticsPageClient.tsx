@@ -134,18 +134,18 @@ export function AnalyticsPageClient() {
   if (isLoading && !isRateLimited) {
     if (!showLoader) {
       // 150ms blank screen delay to allow fast IDB retrieval without flashing a spinner
-      return <main className={styles.loaderContainer} aria-label="Loading analytics"></main>;
+      return <section className={styles.loaderContainer} aria-label="Loading analytics"></section>;
     }
     return (
-      <main className={styles.loaderContainer} aria-label="Loading analytics">
+      <section className={styles.loaderContainer} aria-label="Loading analytics">
         <Loader label="Crunching your performance data..." />
-      </main>
+      </section>
     );
   }
 
   if (error && !isRateLimited) {
     return (
-      <main className={styles.errorContainer} aria-label="Analytics error">
+      <section className={styles.errorContainer} aria-label="Analytics error">
         <FiAlertTriangle size={32} className={styles.errorIcon} aria-hidden="true" />
         <div className={styles.errorMessage} role="alert">
           {error}
@@ -157,7 +157,7 @@ export function AnalyticsPageClient() {
         >
           <FiRefreshCw size={14} aria-hidden="true" /> Try Again
         </button>
-      </main>
+      </section>
     );
   }
 
@@ -169,7 +169,7 @@ export function AnalyticsPageClient() {
     <>
       <RateLimitModal />
 
-      <main className={styles.pageContainer} aria-label="Analytics dashboard">
+      <section className={styles.pageContainer} aria-label="Analytics dashboard">
         <AnalyticsHeader
           selectedRange={timeRange}
           onRangeChange={setTimeRange}
@@ -206,7 +206,7 @@ export function AnalyticsPageClient() {
         <section aria-label="Recent test activity">
           <RecentTestsList isEmpty={newUser} data={currentData.recentTests} />
         </section>
-      </main>
+      </section>
     </>
   );
 }

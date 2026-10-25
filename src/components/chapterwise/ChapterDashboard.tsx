@@ -539,7 +539,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
       </aside>
 
       {/* ─── MAIN CONTENT ──────────────────────────────────────────────── */}
-      <main ref={contentRef} className={Styles.content} aria-label="Questions list">
+      <section ref={contentRef} className={Styles.content} aria-label="Questions list">
         <div className={Styles.listHeader}>
           <div className={Styles.headerControls}>
 
@@ -880,7 +880,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
             </button>
           </nav>
         )}
-      </main>
+      </section>
     </div>
   );
 };

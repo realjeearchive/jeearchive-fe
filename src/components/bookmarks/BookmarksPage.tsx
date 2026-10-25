@@ -72,26 +72,26 @@ export default function BookmarksPage() {
 
   if (isLoading && !isRateLimited) {
     if (!showLoader) {
-      return <main style={{ minHeight: "85vh" }} aria-hidden="true" />; // Blank for first 150ms to prevent flicker
+      return <section style={{ minHeight: "85vh" }} aria-hidden="true" />; // Blank for first 150ms to prevent flicker
     }
     return (
-      <main
+      <section
         style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "85vh" }}
         aria-label="Loading bookmarks"
       >
         <Loader label="Loading your saved questions..." />
-      </main>
+      </section>
     );
   }
 
   if (error && !isRateLimited) {
     return (
-      <main
+      <section
         style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "85vh", color: "var(--color-error-main)" }}
         aria-label="Bookmarks error"
       >
         <p role="alert">{error}</p>
-      </main>
+      </section>
     );
   }
 
@@ -177,7 +177,7 @@ export default function BookmarksPage() {
           </aside>
 
           {/* ─── RIGHT CONTENT ─────────────────────────────────────────────────── */}
-          <main className={Styles.rightContent} aria-label="Bookmarked questions list">
+          <section className={Styles.rightContent} aria-label="Bookmarked questions list">
             <div className={Styles.scrollContentWrapper}>
               <div className={Styles.listHeader}>
                 <h2 className={Styles.listTitle}>
@@ -252,7 +252,7 @@ export default function BookmarksPage() {
                 </div>
               )}
             </div>
-          </main>
+          </section>
         </div>
       </div>
     </>

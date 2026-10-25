@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function ContactUsPage() {
   return (
-    <div className={styles.pageContainer}>
+    <main className={styles.pageContainer}>
       <div className={styles.contentWrapper}>
         <Link href="/login" className={styles.backLink}>
           <MdArrowBack className={styles.backIcon} />
@@ -111,6 +111,6 @@ export default function ContactUsPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

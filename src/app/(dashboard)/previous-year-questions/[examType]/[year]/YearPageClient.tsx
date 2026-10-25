@@ -121,28 +121,28 @@ export function YearPageClient({ examType, year }: YearPageClientProps) {
 
   if (isLoading) {
     return (
-      <main className={Styles.pageContainer} aria-label={`Loading ${displayTitle} ${year} papers`}>
+      <section className={Styles.pageContainer} aria-label={`Loading ${displayTitle} ${year} papers`}>
         <div className={Styles.centerContent}>
           <Loader label={`Loading ${displayTitle} papers...`} />
         </div>
-      </main>
+      </section>
     );
   }
 
   if (!formattedItems || formattedItems.length === 0) {
     return (
-      <main className={Styles.pageContainer} aria-label={`No papers available for ${displayTitle} ${year}`}>
+      <section className={Styles.pageContainer} aria-label={`No papers available for ${displayTitle} ${year}`}>
         <div className={Styles.centerContent}>
           <h1 style={{ color: "var(--text-secondary)", fontSize: "15px" }}>
             Papers for {displayTitle} {year} are not available yet.
           </h1>
         </div>
-      </main>
+      </section>
     );
   }
 
   return (
-    <main className={Styles.pageContainer} aria-label={`${displayTitle} ${year} question papers`}>
+    <section className={Styles.pageContainer} aria-label={`${displayTitle} ${year} question papers`}>
       {/* BreadcrumbList Structured Data */}
       <script
         type="application/ld+json"
@@ -183,6 +183,6 @@ export function YearPageClient({ examType, year }: YearPageClientProps) {
         onViewAnalytics={handleAnalytics}
         onViewSolutions={handleSolutions}
       />
-    </main>
+    </section>
   );
 }

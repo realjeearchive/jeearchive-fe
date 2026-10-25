@@ -69,7 +69,7 @@ export const AnalysisLayout = ({ children }: { children?: React.ReactNode }) => 
         </nav>
       </div>
 
-      <main className={styles.content}>{renderContent()}</main>
+      <section className={styles.content}>{renderContent()}</section>
     </div>
   );
 };

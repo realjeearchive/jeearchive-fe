@@ -79,18 +79,18 @@ export default function BookmarkPracticeContent() {
 
   if (isLoading || (!hasInitialized && bookmarks.length > 0)) {
     if (!showLoader) {
-      return <main className={Styles.fullScreenWrapper} aria-hidden="true" />; // Blank for first 150ms to prevent flicker
+      return <section className={Styles.fullScreenWrapper} aria-hidden="true" />; // Blank for first 150ms to prevent flicker
     }
     return (
-      <main className={Styles.fullScreenWrapper} aria-label="Loading bookmarks practice">
+      <section className={Styles.fullScreenWrapper} aria-label="Loading bookmarks practice">
         <Loader label="Preparing practice arena..." />
-      </main>
+      </section>
     );
   }
 
   if (error) {
     return (
-      <main className={Styles.errorState} aria-label="Bookmarks practice error">
+      <section className={Styles.errorState} aria-label="Bookmarks practice error">
         <p style={{ fontSize: "14px", fontWeight: 500 }} role="alert">
           {error}
         </p>
@@ -101,13 +101,13 @@ export default function BookmarkPracticeContent() {
         >
           Go Back
         </button>
-      </main>
+      </section>
     );
   }
 
   if (hasInitialized && sessionQuestions.length === 0) {
     return (
-      <main className={Styles.emptyState} aria-label="No bookmarks to practice">
+      <section className={Styles.emptyState} aria-label="No bookmarks to practice">
         <FiBookmark size={32} color="#36312F" aria-hidden="true" />
         <p className={Styles.emptyText}>No bookmarks found to practice.</p>
         <button
@@ -117,17 +117,17 @@ export default function BookmarkPracticeContent() {
         >
           Return to Dashboard
         </button>
-      </main>
+      </section>
     );
   }
 
   return (
-    <main className={Styles.fullScreenWrapper} aria-label="Bookmarks practice session">
+    <section className={Styles.fullScreenWrapper} aria-label="Bookmarks practice session">
       <ChapterWiseInterface
         questions={sessionQuestions}
         chapterName="My Bookmarks"
         subject="Mixed"
       />
-    </main>
+    </section>
   );
 }

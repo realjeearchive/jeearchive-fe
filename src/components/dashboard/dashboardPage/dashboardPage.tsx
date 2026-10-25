@@ -97,15 +97,15 @@ export default function DashboardPage() {
 
   if (isLoading && !isRateLimited) {
     return (
-      <main className={styles.loaderContainer} aria-label="Loading dashboard">
+      <section className={styles.loaderContainer} aria-label="Loading dashboard">
         <Loader label="Analyzing your performance..." />
-      </main>
+      </section>
     );
   }
 
   if (error && !isRateLimited) {
     return (
-      <main
+      <section
         className={styles.errorContainer}
         style={{
           display: "flex",
@@ -146,7 +146,7 @@ export default function DashboardPage() {
         >
           <FiRefreshCw size={14} aria-hidden="true" /> Try Again
         </button>
-      </main>
+      </section>
     );
   }
 
@@ -158,7 +158,7 @@ export default function DashboardPage() {
       <RateLimitModal />
 
       {uiData && (
-        <main className={styles.page} aria-label="Dashboard">
+        <section className={styles.page} aria-label="Dashboard">
           {!newUser && (
             <DashboardHeader
               currentView={viewMode}
@@ -237,7 +237,7 @@ export default function DashboardPage() {
               </section>
             )}
           </>
-        </main>
+        </section>
       )}
     </>
   );

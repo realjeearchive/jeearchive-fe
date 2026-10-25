@@ -194,12 +194,12 @@ export function PracticePageClient({
 
   if (loading) {
     return (
-      <main
+      <section
         className="flex h-screen items-center justify-center bg-[var(--bg-main)]"
         aria-label="Loading practice questions"
       >
         <Loader label={`Preparing ${exactChapterName} practice...`} />
-      </main>
+      </section>
     );
   }
 

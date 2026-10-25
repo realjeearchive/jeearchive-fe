@@ -338,7 +338,7 @@ export function ChapterWiseQuestionsClient() {
         }}
       />
 
-      <main className={Styles.pageContainer} aria-label="Chapter-wise JEE practice questions">
+      <section className={Styles.pageContainer} aria-label="Chapter-wise JEE practice questions">
         <div className={Styles.splitLayout}>
 
           {/* ─── LEFT SIDEBAR ─────────────────────────────────────────── */}
@@ -403,7 +403,7 @@ export function ChapterWiseQuestionsClient() {
             </div>
           </section>
         </div>
-      </main>
+      </section>
     </>
   );
 }

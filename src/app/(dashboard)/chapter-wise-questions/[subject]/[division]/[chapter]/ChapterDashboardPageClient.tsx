@@ -105,25 +105,25 @@ export function ChapterDashboardPageClient({
 
   if (loading && !isRateLimited) {
     return (
-      <main
+      <section
         style={{ backgroundColor: "var(--bg-main)" }}
         className="flex min-h-screen w-full flex-1 items-center justify-center"
         aria-label="Loading chapter data"
       >
         <Loader label={`Loading ${exactChapterName}...`} />
-      </main>
+      </section>
     );
   }
 
   if ((error || !data) && !isRateLimited) {
     return (
-      <main
+      <section
         style={{ backgroundColor: "var(--bg-main)" }}
         className="flex min-h-screen w-full flex-1 items-center justify-center text-[var(--text-secondary)]"
         aria-label="Error loading chapter"
       >
         <p role="alert">Failed to load chapter data. Please try again.</p>
-      </main>
+      </section>
     );
   }
 
@@ -132,7 +132,7 @@ export function ChapterDashboardPageClient({
       <RateLimitModal />
 
       {data && (
-        <main
+        <section
           className="flex-1 w-full min-h-screen"
           style={{ backgroundColor: "var(--bg-main)" }}
           aria-label={`${exactChapterName} practice dashboard`}
@@ -199,7 +199,7 @@ export function ChapterDashboardPageClient({
             divisionSlug={division}
             chapterName={exactChapterName}
           />
-        </main>
+        </section>
       )}
     </>
   );

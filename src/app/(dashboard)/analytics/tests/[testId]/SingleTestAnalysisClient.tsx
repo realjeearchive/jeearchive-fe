@@ -116,7 +116,7 @@ export function SingleTestAnalysisClient({ testId }: SingleTestAnalysisClientPro
 
   if (isLoading && !isRateLimited) {
     return (
-      <main className={styles.loaderContainer} aria-label="Loading test analysis">
+      <section className={styles.loaderContainer} aria-label="Loading test analysis">
         <Loader
           label={
             isFetchingGlobal
@@ -124,13 +124,13 @@ export function SingleTestAnalysisClient({ testId }: SingleTestAnalysisClientPro
               : "Crunching detailed test performance..."
           }
         />
-      </main>
+      </section>
     );
   }
 
   if ((error || localError) && !isRateLimited) {
     return (
-      <main className={styles.errorContainer} aria-label="Analysis error">
+      <section className={styles.errorContainer} aria-label="Analysis error">
         <FiAlertTriangle size={32} className={styles.errorIcon} aria-hidden="true" />
         <div className={styles.errorTitle} role="alert">
           {error || localError}
@@ -154,7 +154,7 @@ export function SingleTestAnalysisClient({ testId }: SingleTestAnalysisClientPro
             <FiRefreshCw size={14} aria-hidden="true" /> Refresh
           </button>
         </div>
-      </main>
+      </section>
     );
   }
 
@@ -191,7 +191,7 @@ export function SingleTestAnalysisClient({ testId }: SingleTestAnalysisClientPro
     <>
       <RateLimitModal />
 
-      <main className={styles.pageContainer} aria-label={`Analysis for ${testName}`}>
+      <section className={styles.pageContainer} aria-label={`Analysis for ${testName}`}>
         <div className={styles.headerWrapper}>
           <div className={styles.headerRow}>
             <div className={styles.testInfo}>
@@ -222,7 +222,7 @@ export function SingleTestAnalysisClient({ testId }: SingleTestAnalysisClientPro
             <FiBookOpen size={14} aria-hidden="true" /> View Solutions
           </button>
         </div>
-      </main>
+      </section>
     </>
   );
 }
