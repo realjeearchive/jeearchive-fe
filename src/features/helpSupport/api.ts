@@ -38,8 +38,6 @@ async function handleJson<T>(res: Response): Promise<T> {
 }
 
 export const sendEmailToSupport = async (payload: SupportEmailPayload): Promise<SupportEmailResponse> => {
-  console.info("[API: HelpSupport] Sending support email with payload:", payload);
-  
   const res = await authenticatedFetch(`/notification/sendEmailToSupport`, {
     method: "POST",
     headers: {

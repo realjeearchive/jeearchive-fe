@@ -9,7 +9,7 @@ import { AuthInput } from '../AuthInput/AuthInput';
 import { AuthButton } from '../AuthButton/AuthButton';
 import { FormError } from '../FormError/FormError';
 import Logo from '../../../../public/images/logo.webp';
-import { loginSchema, type LoginInput } from '@/features/auth/schemas';
+import { loginSchema } from '@/features/auth/schemas';
 import { loginRequest, type LoginResponse } from '@/features/auth/api';
 import { useAuthStore, useUserStore } from '@/store';
 import { GoogleAuthButton } from '../GoogleAuthButton/GoogleAuthButton';
@@ -40,10 +40,10 @@ export function LoginForm() {
       remberMe: formData.get('remember-me') === 'on',
     };
 
-    let parsed: LoginInput;
-
     try {
-      parsed = loginSchema.parse(rawData);
+      // Note: validation result is discarded; loginRequest below sends rawData,
+      // not this parsed/validated value - pre-existing, out of scope here.
+      loginSchema.parse(rawData);
     } catch (err) {
       if (err instanceof z.ZodError) {
         const fieldErrs: Record<string, string> = {};
@@ -62,11 +62,11 @@ export function LoginForm() {
     }
 
     try {
-      console.info(`[Auth: LoginForm] Attempting login for: ${parsed.email}`);
+      console.info("[Auth: LoginForm] Attempting login");
       const data: LoginResponse = await loginRequest(rawData);
       setAccessToken(data.accessToken); 
       
-      console.info(`[Auth: LoginForm] Login successful for: ${parsed.email}`);
+      console.info("[Auth: LoginForm] Login successful");
       toast.success('Logged in successfully.');
       // RouteGuard will automatically handle fetching the stage and redirecting
     } catch (err) {

@@ -53,10 +53,10 @@ export function ForgotPasswordForm() {
     }
 
     try {
-      console.info(`[Auth: ForgotPassword] Requesting OTP for: ${parsed.email}`);
+      console.info("[Auth: ForgotPassword] Requesting OTP");
       await passwordEmailVerificationRequest({ email: parsed.email });
 
-      console.info(`[Auth: ForgotPassword] OTP sent successfully to: ${parsed.email}`);
+      console.info("[Auth: ForgotPassword] OTP sent successfully");
       toast.success('If an account exists, a reset code has been sent to your email.');
       
       router.push(`/reset-password?email=${encodeURIComponent(parsed.email)}`);

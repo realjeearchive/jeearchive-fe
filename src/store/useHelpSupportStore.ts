@@ -36,12 +36,8 @@ export const useHelpSupportStore = create<HelpSupportState>((set, get) => ({
         type: type 
       };
       
-      console.log("[Store] Sending payload:", payload);
-      
       const response = await sendEmailToSupport(payload);
-      
-      console.log("[Store] Received response:", response);
-      
+
       if (response.success) {
         set({ isSubmitting: false, error: null });
         return true;

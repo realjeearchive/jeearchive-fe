@@ -71,7 +71,7 @@ export function ResetPasswordForm() {
     }
 
     try {
-      console.info(`[Auth: ResetPassword] Verifying OTP for: ${emailFromQuery}`);
+      console.info("[Auth: ResetPassword] Verifying OTP");
       const otpData: VerifyPasswordOtpResponse = await verifyPasswordOtpRequest({
         email: emailFromQuery,
         otp: parsed.otp,
@@ -85,7 +85,7 @@ export function ResetPasswordForm() {
         accessToken,
       });
 
-      console.info(`[Auth: ResetPassword] Password changed successfully for: ${emailFromQuery}`);
+      console.info("[Auth: ResetPassword] Password changed successfully");
       setSuccessMessage('Password changed successfully. Please log in with your new password.');
       toast.success('Password changed successfully. Please log in.');
 

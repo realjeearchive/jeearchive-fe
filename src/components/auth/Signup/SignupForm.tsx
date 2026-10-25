@@ -60,10 +60,10 @@ export function SignupForm() {
     }
 
     try {
-      console.info(`[Auth: SignupForm] Attempting account creation for: ${parsed.email}`);
+      console.info("[Auth: SignupForm] Attempting account creation");
       const data: SignupResponse = await signupRequest(parsed);
       
-      console.info(`[Auth: SignupForm] Account created successfully, awaiting OTP for: ${parsed.email}`);
+      console.info("[Auth: SignupForm] Account created successfully, awaiting OTP");
       toast.success(data.message || 'OTP sent to your email.');
 
       router.push(`/verify-email?email=${encodeURIComponent(parsed.email)}&redirectTo=/onboarding`);

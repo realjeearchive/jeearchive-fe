@@ -101,7 +101,7 @@ export function VerifyEmail() {
 
     setLoading(true);
     try {
-      console.info(`[Auth: VerifyEmail] Attempting OTP verification for: ${emailFromQuery}`);
+      console.info("[Auth: VerifyEmail] Attempting OTP verification");
       const data: VerifyOtpResponse = await verifyOtpRequest({
         email: emailFromQuery,
         otp: otpValue,
@@ -113,7 +113,7 @@ export function VerifyEmail() {
       
       syncStageNumber();
 
-      console.info(`[Auth: VerifyEmail] Verification successful for: ${emailFromQuery}`);
+      console.info("[Auth: VerifyEmail] Verification successful");
       toast.success('Email verified successfully.');
       
       router.push(redirectTo);
@@ -133,7 +133,7 @@ export function VerifyEmail() {
 
     setResendLoading(true);
     try {
-      console.info(`[Auth: VerifyEmail] Attempting OTP resend for: ${emailFromQuery}`);
+      console.info("[Auth: VerifyEmail] Attempting OTP resend");
       await passwordEmailVerificationRequest({ email: emailFromQuery });
       console.info(`[Auth: VerifyEmail] OTP resend successful.`);
       toast.success('OTP sent successfully.');
