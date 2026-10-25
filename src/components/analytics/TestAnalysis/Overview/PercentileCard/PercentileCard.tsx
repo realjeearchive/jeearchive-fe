@@ -6,6 +6,7 @@ import { FiTrendingUp, FiAward } from "react-icons/fi";
 import styles from "./PercentileCard.module.css";
 // 🔥 FIX: Imported AnalyticsDataPayload to replace the 'any' type
 import { useAnalyticsStore, AllTestDetail, AnalyticsDataPayload } from "@/store/useAnalyticsStore";
+import { useUserStore } from "@/store/userStore";
 
 interface Props {
   myScore: number;
@@ -39,27 +40,29 @@ const findTestById = (
 export const PercentileCard = ({
   myScore,
   examType: explicitExamType,
-  userCategory = "General",
+  userCategory,
 }: Props) => {
   const params = useParams();
   const { rawAnalytics } = useAnalyticsStore();
-  
+  const profileCategory = useUserStore((s) => s.profile?.category);
+
   const [isLoading, setIsLoading] = useState(true);
   const [predictionValue, setPredictionValue] = useState<string>("0");
   const [error, setError] = useState("");
 
+  const currentTest = useMemo(() => {
+    const testId = params?.testId as string;
+    return testId && rawAnalytics ? findTestById(rawAnalytics, testId) : null;
+  }, [params?.testId, rawAnalytics]);
+
   const currentExamType = useMemo(() => {
     if (explicitExamType) return explicitExamType;
-    
-    const testId = params?.testId as string;
-    if (testId && rawAnalytics) {
-      const currentTest = findTestById(rawAnalytics, testId);
-      if (currentTest?.exam === "JEE_ADVANCED") {
-        return "ADVANCED";
-      }
-    }
+    if (currentTest?.exam === "JEE_ADVANCED") return "ADVANCED";
     return "MAIN";
-  }, [explicitExamType, params?.testId, rawAnalytics]);
+  }, [explicitExamType, currentTest]);
+
+  const paperYear = currentTest?.paperMeta?.year;
+  const effectiveCategory = userCategory || profileCategory || "General";
 
   const isAdvanced = currentExamType === "ADVANCED";
 
@@ -69,19 +72,14 @@ useEffect(() => {
         setIsLoading(true);
         setError("");
 
-        // 🔥 CRITICAL FIX: Route ALL requests through our internal Next.js proxy
-        const res = await fetch("/api/percentile", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            score: myScore,
-            year: 2025,
-            category: userCategory,
-            examType: currentExamType, // Proxy will route based on this
-          }),
+        // Route ALL requests through our internal Next.js proxy
+        const query = new URLSearchParams({
+          examType: currentExamType,
+          score: String(myScore),
+          category: effectiveCategory,
+          ...(paperYear ? { year: String(paperYear) } : {}),
         });
+        const res = await fetch(`/api/percentile?${query}`);
 
         if (!res.ok) throw new Error("Failed to fetch prediction");
 
@@ -114,7 +112,7 @@ useEffect(() => {
     };
 
     fetchPrediction();
-  }, [myScore, currentExamType, userCategory, isAdvanced]);
+  }, [myScore, currentExamType, effectiveCategory, paperYear, isAdvanced]);
 
   return (
     <section className={styles.container} aria-label={isAdvanced ? "Predicted rank" : "Predicted percentile"}>
