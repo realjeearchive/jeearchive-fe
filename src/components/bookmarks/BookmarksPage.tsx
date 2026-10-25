@@ -10,6 +10,7 @@ import Styles from "./bookmarks.module.css";
 
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
+import { typeLabel } from "@/features/questions/normalize";
 
 // --- Dynamic Bookmark Icon SVG (Matches Chapter-wise aesthetic) ---
 function BookmarkIcon() {
@@ -193,12 +194,7 @@ export default function BookmarksPage() {
                 <div className={Styles.questionsList} role="list">
                   {filteredBookmarks.map((q, index) => {
                     const plainTextContent = prepareForPreview(q.content);
-                    const isMulti = q.type.toLowerCase().includes("multi");
-                    const uiType = isMulti
-                      ? "Multiple Choice"
-                      : q.type === "Numerical"
-                      ? "Numerical"
-                      : "Single Choice";
+                    const uiType = typeLabel(q.type);
 
                     return (
                       <Link

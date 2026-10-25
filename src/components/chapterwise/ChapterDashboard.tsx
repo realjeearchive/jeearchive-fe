@@ -8,6 +8,7 @@ import Styles from "./ChapterDashboard.module.css";
 
 import Latex from "@/components/testPlayer/Latex/Latex";
 import { htmlToText } from "@/features/questions/sanitize";
+import { typeLabel } from "@/features/questions/normalize";
 import {
   Play,
   Check,
@@ -816,7 +817,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                   <div className={Styles.rowRight}>
                     {q.papers && <span className={Styles.yearTag}>{q.papers.year}</span>}
                     <span className={Styles.tag}>
-                      {q.type === "SingleCorrect" ? "Single Choice" : "Numerical"}
+                      {typeLabel(q.type)}
                     </span>
                   </div>
                 </Link>

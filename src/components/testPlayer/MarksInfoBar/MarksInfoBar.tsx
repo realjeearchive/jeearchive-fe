@@ -23,7 +23,7 @@ export function MarksInfoBar() {
   return (
     <div className={styles.root}>
       <span className={styles.left}>
-        Question Type: <strong>{displayQuestion.kind === 'single' ? 'Multiple Choice' : 'Numerical Value'}</strong>
+        Question Type: <strong>{displayQuestion.kind === "numerical" ? "Numerical Value" : displayQuestion.kind === "multi" ? "Multiple Correct" : "Multiple Choice"}</strong>
       </span>
 
       <span className={styles.right}>
