@@ -133,8 +133,8 @@ export default function ProfileContent() {
               </span>
               
               {editingField !== "name" && (
-                <button className={styles.floatingEditBtn} onClick={() => startEditing("name")}>
-                  <FiEdit2 className={styles.editIcon} />
+                <button className={styles.floatingEditBtn} onClick={() => startEditing("name")} aria-label="Edit name">
+                  <FiEdit2 className={styles.editIcon} aria-hidden="true" />
                 </button>
               )}
               
@@ -198,8 +198,8 @@ export default function ProfileContent() {
               </span>
 
               {editingField !== "className" && (
-                <button className={styles.floatingEditBtn} onClick={() => startEditing("className")}>
-                  <FiEdit2 className={styles.editIcon} />
+                <button className={styles.floatingEditBtn} onClick={() => startEditing("className")} aria-label="Edit class">
+                  <FiEdit2 className={styles.editIcon} aria-hidden="true" />
                 </button>
               )}
               

@@ -195,8 +195,9 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
             onClick={handleBack}
             disabled={!canGoBack}
             data-title="Go back (Alt + ←)"
+            aria-label="Go back"
           >
-            <IoChevronBack size={16} />
+            <IoChevronBack size={16} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -204,8 +205,9 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
             onClick={handleForward}
             disabled={!canGoForward}
             data-title="Go forward (Alt + →)"
+            aria-label="Go forward"
           >
-            <IoChevronForward size={16} />
+            <IoChevronForward size={16} aria-hidden="true" />
           </button>
         </div>
 
@@ -217,29 +219,32 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
       </div>
 
       <div className={styles.rightSection}>
-        <button 
-          type="button" 
-          className={`${styles.streakItem} ${streakColorClass}`} 
+        <button
+          type="button"
+          className={`${styles.streakItem} ${streakColorClass}`}
           data-title={`Max Streak: ${streak?.maxStreak || 0}`}
+          aria-label={`Current streak ${currentStreak} days, best ${streak?.maxStreak || 0}`}
         >
           <span className={styles.streakText}>{currentStreak}</span>
           {/* 🔥 Swaps between a solid icon and an outline icon based on today's status */}
           {hasCompletedToday ? (
-            <PiFireFill size={18} className={styles.streakIcon} />
+            <PiFireFill size={18} className={styles.streakIcon} aria-hidden="true" />
           ) : (
-            <PiFire size={18} className={styles.streakIcon} />
+            <PiFire size={18} className={styles.streakIcon} aria-hidden="true" />
           )}
         </button>
 
         <div style={{ position: 'relative' }}>
-          <button 
+          <button
             id="daily-goal-btn"
-            type="button" 
-            className={styles.iconButton} 
+            type="button"
+            className={styles.iconButton}
             data-title="Daily Goals"
             onClick={() => setIsGoalOpen(!isGoalOpen)}
+            aria-label="Daily goals"
+            aria-expanded={isGoalOpen}
           >
-            <FiTarget size={16} />
+            <FiTarget size={16} aria-hidden="true" />
           </button>
           
           <DailyGoalPopup 
@@ -248,44 +253,50 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
           />
         </div>
         
-        <a 
-          href="https://discord.com/invite/8Q9Nb2fATj" 
-          target="_blank" 
-          rel="noopener noreferrer" 
-          className={styles.iconButton} 
+        <a
+          href="https://discord.com/invite/8Q9Nb2fATj"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.iconButton}
           data-title="Join Discord"
+          aria-label="Join our Discord (opens in a new tab)"
         >
-          <PiDiscordLogo size={18} />
+          <PiDiscordLogo size={18} aria-hidden="true" />
         </a>
 
-        <a 
+        <a
           href="https://timer.jeearchive.com"
           target="_blank"
           rel="noopener noreferrer"
-          className={styles.iconButton} 
+          className={styles.iconButton}
           data-title="Timer App"
+          aria-label="Open timer app (opens in a new tab)"
         >
-          <IoTimeOutline size={18} />
+          <IoTimeOutline size={18} aria-hidden="true" />
         </a>
 
-        <button 
-          type="button" 
-          className={`${styles.iconButton} ${styles.comingSoon}`} 
+        <button
+          type="button"
+          className={`${styles.iconButton} ${styles.comingSoon}`}
           data-title="Calendar (Coming Soon)"
           onClick={(e) => e.preventDefault()}
+          aria-label="Calendar (coming soon)"
+          aria-disabled="true"
         >
-          <IoCalendarOutline size={16} />
+          <IoCalendarOutline size={16} aria-hidden="true" />
         </button>
 
         <div style={{ position: 'relative' }}>
-          <button 
+          <button
             id="notification-bell-btn"
-            type="button" 
-            className={styles.iconButton} 
+            type="button"
+            className={styles.iconButton}
             data-title="Notifications"
             onClick={() => setIsNotificationOpen(!isNotificationOpen)}
+            aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
+            aria-expanded={isNotificationOpen}
           >
-            <FiBell size={16} />
+            <FiBell size={16} aria-hidden="true" />
             {unreadCount > 0 && (
               <span className={styles.unreadBadge}>{unreadCount}</span>
             )}
