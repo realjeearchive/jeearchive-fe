@@ -22,12 +22,12 @@ export function SectionTabsBar() {
     sectionId: string;
   } | null>(null);
 
-  const handleMouseEnter = (e: React.MouseEvent, sectionId: string) => {
+  const openStatus = (e: React.SyntheticEvent, sectionId: string) => {
     const rect = e.currentTarget.getBoundingClientRect();
     setPopupInfo({ rect, sectionId });
   };
 
-  const handleMouseLeave = () => {
+  const closeStatus = () => {
     setPopupInfo(null);
   };
 
@@ -37,33 +37,43 @@ export function SectionTabsBar() {
     <nav className={styles.root} role="tablist" aria-label="Test sections">
       {sections.map((sec) => {
         const isActive = sec.id === activeSectionId;
+        const isStatusOpen = popupInfo?.sectionId === sec.id;
+        const statusId = `section-status-${sec.id}`;
         return (
-          <button
-            key={sec.id}
-            role="tab"
-            aria-selected={isActive}
-            className={`${styles.tab} ${isActive ? styles.active : ""}`}
-            onClick={() => setActiveSectionId(sec.id)}
-          >
-            <span className={styles.tabLabel}>{sec.label}</span>
+          <div key={sec.id} className={styles.tabWrapper}>
+            <button
+              role="tab"
+              aria-selected={isActive}
+              className={`${styles.tab} ${isActive ? styles.active : ""}`}
+              onClick={() => setActiveSectionId(sec.id)}
+            >
+              <span className={styles.tabLabel}>{sec.label}</span>
+            </button>
 
-            <span
+            <button
+              type="button"
               className={styles.infoIcon}
-              onMouseEnter={(e) => handleMouseEnter(e, sec.id)}
-              onMouseLeave={handleMouseLeave}
-              aria-label={`View status for ${sec.label}`}
+              onClick={(e) => (isStatusOpen ? closeStatus() : openStatus(e, sec.id))}
+              onFocus={(e) => openStatus(e, sec.id)}
+              onBlur={closeStatus}
+              onMouseEnter={(e) => openStatus(e, sec.id)}
+              onMouseLeave={closeStatus}
+              aria-label={`Status for ${sec.label}`}
+              aria-expanded={isStatusOpen}
+              aria-describedby={isStatusOpen ? statusId : undefined}
             >
               <BsInfoCircleFill size={16} aria-hidden="true" />
-            </span>
-          </button>
+            </button>
+          </div>
         );
       })}
 
       {popupInfo && (
         <SectionStatusPopup
+          id={`section-status-${popupInfo.sectionId}`}
           anchorRect={popupInfo.rect}
           targetSectionId={popupInfo.sectionId}
-          onClose={() => setPopupInfo(null)}
+          onClose={closeStatus}
         />
       )}
     </nav>

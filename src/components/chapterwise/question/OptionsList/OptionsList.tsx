@@ -60,6 +60,8 @@ export const OptionsList = React.memo(({
   correctAnswer,
   isMultiSelect = false,
 }: OptionsListProps) => {
+  const groupName = React.useId();
+
   const handleSelect = (id: string) => {
     if (!isSubmitted && onOptionSelect) {
       onOptionSelect(id);
@@ -72,7 +74,10 @@ export const OptionsList = React.memo(({
   );
 
   return (
-    <fieldset className={styles.grid} aria-label={isMultiSelect ? "Select all correct options" : "Select the correct option"}>
+    <fieldset className={styles.grid}>
+      <legend className="sr-only">
+        {isMultiSelect ? "Select all correct options" : "Select the correct option"}
+      </legend>
       {options.map((opt, index) => {
         const isSelected = Array.isArray(selectedOptionId)
           ? selectedOptionId.includes(opt.id)
@@ -101,21 +106,21 @@ export const OptionsList = React.memo(({
         }
 
         return (
-          <div
+          <label
             key={opt.id}
             className={cardClass}
-            onClick={() => handleSelect(opt.id)}
-            role={isMultiSelect ? "checkbox" : "radio"}
-            aria-checked={isSelected}
             aria-label={`Option ${opt.id}${isSubmitted && isCorrect ? " - Correct answer" : ""}${isSubmitted && isSelected && !isCorrect ? " - Your answer" : ""}`}
-            tabIndex={isSubmitted ? -1 : 0}
-            onKeyDown={(e) => {
-              if ((e.key === "Enter" || e.key === " ") && !isSubmitted) {
-                e.preventDefault();
-                handleSelect(opt.id);
-              }
-            }}
           >
+            <input
+              type={isMultiSelect ? "checkbox" : "radio"}
+              name={groupName}
+              value={opt.id}
+              checked={isSelected}
+              disabled={isSubmitted}
+              onChange={() => handleSelect(opt.id)}
+              className="sr-only"
+            />
+
             {isSubmitted && isCorrect && (
               <div className={styles.correctBadge}>
                 Correct
@@ -147,7 +152,7 @@ export const OptionsList = React.memo(({
                 {isCorrect ? "You got it right!" : "You marked this"}
               </span>
             )}
-          </div>
+          </label>
         );
       })}
     </fieldset>

@@ -230,8 +230,6 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
                         ? styles.badgeActive
                         : styles.badgeNone
                     }`}
-                    role="status"
-                    aria-label={STATUS_LABELS[item.status]}
                   >
                     <span className={styles.statusDot} aria-hidden="true" />
                     {STATUS_LABELS[item.status]}
