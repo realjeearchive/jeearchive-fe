@@ -2,7 +2,7 @@ import { clear as clearIdb } from "idb-keyval";
 
 const LS_PREFIXES = ["test_progress_", "announcement-"];
 const LS_KEYS = ["dashboard_cache", "user-store", "dailyGoals", "jeearchive_read_notifications", "auth"];
-const SS_PREFIXES = ["cw-filters-", "cw_active_", "navState"];
+const SS_PREFIXES = ["cw-filters-", "cw_active_"];
 
 export async function clearUserData() {
   if (typeof window === "undefined") return;

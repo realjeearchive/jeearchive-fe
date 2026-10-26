@@ -24,23 +24,6 @@ interface HeaderProps {
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-let navigationStack: string[] = [];
-let currentStackIndex: number = -1;
-
-if (typeof window !== "undefined") {
-  try {
-    const stored = sessionStorage.getItem("navState");
-    if (stored) {
-      const { stack, index } = JSON.parse(stored);
-      navigationStack = stack || [];
-      currentStackIndex = index ?? -1;
-    }
-  } catch {
-    navigationStack = [];
-    currentStackIndex = -1;
-  }
-}
-
 const formatSegment = (segment: string): string => {
   return segment
     .split("-")
@@ -82,8 +65,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
     }))
   );
 
-  const [renderTick, setRenderTick] = useState(0);
-  const previousPathnameRef = useRef(pathname);
+  const [canGoBack, setCanGoBack] = useState(false);
   const [isGoalOpen, setIsGoalOpen] = useState(false);
   const prevQuestionsToday = useRef<number | null>(null);
 
@@ -110,66 +92,20 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
     loadNotifications();
   }, [loadStreak, loadNotifications]);
 
-  if (pathname !== previousPathnameRef.current) {
-    const existingIndex = navigationStack.indexOf(pathname);
-    
-    if (existingIndex !== -1) {
-      currentStackIndex = existingIndex;
-    } else {
-      navigationStack = [...navigationStack.slice(0, currentStackIndex + 1), pathname];
-      currentStackIndex = navigationStack.length - 1;
-    }
-    
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem("navState", JSON.stringify({
-        stack: navigationStack,
-        index: currentStackIndex
-      }));
-    }
-    
-    previousPathnameRef.current = pathname;
-  }
-
-  const canGoBack = currentStackIndex > 0;
-  const canGoForward = currentStackIndex < navigationStack.length - 1;
   const pageTitle = useMemo(() => getPageTitle(pathname), [pathname]);
 
   const handleBack = useCallback(() => {
-    if (currentStackIndex <= 0) return;
-    currentStackIndex--;
-    const targetPath = navigationStack[currentStackIndex];
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem("navState", JSON.stringify({ stack: navigationStack, index: currentStackIndex }));
-    }
-    setRenderTick(t => t + 1);
-    router.push(targetPath);
+    router.back();
   }, [router]);
 
   const handleForward = useCallback(() => {
-    if (currentStackIndex >= navigationStack.length - 1) return;
-    currentStackIndex++;
-    const targetPath = navigationStack[currentStackIndex];
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem("navState", JSON.stringify({ stack: navigationStack, index: currentStackIndex }));
-    }
-    setRenderTick(t => t + 1);
-    router.push(targetPath);
+    router.forward();
   }, [router]);
 
   useEffect(() => {
-    const handlePopState = () => {
-      const currentPath = window.location.pathname;
-      const pathIndex = navigationStack.indexOf(currentPath);
-      
-      if (pathIndex !== -1) {
-        currentStackIndex = pathIndex;
-        sessionStorage.setItem("navState", JSON.stringify({ stack: navigationStack, index: currentStackIndex }));
-        setRenderTick(t => t + 1);
-      }
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- window.history.length isn't available at render/SSR time, and it can change across client-side navigations.
+    setCanGoBack(typeof window !== "undefined" && window.history.length > 1);
+  }, [pathname]);
 
   useEffect(() => {
     const handleKeyboard = (e: KeyboardEvent) => {
@@ -217,9 +153,8 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
           </button>
           <button
             type="button"
-            className={`${styles.iconButton} ${canGoForward ? styles.iconButtonActive : styles.iconButtonDisabled}`}
+            className={`${styles.iconButton} ${styles.iconButtonActive}`}
             onClick={handleForward}
-            disabled={!canGoForward}
             data-title="Go forward (Alt + →)"
             aria-label="Go forward"
           >
