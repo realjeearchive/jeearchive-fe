@@ -2,6 +2,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { ClarityScript } from "@/components/analytics/ClarityScript";
+import { OfflineBanner } from "@/components/ui/OfflineBanner/OfflineBanner";
 
 import type { Metadata } from "next";
 
@@ -52,6 +53,8 @@ export default function RootLayout({
           margin: 0,
         }}
       >
+        <OfflineBanner />
+
         {children}
 
         <Toaster
