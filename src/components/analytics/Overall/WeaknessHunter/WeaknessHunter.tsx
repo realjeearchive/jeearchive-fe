@@ -6,6 +6,7 @@ import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
 import { FiLock } from "react-icons/fi";
 import styles from "./WeaknessHunter.module.css";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 export interface WeaknessItem {
   chapter: string;
@@ -48,7 +49,8 @@ const FilterPills = ({
 
 export const WeaknessHunter: React.FC<WeaknessHunterProps> = ({ data }) => {
   const [filter, setFilter] = useState<SubjectFilter>("All");
-  
+  const reducedMotion = usePrefersReducedMotion();
+
   const hasData = data && data.length > 0;
 
   const chartData = useMemo(() => {
@@ -136,6 +138,7 @@ export const WeaknessHunter: React.FC<WeaknessHunterProps> = ({ data }) => {
               }}
               enableGridX={false}
               gridYValues={[0, 25, 50, 75, 100]}
+              animate={!reducedMotion}
               tooltip={({ node }) => (
                 <div className={styles.tooltipRoot}>
                   <div className={styles.tooltipContainer}>

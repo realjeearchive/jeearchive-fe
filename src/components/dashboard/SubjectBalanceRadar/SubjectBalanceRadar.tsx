@@ -5,12 +5,14 @@ import { ResponsiveBar } from "@nivo/bar";
 import { dashboardNivoTheme } from "@/theme/nivoTheme";
 import styles from "./SubjectBalanceRadar.module.css";
 import { FiCrosshair } from "react-icons/fi";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface SubjectBalanceBarProps {
   data: Array<{ subject: string; Accuracy: number; attempts?: number }>;
 }
 
 const SubjectBalanceBar: React.FC<SubjectBalanceBarProps> = ({ data }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.some((item) => (item.attempts ?? 0) > 0 || item.Accuracy !== 0);
 
   return (
@@ -71,6 +73,7 @@ const SubjectBalanceBar: React.FC<SubjectBalanceBarProps> = ({ data }) => {
             ]}
 
             isInteractive={true}
+            animate={!reducedMotion}
             tooltip={({ value, indexValue }) => (
               <div className={styles.tooltip}>
                 <strong>{indexValue}</strong>:

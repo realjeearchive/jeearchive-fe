@@ -6,6 +6,7 @@ import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
 import styles from "./PerformanceGraph.module.css";
 import { FiLock } from "react-icons/fi";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface GraphPoint {
   x: string | number;
@@ -17,6 +18,7 @@ interface PerformanceGraphProps {
 }
 
 export const PerformanceGraph: React.FC<PerformanceGraphProps> = ({ data }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.length > 0;
 
   const trend = useMemo(() => {
@@ -128,7 +130,7 @@ export const PerformanceGraph: React.FC<PerformanceGraphProps> = ({ data }) => {
                 ))}
               </div>
             )}
-            animate={true}
+            animate={!reducedMotion}
             motionConfig="gentle"
           />
         </div>

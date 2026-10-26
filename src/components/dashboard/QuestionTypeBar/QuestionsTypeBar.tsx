@@ -5,12 +5,14 @@ import { ResponsiveBar } from "@nivo/bar";
 import { dashboardNivoTheme } from "@/theme/nivoTheme";
 import styles from "./QuestionsTypeBar.module.css";
 import { FiPieChart } from "react-icons/fi";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface QuestionTypeBarProps {
   data: Array<{ type: string; accuracy: number; attempts?: number }>;
 }
 
 const QuestionTypeBar: React.FC<QuestionTypeBarProps> = ({ data }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.some((item) => (item.attempts ?? 0) > 0 || item.accuracy !== 0);
 
   return (
@@ -72,6 +74,7 @@ const QuestionTypeBar: React.FC<QuestionTypeBarProps> = ({ data }) => {
             ]}
 
             isInteractive={true}
+            animate={!reducedMotion}
             tooltip={({ value, indexValue }) => (
               <div className={styles.tooltip}>
                 <strong>{indexValue}</strong>:

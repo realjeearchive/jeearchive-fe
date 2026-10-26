@@ -5,6 +5,7 @@ import { ResponsiveLine } from "@nivo/line";
 import { dashboardNivoTheme } from "@/theme/nivoTheme";
 import styles from "./ScoreGrowthChart.module.css";
 import { FiLock } from "react-icons/fi";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface ScoreGrowthChartProps {
   data: Array<{
@@ -14,6 +15,7 @@ interface ScoreGrowthChartProps {
 }
 
 const ScoreGrowthChart: React.FC<ScoreGrowthChartProps> = ({ data }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.length > 0 && data[0].data.length > 0;
 
   const dummyData = [
@@ -65,6 +67,7 @@ const ScoreGrowthChart: React.FC<ScoreGrowthChartProps> = ({ data }) => {
               axisLeft={{ tickSize: 0, tickPadding: 10 }}
               axisBottom={{ tickSize: 0, tickPadding: 12 }}
               useMesh={true}
+              animate={!reducedMotion}
               defs={[
                 {
                   id: "gradientC",

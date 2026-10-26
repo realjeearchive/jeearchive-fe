@@ -3,6 +3,7 @@ import { Toaster } from "sonner";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { ClarityScript } from "@/components/analytics/ClarityScript";
 import { OfflineBanner } from "@/components/ui/OfflineBanner/OfflineBanner";
+import { MotionProvider } from "@/components/providers/MotionProvider";
 
 import type { Metadata } from "next";
 
@@ -55,7 +56,7 @@ export default function RootLayout({
       >
         <OfflineBanner />
 
-        {children}
+        <MotionProvider>{children}</MotionProvider>
 
         <Toaster
           position="top-center"

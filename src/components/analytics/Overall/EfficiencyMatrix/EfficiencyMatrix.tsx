@@ -6,6 +6,7 @@ import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
 import { FiLock } from "react-icons/fi";
 import styles from "./EfficiencyMatrix.module.css";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface QuestionTypeEfficiency {
   type: string;
@@ -43,6 +44,7 @@ const DUMMY_TYPES: QuestionTypeEfficiency[] = [
 ];
 
 export const EfficiencyMatrix: React.FC<EfficiencyMatrixProps> = ({ data }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const isZero = useMemo(() => {
     return data.questionTypes.every((qt) => qt.accuracy === 0);
   }, [data.questionTypes]);
@@ -83,6 +85,7 @@ export const EfficiencyMatrix: React.FC<EfficiencyMatrixProps> = ({ data }) => {
               arcLabel={(d) => `${d.value}%`}
               arcLabelsTextColor="#ffffff"
               legends={[{ anchor: "bottom", direction: "row", translateY: 30, itemWidth: 70, itemHeight: 12, symbolSize: 8, itemTextColor: "rgba(255,255,255,0.5)" }]}
+              animate={!reducedMotion}
               tooltip={({ datum }) => (
                 <div className={styles.tooltip}>
                   <strong>{datum.label}</strong>

@@ -7,6 +7,7 @@ import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
 import styles from "./SubjectRadar.module.css";
 import { FiLock } from "react-icons/fi";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface RadarDataPoint {
   subject: string;
@@ -36,6 +37,7 @@ const toRadarData = (items: RadarDataPoint[]): Record<string, unknown>[] => {
 };
 
 export const SubjectRadar: React.FC<SubjectRadarProps> = ({ data }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.length > 0 && data.some((item) => item.Accuracy > 0);
   
   const radarData = useMemo(() => {
@@ -75,7 +77,7 @@ export const SubjectRadar: React.FC<SubjectRadarProps> = ({ data }) => {
                 colors={["#F59E0B"]}
                 fillOpacity={0.12}
                 blendMode="normal"
-                animate={true}
+                animate={!reducedMotion}
                 motionConfig="gentle"
                 sliceTooltip={(props: RadarSliceTooltipProps) => {
                   const { data: sliceData } = props;

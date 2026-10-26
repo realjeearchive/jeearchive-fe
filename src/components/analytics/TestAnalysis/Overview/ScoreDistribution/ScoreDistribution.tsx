@@ -6,6 +6,7 @@ import { AnalyticsCard } from "../../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../../Shared/chartTheme";
 import { TransformedSingleTestUI } from "@/features/analytics/singleTestTransformer";
 import styles from "./ScoreDistribution.module.css";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface PieDatum {
   id: string;
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export const ScoreDistribution = ({ meta, subjects }: Props) => {
+  const reducedMotion = usePrefersReducedMotion();
   const data = useMemo(() => {
     const rawData: PieDatum[] = [
       {
@@ -117,6 +119,7 @@ export const ScoreDistribution = ({ meta, subjects }: Props) => {
               </div>
             )}
             layers={["arcs", CenteredMetric]}
+            animate={!reducedMotion}
           />
         ) : (
           <div
