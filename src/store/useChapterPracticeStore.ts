@@ -93,7 +93,9 @@ export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) =
     return {
       activeQuestionId: id,
       isTimerRunning: true, // Always start timer on navigation
-      questionTimes: { ...state.questionTimes, [id]: 0 } // Reset time to 0
+      // Continue the question's accumulated time on revisit instead of
+      // resetting it to 0 (BUG-017).
+      questionTimes: { ...state.questionTimes, [id]: state.questionTimes[id] ?? 0 }
     };
   }),
 

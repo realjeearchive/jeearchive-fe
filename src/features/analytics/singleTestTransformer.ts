@@ -24,14 +24,17 @@ export interface TransformedSingleTestUI {
   };
 }
 
-export const transformSingleTestData = (rawData: SingleTestPayload | null): TransformedSingleTestUI | null => {
+export const transformSingleTestData = (
+  rawData: SingleTestPayload | null,
+  paperTotalMarks?: number
+): TransformedSingleTestUI | null => {
   if (!rawData) return null;
 
   const { math, physics, chemistry, overall, exam } = rawData;
 
   // Calculate total marks based on exam type
   const isAdvanced = exam?.toLowerCase().includes("advanced") || false;
-  const totalMarks = isAdvanced ? 180 : 300;
+  const totalMarks = paperTotalMarks ?? (isAdvanced ? 180 : 300);
   const marksPerSubject = totalMarks / 3;
 
   // My Score (total marks obtained)

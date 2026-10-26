@@ -241,3 +241,27 @@ export const useAnalyticsStore = create<AnalyticsStore>((set, get) => ({
     return !data || !data.overall?.allTests || data.overall.allTests.length === 0;
   }
 }));
+
+export function findTestById(
+  rawAnalytics: AnalyticsDataPayload | null,
+  testId: string
+): AllTestDetail | null {
+  if (!rawAnalytics) return null;
+
+  if (rawAnalytics.overall?.allTests) {
+    const found = rawAnalytics.overall.allTests.find((t: AllTestDetail) => t.id === testId);
+    if (found) return found;
+  }
+
+  if (rawAnalytics.jeeMain?.allTests) {
+    const found = rawAnalytics.jeeMain.allTests.find((t: AllTestDetail) => t.id === testId);
+    if (found) return found;
+  }
+
+  if (rawAnalytics.jeeAdvanced?.allTests) {
+    const found = rawAnalytics.jeeAdvanced.allTests.find((t: AllTestDetail) => t.id === testId);
+    if (found) return found;
+  }
+
+  return null;
+}

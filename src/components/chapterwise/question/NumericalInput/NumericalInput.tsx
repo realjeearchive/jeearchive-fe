@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import styles from "./NumericalInput.module.css";
 import { FiDelete } from "react-icons/fi";
 
@@ -17,8 +17,18 @@ export const NumericalInput = ({
   isSubmitted = false,
   correctAnswer,
 }: NumericalInputProps) => {
+  // Keep the latest props in a ref so handlePadClick/handleKeyDown stay
+  // stable (no stale closures) without re-subscribing the keydown listener
+  // on every keystroke. Updated in an effect (not during render) since refs
+  // can't be written while rendering.
+  const latest = useRef({ value, onChange, isSubmitted });
+  useEffect(() => {
+    latest.current = { value, onChange, isSubmitted };
+  });
+
   // Handle on-screen numpad clicks
   const handlePadClick = useCallback((key: string) => {
+    const { value, onChange, isSubmitted } = latest.current;
     if (isSubmitted) return;
 
     if (key === "CLEAR") {
@@ -49,23 +59,32 @@ export const NumericalInput = ({
 
     // Default digit append
     onChange(value + key);
-  }, [isSubmitted, value, onChange]);
+  }, []);
 
   // Allow physical keyboard typing
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (isSubmitted) return;
+      // Don't hijack keystrokes meant for a real text field elsewhere on
+      // the page (e.g. the chapter search box).
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+
+      if (latest.current.isSubmitted) return;
 
       if (e.key >= "0" && e.key <= "9") handlePadClick(e.key);
       if (e.key === ".") handlePadClick(".");
       if (e.key === "-" || e.key === "+") handlePadClick("+/-");
       if (e.key === "Backspace") handlePadClick("BACKSPACE");
-      if (e.key === "Delete" || e.key === "Escape") handlePadClick("CLEAR");
+      // Escape is intentionally not mapped to Clear - it shouldn't destroy
+      // an answer the student already entered.
+      if (e.key === "Delete") handlePadClick("CLEAR");
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handlePadClick, isSubmitted]);
+  }, [handlePadClick]);
 
   // Determine styles if submitted
   const isCorrect =

@@ -90,7 +90,7 @@ export const GlobalStats: React.FC<GlobalStatsProps> = ({ data }) => {
       value: data.testsTaken,
       icon: FiActivity,
       accent: "#F59E0B",
-      subtitle: isZero ? "No tests yet" : "+2 this month",
+      subtitle: isZero ? "No tests yet" : `${data.testsTaken} total`,
       ringPercent: testsRingPercent,
     },
     {
@@ -98,7 +98,9 @@ export const GlobalStats: React.FC<GlobalStatsProps> = ({ data }) => {
       value: isZero ? 0 : data.avgScore,
       icon: FiTarget,
       accent: "#3B82F6",
-      subtitle: isZero ? "out of 300" : "out of 300",
+      // No single "out of" maximum applies across mixed JEE Main (300) and
+      // Advanced (180) tests, so this is left blank rather than wrong.
+      subtitle: "",
       ringPercent: scoreRingPercent,
     },
     {

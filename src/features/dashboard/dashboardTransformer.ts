@@ -65,17 +65,17 @@ export const transformDashboardData = (data: DashboardDataPayload | null, examFi
 
   // 🚨 FIX: Changed ?? to || so that a backend value of 0 triggers the 1200 fallback
   const progress = {
-    phy: { 
-      solved: uniqueQuestionsAttempted?.subjectWise?.Physics?.uniqueAttempted || 0, 
-      total: uniqueQuestionsAttempted?.subjectWise?.Physics?.totalQuestions || 5494
+    phy: {
+      solved: uniqueQuestionsAttempted?.subjectWise?.Physics?.uniqueAttempted || 0,
+      total: uniqueQuestionsAttempted?.subjectWise?.Physics?.totalQuestions || 0
     },
-    chem: { 
-      solved: uniqueQuestionsAttempted?.subjectWise?.Chemistry?.uniqueAttempted || 0, 
-      total: uniqueQuestionsAttempted?.subjectWise?.Chemistry?.totalQuestions || 5491
+    chem: {
+      solved: uniqueQuestionsAttempted?.subjectWise?.Chemistry?.uniqueAttempted || 0,
+      total: uniqueQuestionsAttempted?.subjectWise?.Chemistry?.totalQuestions || 0
     },
-    math: { 
-      solved: uniqueQuestionsAttempted?.subjectWise?.Mathematics?.uniqueAttempted || 0, 
-      total: uniqueQuestionsAttempted?.subjectWise?.Mathematics?.totalQuestions || 5499
+    math: {
+      solved: uniqueQuestionsAttempted?.subjectWise?.Mathematics?.uniqueAttempted || 0,
+      total: uniqueQuestionsAttempted?.subjectWise?.Mathematics?.totalQuestions || 0
     },
   };
 

@@ -134,6 +134,10 @@ export function VerifyEmail() {
     setResendLoading(true);
     try {
       console.info("[Auth: VerifyEmail] Attempting OTP resend");
+      // TODO(BUG-012): this calls the password-reset email endpoint as a
+      // stand-in because the backend has no dedicated resend-signup-OTP
+      // endpoint yet. Swap to a real resendVerificationOtpRequest once one
+      // exists.
       await passwordEmailVerificationRequest({ email: emailFromQuery });
       console.info(`[Auth: VerifyEmail] OTP resend successful.`);
       toast.success('OTP sent successfully.');

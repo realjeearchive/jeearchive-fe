@@ -12,37 +12,13 @@ import { Loader } from "@/components/ui/loader";
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
 
-import { useAnalyticsStore, AnalyticsDataPayload, AllTestDetail } from "@/store/useAnalyticsStore";
+import { useAnalyticsStore, findTestById } from "@/store/useAnalyticsStore";
 import { fetchAnalyticsData } from "@/features/analytics/api";
 import { useSingleTestStore } from "@/store/useSingleTestStore";
 
 interface SingleTestAnalysisClientProps {
   testId: string;
 }
-
-const findTestById = (
-  rawAnalytics: AnalyticsDataPayload | null,
-  testId: string
-): AllTestDetail | null => {
-  if (!rawAnalytics) return null;
-
-  if (rawAnalytics.overall?.allTests) {
-    const found = rawAnalytics.overall.allTests.find((t: AllTestDetail) => t.id === testId);
-    if (found) return found;
-  }
-
-  if (rawAnalytics.jeeMain?.allTests) {
-    const found = rawAnalytics.jeeMain.allTests.find((t: AllTestDetail) => t.id === testId);
-    if (found) return found;
-  }
-
-  if (rawAnalytics.jeeAdvanced?.allTests) {
-    const found = rawAnalytics.jeeAdvanced.allTests.find((t: AllTestDetail) => t.id === testId);
-    if (found) return found;
-  }
-
-  return null;
-};
 
 function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
   const router = useRouter();
