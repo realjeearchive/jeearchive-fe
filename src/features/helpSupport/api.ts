@@ -1,6 +1,6 @@
 // src/features/helpSupport/api.ts
 
-import { authenticatedFetch, ApiError } from "@/features/auth/api";
+import { api } from "@/lib/api/client";
 
 interface SupportEmailPayload {
   content: string;
@@ -13,38 +13,6 @@ interface SupportEmailResponse {
   success: boolean;
 }
 
-// --- RESPONSE HANDLER ---
-async function handleJson<T>(res: Response): Promise<T> {
-  const data: unknown = await res.json().catch(() => null);
-
-  if (!res.ok) {
-    let message = 'Something went wrong.';
-    if (data && typeof data === 'object' && 'message' in data) {
-      const errorData = data as Record<string, unknown>;
-      message = String(errorData.message);
-    }
-    throw new ApiError(message, res.status);
-  }
-
-  if (data && typeof data === 'object' && 'data' in data) {
-    const wrapper = data as Record<string, unknown>;
-    
-    if (wrapper.data && typeof wrapper.data === 'object' && !Array.isArray(wrapper.data)) {
-      return { ...wrapper, data: wrapper.data } as T;
-    }
-  }
-
-  return data as T;
-}
-
 export const sendEmailToSupport = async (payload: SupportEmailPayload): Promise<SupportEmailResponse> => {
-  const res = await authenticatedFetch(`/notification/sendEmailToSupport`, {
-    method: "POST",
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  });
-  
-  return handleJson<SupportEmailResponse>(res);
+  return api.post<SupportEmailResponse>("/notification/sendEmailToSupport", payload);
 };
