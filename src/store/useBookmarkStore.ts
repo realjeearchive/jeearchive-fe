@@ -1,9 +1,8 @@
 "use client";
 
 import { create } from "zustand";
-import { fetchBookmarkedQuestions, removeBookmarkApi, BookmarkedQuestion } from "@/features/bookmarks/api";
+import { fetchBookmarkedQuestions, removeBookmarkApi, addBookmarkApi, BookmarkedQuestion } from "@/features/bookmarks/api";
 import { toast } from "sonner";
-import { authenticatedFetch } from "@/features/auth/api";
 import { cacheGet, cacheSet } from "@/lib/cache";
 
 interface BookmarkStore {
@@ -73,16 +72,7 @@ export const useBookmarkStore = create<BookmarkStore>((set, get) => ({
     set({ bookmarks: optimisticBookmarks });
 
     try {
-      const res = await authenticatedFetch(`/bookMarked/add`, {
-        method: "POST",
-        body: JSON.stringify({ questionId }),
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        if (errorData?.errors?.includes("Already Added")) return;
-        throw new Error("Failed to add bookmark");
-      }
+      await addBookmarkApi(questionId);
 
       // Re-fetch bookmarks in background to sync full database details
       const data = await fetchBookmarkedQuestions();

@@ -1,6 +1,5 @@
 // src/features/bookmarks/api.ts
-import { authenticatedFetch, ApiError } from "@/features/auth/api";
-import { useRateLimitStore } from "@/store/useRateLimitStore";
+import { api, ApiError } from "@/lib/api/client";
 
 export interface BookmarkOption {
   id: string;
@@ -51,55 +50,31 @@ export interface BookmarkListResponse {
   success?: boolean;
 }
 
-// --- STRICT RESPONSE HANDLER (Same pattern as analytics) ---
-async function handleJson<T>(res: Response): Promise<T> {
-  // 🚨 Trigger the global modal for rate limiting
-  if (res.status === 429) {
-    useRateLimitStore.getState().setRateLimited(true);
-    throw new ApiError("Too many requests. Please wait.", 429);
-  }
-
-  const data: unknown = await res.json().catch(() => null);
-
-  if (!res.ok) {
-    let message = 'Something went wrong.';
-    if (data && typeof data === 'object' && 'message' in data) {
-      const errorData = data as Record<string, unknown>;
-      message = String(errorData.message);
-    }
-    throw new ApiError(message, res.status);
-  }
-
-  // Safe type narrowing
-  if (data && typeof data === 'object' && 'data' in data) {
-    const wrapper = data as Record<string, unknown>;
-    if (wrapper.data && typeof wrapper.data === 'object' && !Array.isArray(wrapper.data)) {
-      return { ...wrapper, data: wrapper.data } as T;
-    }
-  }
-
-  return data as T;
-}
-
 // ==========================================
 // API CALLS
 // ==========================================
 
 export const fetchBookmarkedQuestions = async (): Promise<BookmarkedQuestion[]> => {
   console.info("[API: Bookmarks] Fetching saved questions list...");
-  const res = await authenticatedFetch(`/bookMarked/get`, {
-    method: "GET",
-  });
-
-  const response = await handleJson<BookmarkListResponse>(res);
+  const response = await api.get<BookmarkListResponse>("/bookMarked/get");
   return response.data || [];
 };
 
 export const removeBookmarkApi = async (questionId: string): Promise<void> => {
   console.info(`[API: Bookmarks] Removing bookmark: ${questionId}`);
-  const res = await authenticatedFetch(`/bookMarked/remove?questionId=${encodeURIComponent(questionId)}`, {
-    method: "DELETE",
-  });
+  await api.delete<{ message: string; success: boolean }>(
+    `/bookMarked/remove?questionId=${encodeURIComponent(questionId)}`
+  );
+};
 
-  await handleJson<{ message: string; success: boolean }>(res);
+export const addBookmarkApi = async (questionId: string): Promise<void> => {
+  console.info(`[API: Bookmarks] Adding bookmark: ${questionId}`);
+  try {
+    await api.post<{ message: string; success: boolean }>("/bookMarked/add", { questionId });
+  } catch (err) {
+    if (err instanceof ApiError && (err.data as { errors?: string[] } | undefined)?.errors?.includes("Already Added")) {
+      return;
+    }
+    throw err;
+  }
 };

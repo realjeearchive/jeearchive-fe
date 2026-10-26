@@ -13,9 +13,13 @@ export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  // The raw parsed error body, for callers that need to branch on a
+  // specific backend error shape (e.g. a particular `errors` entry).
+  data?: unknown;
+  constructor(message: string, status: number, data?: unknown) {
     super(message);
     this.status = status;
+    this.data = data;
     this.name = "ApiError";
   }
 }
@@ -166,7 +170,7 @@ async function doRequest<T>(path: string, init: RequestOptions): Promise<T> {
     if (data && typeof data === "object" && "message" in data) {
       message = String((data as { message: unknown }).message);
     }
-    throw new ApiError(message, res.status);
+    throw new ApiError(message, res.status, data);
   }
 
   return data as T;
