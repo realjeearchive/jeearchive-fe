@@ -1,9 +1,6 @@
 // src/features/tests/api.ts
-import { decryptData } from "@/lib/decrypt";
-import { authenticatedFetch, ApiError } from "@/features/auth/api";
+import { api } from "@/lib/api/client";
 import { normalizeQuestionType, firstImage, buildOptions } from "@/features/questions/normalize";
-// 🚨 NEW: Import the rate limit store
-import { useRateLimitStore } from "@/store/useRateLimitStore";
 
 import {
   PaperApiResponse,
@@ -50,88 +47,47 @@ export interface PaperAttemptsResponse {
   success: boolean;
 }
 
-// --- RESPONSE HANDLER ---
-async function handleJson<T>(res: Response): Promise<T> {
-  // 🚨 FIX: Trigger the global modal instead of a generic error
-  if (res.status === 429) {
-    useRateLimitStore.getState().setRateLimited(true);
-    throw new ApiError("Too many requests. Please wait.", 429);
-  }
-
-  const data: unknown = await res.json().catch(() => null);
-
-  if (!res.ok) {
-    let message = 'Something went wrong.';
-    if (data && typeof data === 'object' && 'message' in data) {
-      message = String((data as { message: unknown }).message);
-    }
-    throw new ApiError(message, res.status);
-  }
-
-  if (data && typeof data === 'object' && 'data' in data) {
-    const wrapper = data as Record<string, unknown>;
-    if (wrapper.data && typeof wrapper.data === 'object' && !Array.isArray(wrapper.data)) {
-        return { ...wrapper, ...(wrapper.data as object) } as T;
-    }
-  }
-
-  return data as T;
-}
-
 // ==========================================
 // API CALLS
 // ==========================================
 
-export async function fetchPapersByYear(params: { 
-  year: string; 
-  accessToken: string; 
-  examName?: 'JEE_MAIN' | 'JEE_ADVANCED'; 
+export async function fetchPapersByYear(params: {
+  year: string;
+  accessToken: string;
+  examName?: 'JEE_MAIN' | 'JEE_ADVANCED';
 }) {
   console.info(`[API: Test] Fetching paper list for ${params.examName || 'JEE_MAIN'} ${params.year}`);
-  const res = await authenticatedFetch(
-    `/paper/get?year=${params.year}&examName=${params.examName || 'JEE_MAIN'}`, 
-    { method: 'GET' }
-  );
-  return handleJson<PaperApiResponse>(res);
+  return api.get<PaperApiResponse>(`/paper/get?year=${params.year}&examName=${params.examName || 'JEE_MAIN'}`);
 }
 
 export async function fetchPaperAttemptsDetails(examName: string, year: string) {
   console.info(`[API: Test] Fetching bulk attempt details for ${examName} ${year}`);
-  const res = await authenticatedFetch(
-    `/testStatus/paperAttemptsDetails?examName=${examName}&year=${year}`, 
-    { method: 'GET' }
-  );
-  return handleJson<PaperAttemptsResponse>(res);
+  return api.get<PaperAttemptsResponse>(`/testStatus/paperAttemptsDetails?examName=${examName}&year=${year}`);
 }
 
 export async function fetchLastTestStatus(paperId: string) {
   console.info(`[API: Test] Fetching last test status for paper: ${paperId}`);
-  const res = await authenticatedFetch(`/testStatus/lastTestDetails?paperId=${paperId}`, { method: 'GET' });
-  return handleJson<LastTestStatusResponse>(res);
+  return api.get<LastTestStatusResponse>(`/testStatus/lastTestDetails?paperId=${paperId}`);
 }
 
 export async function createTestSession(paperId: string) {
   console.info(`[API: Test] Creating new test session for paper: ${paperId}`);
-  const res = await authenticatedFetch(`/testStatus/create`, { method: 'POST', body: JSON.stringify({ paperId }) });
-  return handleJson<CreateTestResponse>(res);
+  return api.post<CreateTestResponse>(`/testStatus/create`, { paperId });
 }
 
 export async function fetchTestSession(testStatusId: string) {
   console.info(`[API: Test] Fetching session data for session: ${testStatusId}`);
-  const res = await authenticatedFetch(`/testStatus/getPaper?testStatusId=${testStatusId}`, { method: 'GET' });
-  return handleJson<SessionDataResponse>(res);
+  return api.get<SessionDataResponse>(`/testStatus/getPaper?testStatusId=${testStatusId}`);
 }
 
 export async function updateTestSession(payload: UpdateTestStatusPayload) {
   // Silent log here because this fires every 2 minutes (handled in testEngineStore.ts)
-  const res = await authenticatedFetch(`/testStatus/update`, { method: 'POST', body: JSON.stringify(payload), keepalive: true });
-  return handleJson<{ success: boolean; message: string }>(res);
+  return api.post<{ success: boolean; message: string }>(`/testStatus/update`, payload, { keepalive: true });
 }
 
 export async function submitTestSession(payload: UpdateTestStatusPayload) {
   console.info(`[API: Test] Submitting final test evaluation for session: ${payload.testId}`);
-  const res = await authenticatedFetch(`/testStatus/submitTest`, { method: 'POST', body: JSON.stringify(payload) });
-  return handleJson<{ success: boolean; message: string }>(res);
+  return api.post<{ success: boolean; message: string }>(`/testStatus/submitTest`, payload);
 }
 
 // ==========================================
