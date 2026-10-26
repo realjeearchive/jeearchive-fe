@@ -1,8 +1,6 @@
 // src/features/users/api.ts
 
-import { authenticatedFetch, handleJson } from "@/features/auth/api";
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
+import { api } from "@/lib/api/client";
 
 // --- TYPES ---
 export interface StageNumberResponse {
@@ -61,48 +59,26 @@ export interface ProfileResponse {
 // --- API REQUESTS ---
 
 export async function getStageNumberRequest() {
-  const res = await authenticatedFetch(`/user/stageNumber`, {
-    method: 'GET',
-  });
-  return handleJson<StageNumberResponse>(res);
+  return api.get<StageNumberResponse>("/user/stageNumber");
 }
 
 export async function submitStage1Request(payload: Stage1Input) {
-  const res = await authenticatedFetch(`/user/stage1`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-  return handleJson<GenericSuccessResponse>(res);
+  return api.post<GenericSuccessResponse>("/user/stage1", payload);
 }
 
 export async function submitStage2Request(payload: Stage2Input) {
-  const res = await authenticatedFetch(`/user/stage2`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-  return handleJson<GenericSuccessResponse>(res);
+  return api.post<GenericSuccessResponse>("/user/stage2", payload);
 }
 
 export async function submitStage3Request(payload: Stage3Input) {
-  const res = await authenticatedFetch(`/user/stage3`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-  return handleJson<GenericSuccessResponse>(res);
+  return api.post<GenericSuccessResponse>("/user/stage3", payload);
 }
 
 export async function getStudentProfileRequest() {
-  const res = await authenticatedFetch(`/user/get`, {
-    method: 'GET',
-  });
-  return handleJson<ProfileResponse>(res);
+  return api.get<ProfileResponse>("/user/get");
 }
 
 // 🔥 NEW: Update Profile Request
 export async function updateProfileRequest(payload: UpdateProfileInput) {
-  const res = await authenticatedFetch(`/user/update`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-  return handleJson<GenericSuccessResponse>(res);
+  return api.post<GenericSuccessResponse>("/user/update", payload);
 }
