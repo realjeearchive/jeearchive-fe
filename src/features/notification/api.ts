@@ -1,6 +1,5 @@
 // src/features/notification/api.ts
-import { authenticatedFetch, ApiError } from "@/features/auth/api";
-import { useRateLimitStore } from "@/store/useRateLimitStore";
+import { api } from "@/lib/api/client";
 
 // The raw structure coming from your backend (as seen in Postman)
 export interface RawNotificationItem {
@@ -22,21 +21,5 @@ export interface NotificationListResponse {
 }
 
 export const fetchMyNotifications = async (): Promise<NotificationListResponse> => {
-  // Updated to match the endpoint in your Postman screenshot
-  const res = await authenticatedFetch(`/notification/getNotification`, {
-    method: "GET",
-  });
-
-  if (res.status === 429) {
-    useRateLimitStore.getState().setRateLimited(true);
-    throw new ApiError("Too many requests. Please wait.", 429);
-  }
-
-  const data = await res.json().catch(() => null);
-
-  if (!res.ok) {
-    throw new ApiError(data?.message || "Failed to fetch notifications", res.status);
-  }
-
-  return data;
+  return api.get<NotificationListResponse>("/notification/getNotification");
 };
