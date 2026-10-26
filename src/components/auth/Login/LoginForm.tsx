@@ -64,7 +64,7 @@ export function LoginForm() {
     try {
       console.info("[Auth: LoginForm] Attempting login");
       const data: LoginResponse = await loginRequest(rawData);
-      setAccessToken(data.accessToken); 
+      setAccessToken(data.data.accessToken);
       
       console.info("[Auth: LoginForm] Login successful");
       toast.success('Logged in successfully.');

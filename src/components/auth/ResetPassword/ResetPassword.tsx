@@ -78,7 +78,7 @@ export function ResetPasswordForm() {
       });
 
       console.info(`[Auth: ResetPassword] OTP verified. Submitting new password.`);
-      const accessToken = otpData.accessToken;
+      const accessToken = otpData.data.accessToken;
 
       await passwordChangeRequest({
         password: parsed.password,

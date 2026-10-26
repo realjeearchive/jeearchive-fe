@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { QuestionData } from "@/components/chapterwise/ChapterWiseInterface";
-import { authenticatedFetch } from "@/features/auth/api";
+import { api } from "@/lib/api/client";
+import { addBookmarkApi, removeBookmarkApi } from "@/features/bookmarks/api";
 import { toast } from "sonner";
 
 interface ChapterPracticeState {
@@ -142,24 +143,9 @@ export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) =
 
     try {
       if (!isCurrentlyBookmarked) {
-        const res = await authenticatedFetch(`/bookMarked/add`, {
-          method: "POST",
-          body: JSON.stringify({ questionId }),
-        });
-
-        if (!res.ok) {
-          const errorData = await res.json().catch(() => ({}));
-          if (errorData?.errors?.includes("Already Added")) return;
-          throw new Error("Failed to add bookmark");
-        }
+        await addBookmarkApi(questionId);
       } else {
-        const res = await authenticatedFetch(`/bookMarked/remove?questionId=${encodeURIComponent(questionId)}`, {
-          method: "DELETE", 
-        });
-
-        if (!res.ok) {
-          throw new Error("Failed to remove bookmark");
-        }
+        await removeBookmarkApi(questionId);
       }
     } catch (err) {
       console.warn("[ChapterPractice] Bookmark sync error:", err);
@@ -188,13 +174,8 @@ export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) =
         userAnswerRaw: Array.isArray(selectedOption) ? selectedOption : [selectedOption] 
       };
 
-      const res = await authenticatedFetch(`/chapterWise/questions/${questionId}/submit`, {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+      await api.post(`/chapterWise/questions/${questionId}/submit`, payload);
 
-      if (!res.ok) throw new Error("Backend rejection");
-      
     } catch (err) {
       console.warn("[ChapterPractice] Submit error:", err);
       toast.error("Network issue. Couldn't save answer."); 

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import styles from "./LogoutConfirmModal.module.css";
-import { authenticatedFetch } from "@/features/auth/api";
+import { api } from "@/lib/api/client";
 
 interface LogoutConfirmModalProps {
   open: boolean;
@@ -31,9 +31,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
       setIsLoggingOut(true);
 
       // Hit the backend logout API
-      await authenticatedFetch("/auth/logout", {
-        method: "POST",
-      });
+      await api.post("/auth/logout");
       onConfirm();
     } catch (error) {
       console.error("Logout API failed:", error);

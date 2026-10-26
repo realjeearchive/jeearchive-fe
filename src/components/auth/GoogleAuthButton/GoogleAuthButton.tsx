@@ -19,12 +19,12 @@ export function GoogleAuthButton() {
               throw new Error("No credential received from Google");
             }
             const data = await googleLoginRequest({ idToken: credentialResponse.credential });
-            
-            if (!data || !data.accessToken) {
+
+            if (!data || !data.data?.accessToken) {
               throw new Error("Invalid response from server. Please try again.");
             }
-            
-            setAccessToken(data.accessToken);
+
+            setAccessToken(data.data.accessToken);
             
             toast.success('Logged in successfully.');
             // RedirectIfAuthed will automatically handle fetching the stage and redirecting

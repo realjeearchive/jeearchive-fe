@@ -109,7 +109,7 @@ export function VerifyEmail() {
 
       setStageNumber(1);
       
-      setAccessToken(data.accessToken); 
+      setAccessToken(data.data.accessToken);
       
       syncStageNumber();
 
