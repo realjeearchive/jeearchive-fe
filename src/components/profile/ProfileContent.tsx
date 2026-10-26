@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { LogoutConfirmModal } from "../layout/LogoutConfirmPopup/LogoutConfirmModal";
 import { updateProfileRequest } from "@/features/users/api";
 import { FiEdit2, FiChevronDown } from "react-icons/fi";
+import { Select, SelectTrigger, SelectValue, SelectIcon, SelectContent, SelectItem } from "@/components/ui/Select";
 
 export default function ProfileContent() {
   const router = useRouter();
@@ -17,7 +18,6 @@ export default function ProfileContent() {
   const [editingField, setEditingField] = useState<"name" | "className" | null>(null);
   const [editValue, setEditValue] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const logoutAuth = useAuthStore((s) => s.logout);
   const clearProfile = useUserStore((s) => s.clearUser);
@@ -44,13 +44,11 @@ export default function ProfileContent() {
     setEditingField(field);
     if (field === "name") setEditValue(profile?.name || "");
     if (field === "className") setEditValue(profile?.className || profile?.class || "");
-    setIsDropdownOpen(false);
   };
 
   const cancelEditing = () => {
     setEditingField(null);
     setEditValue("");
-    setIsDropdownOpen(false);
   };
 
   const handleSaveField = async () => {
@@ -208,36 +206,34 @@ export default function ProfileContent() {
                   "Loading..."
                 ) : editingField === "className" ? (
                   <div className={styles.editBlock}>
-                    <div className={styles.customSelectContainer}>
-                      <button
-                        type="button"
-                        className={`${styles.editInput} ${styles.selectTrigger} ${isDropdownOpen ? styles.triggerActive : ""}`}
-                        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    <Select value={editValue} onValueChange={(v) => setEditValue(v)}>
+                      <SelectTrigger
+                        className={`${styles.editInput} ${styles.selectTrigger}`}
+                        aria-label="Select class"
                       >
                         <span className={styles.selectedValue}>
-                          {editValue ? editValue.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "Select Class"}
+                          <SelectValue placeholder="Select Class">
+                            {editValue ? editValue.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "Select Class"}
+                          </SelectValue>
                         </span>
-                        <FiChevronDown className={styles.chevron} />
-                      </button>
-                      
-                      {isDropdownOpen && (
-                        <div className={styles.dropdownMenu}>
-                          {classOptions.map((opt) => (
-                            <div
-                              key={opt}
-                              className={styles.dropdownItem}
-                              onClick={() => {
-                                setEditValue(opt);
-                                setIsDropdownOpen(false);
-                              }}
-                            >
-                              {opt.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    
+                        <SelectIcon>
+                          <FiChevronDown className={styles.chevron} />
+                        </SelectIcon>
+                      </SelectTrigger>
+                      <SelectContent
+                        className={styles.dropdownMenu}
+                        align="start"
+                        alignOffset={-16}
+                        sideOffset={14}
+                      >
+                        {classOptions.map((opt) => (
+                          <SelectItem key={opt} value={opt} className={styles.dropdownItem}>
+                            {opt.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
                     <div className={styles.editActions}>
                       <button onClick={handleSaveField} disabled={isSaving} className={styles.saveBtnPrimary}>
                         {isSaving ? "Saving..." : "Save"}

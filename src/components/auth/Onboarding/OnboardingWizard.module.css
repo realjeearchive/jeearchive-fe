@@ -278,11 +278,6 @@
 }
 
 /* --- Custom Dropdown (Step 2) --- */
-.dropdownContainer {
-  position: relative;
-  width: 100%;
-}
-
 .dropdownToggle {
   width: 100%;
   padding: var(--space-md) var(--space-lg); 
@@ -301,7 +296,7 @@
   border-color: var(--icon-idle);
 }
 
-.dropdownToggleActive {
+.dropdownToggle[data-state="open"] {
   border-color: var(--color-brand-primary);
   box-shadow: 0 0 0 1px var(--color-brand-primary);
 }
@@ -313,20 +308,16 @@
   color: var(--icon-idle);
   transition: transform 0.3s ease;
 }
-.rotate180 { transform: rotate(180deg); }
+.dropdownToggle[data-state="open"] .chevron { transform: rotate(180deg); }
 
 .dropdownMenu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
+  width: var(--radix-select-trigger-width);
   z-index: 30;
-  margin-top: var(--space-xs);
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--shape-radius-md);
   box-shadow: var(--shadow-lg);
-  max-height: 160px; 
+  max-height: 160px;
   overflow-y: auto;
 }
 
@@ -349,10 +340,12 @@
   justify-content: space-between;
   cursor: pointer;
   transition: background-color 0.2s ease;
+  outline: none;
 }
 
 .dropdownItem:last-child { border-bottom: none; }
-.dropdownItem:hover { background-color: var(--glass-bg-base); }
+.dropdownItem:hover,
+.dropdownItem[data-highlighted] { background-color: var(--glass-bg-base); }
 .checkIcon { color: var(--color-brand-primary); }
 
 /* --- Mobile Input (Step 3) --- */

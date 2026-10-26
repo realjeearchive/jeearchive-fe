@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import styles from "./HelpSupportContent.module.css";
 import {
   FiMail,
@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 import { useHelpSupport } from "@/features/helpSupport/useHelpSupport";
 import { SUPPORT_EMAIL, DISCORD_URL } from "@/config/contact";
+import { Select, SelectTrigger, SelectValue, SelectIcon, SelectContent, SelectItem } from "@/components/ui/Select";
 
 const FAQ_LIST = [
   {
@@ -35,8 +36,6 @@ export default function HelpSupportContent() {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [bugDescription, setBugDescription] = useState("");
   const [reportType, setReportType] = useState<"TechnicalGlitch" | "Review">("TechnicalGlitch");
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const { isSubmitting, handleSubmitBugReport } = useHelpSupport();
 
@@ -58,16 +57,6 @@ export default function HelpSupportContent() {
       setBugDescription("");
     }
   };
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   return (
     <section className={styles.container} aria-label="Help and support">
@@ -160,40 +149,27 @@ export default function HelpSupportContent() {
           {/* Type selector */}
           <div className={styles.fieldRow}>
             <span className={styles.fieldLabel}>Type</span>
-            <div className={styles.dropdownWrapper} ref={dropdownRef}>
-              <button
-                className={styles.dropdownToggle}
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                aria-haspopup="listbox"
-                aria-expanded={isDropdownOpen}
-              >
-                <span>{reportType === "TechnicalGlitch" ? "Technical Glitch" : "Review / Feedback"}</span>
-                <FiChevronDown
-                  className={`${styles.chevron} ${isDropdownOpen ? styles.chevronOpen : ""}`}
-                  aria-hidden="true"
-                />
-              </button>
-              {isDropdownOpen && (
-                <div className={styles.dropdownMenu} role="listbox">
-                  <div
-                    className={`${styles.dropdownItem} ${reportType === "TechnicalGlitch" ? styles.dropdownItemActive : ""}`}
-                    role="option"
-                    aria-selected={reportType === "TechnicalGlitch"}
-                    onClick={() => { setReportType("TechnicalGlitch"); setIsDropdownOpen(false); }}
-                  >
-                    Technical Glitch
-                  </div>
-                  <div
-                    className={`${styles.dropdownItem} ${reportType === "Review" ? styles.dropdownItemActive : ""}`}
-                    role="option"
-                    aria-selected={reportType === "Review"}
-                    onClick={() => { setReportType("Review"); setIsDropdownOpen(false); }}
-                  >
-                    Review / Feedback
-                  </div>
-                </div>
-              )}
-            </div>
+            <Select
+              value={reportType}
+              onValueChange={(v) => setReportType(v as "TechnicalGlitch" | "Review")}
+            >
+              <SelectTrigger className={styles.dropdownToggle} aria-label="Report type">
+                <SelectValue>
+                  {reportType === "TechnicalGlitch" ? "Technical Glitch" : "Review / Feedback"}
+                </SelectValue>
+                <SelectIcon>
+                  <FiChevronDown className={styles.chevron} aria-hidden="true" />
+                </SelectIcon>
+              </SelectTrigger>
+              <SelectContent className={styles.dropdownMenu} align="end" sideOffset={8}>
+                <SelectItem value="TechnicalGlitch" className={styles.dropdownItem}>
+                  Technical Glitch
+                </SelectItem>
+                <SelectItem value="Review" className={styles.dropdownItem}>
+                  Review / Feedback
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className={styles.rowDivider} aria-hidden="true" />

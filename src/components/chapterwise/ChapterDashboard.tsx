@@ -576,11 +576,13 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                           <Calendar size={14} className={Styles.lcIcon} aria-hidden="true" /> Year
                         </div>
                         <div className={Styles.lcValueWrapper} data-dropdown>
-                          <div
+                          <button
+                            type="button"
                             className={Styles.lcValueBox}
                             onClick={() => setOpenDropdown(openDropdown === "year" ? null : "year")}
-                            role="button"
+                            aria-haspopup="listbox"
                             aria-expanded={openDropdown === "year"}
+                            aria-label="Select years"
                           >
                             <span className={Styles.lcSelectedText}>
                               {selectedYears.length === 0
@@ -590,7 +592,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                                 : `${selectedYears.length} selected`}
                             </span>
                             <ChevronDown size={14} color="var(--text-secondary)" aria-hidden="true" />
-                          </div>
+                          </button>
                           {openDropdown === "year" && (
                             <div className={Styles.lcDropdownMenu} role="listbox" aria-label="Select years">
                               {availableYears.map((yr) => (
@@ -624,11 +626,13 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                           <Clock size={14} className={Styles.lcIcon} aria-hidden="true" /> Session
                         </div>
                         <div className={Styles.lcValueWrapper} data-dropdown>
-                          <div
+                          <button
+                            type="button"
                             className={Styles.lcValueBox}
                             onClick={() => setOpenDropdown(openDropdown === "session" ? null : "session")}
-                            role="button"
+                            aria-haspopup="listbox"
                             aria-expanded={openDropdown === "session"}
+                            aria-label="Select sessions"
                           >
                             <span className={Styles.lcSelectedText}>
                               {selectedSessions.length === 0
@@ -638,7 +642,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                                 : `${selectedSessions.length} selected`}
                             </span>
                             <ChevronDown size={14} color="var(--text-secondary)" aria-hidden="true" />
-                          </div>
+                          </button>
                           {openDropdown === "session" && (
                             <div className={Styles.lcDropdownMenu} role="listbox" aria-label="Select sessions">
                               {availableSessions.map((sess) => (
@@ -672,11 +676,13 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                           <Tag size={14} className={Styles.lcIcon} aria-hidden="true" /> Date
                         </div>
                         <div className={Styles.lcValueWrapper} data-dropdown>
-                          <div
+                          <button
+                            type="button"
                             className={Styles.lcValueBox}
                             onClick={() => setOpenDropdown(openDropdown === "date" ? null : "date")}
-                            role="button"
+                            aria-haspopup="listbox"
                             aria-expanded={openDropdown === "date"}
+                            aria-label="Select dates"
                           >
                             <span className={Styles.lcSelectedText}>
                               {selectedDates.length === 0
@@ -686,7 +692,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                                 : `${selectedDates.length} selected`}
                             </span>
                             <ChevronDown size={14} color="var(--text-secondary)" aria-hidden="true" />
-                          </div>
+                          </button>
                           {openDropdown === "date" && (
                             <div className={Styles.lcDropdownMenu} role="listbox" aria-label="Select dates">
                               {availableDates.map((dateStr) => (
@@ -720,11 +726,13 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                           <Sun size={14} className={Styles.lcIcon} aria-hidden="true" /> Shift
                         </div>
                         <div className={Styles.lcValueWrapper} data-dropdown>
-                          <div
+                          <button
+                            type="button"
                             className={Styles.lcValueBox}
                             onClick={() => setOpenDropdown(openDropdown === "shift" ? null : "shift")}
-                            role="button"
+                            aria-haspopup="listbox"
                             aria-expanded={openDropdown === "shift"}
+                            aria-label="Select shifts"
                           >
                             <span className={Styles.lcSelectedText}>
                               {selectedShifts.length === 0
@@ -734,7 +742,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                                 : `${selectedShifts.length} selected`}
                             </span>
                             <ChevronDown size={14} color="var(--text-secondary)" aria-hidden="true" />
-                          </div>
+                          </button>
                           {openDropdown === "shift" && (
                             <div className={Styles.lcDropdownMenu} role="listbox" aria-label="Select shifts">
                               {availableShifts.map((shift) => (

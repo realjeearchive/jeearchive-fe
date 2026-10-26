@@ -17,11 +17,6 @@
   gap: var(--space-xs);
 }
 
-.dropdownWrapper {
-  position: relative;
-  z-index: 2;
-}
-
 .trigger {
   display: flex;
   align-items: center;
@@ -45,7 +40,7 @@
   border-color: var(--glass-border-strong);
 }
 
-.trigger.active {
+.trigger[data-state="open"] {
   border-color: var(--color-brand-border-40);
 }
 
@@ -56,14 +51,11 @@
   transition: transform 0.2s ease;
 }
 
-.rotate {
+.trigger[data-state="open"] .chevron {
   transform: rotate(180deg);
 }
 
 .menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
   min-width: 160px;
   background: var(--bg-surface);
   border: 1px solid var(--glass-border-subtle);
@@ -81,14 +73,16 @@
   cursor: pointer;
   transition: all 0.15s;
   white-space: nowrap;
+  outline: none;
 }
 
-.menuItem:hover {
+.menuItem:hover,
+.menuItem[data-highlighted] {
   background: var(--glass-bg-hover);
   color: var(--text-primary);
 }
 
-.menuItem.selected {
+.menuItem[data-state="checked"] {
   background: var(--color-brand-bg-10);
   color: var(--color-brand-primary);
   font-weight: 500;
@@ -97,10 +91,6 @@
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-.dropdownActive {
-  z-index: 10;
 }
 
 @media (max-width: 768px) {
@@ -117,7 +107,6 @@
     flex-direction: row;
     gap: 10px;
   }
-  .dropdownWrapper { flex: 1; }
-  .trigger { width: 100%; }
+  .trigger { flex: 1; width: 100%; }
   .menu { width: 100%; }
 }

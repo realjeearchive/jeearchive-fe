@@ -23,6 +23,7 @@ import {
   submitStage3Request,
 } from "@/features/users/api";
 import { safeRedirect } from "@/lib/safeRedirect";
+import { Select, SelectTrigger, SelectValue, SelectIcon, SelectContent, SelectItem } from "@/components/ui/Select";
 
 // --- UI OPTIONS ---
 const CATEGORIES = [
@@ -78,7 +79,6 @@ export default function OnboardingWizard() {
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const [formData, setFormData] = useState({
     studentClass: "",
@@ -326,71 +326,35 @@ export default function OnboardingWizard() {
                       <label className={styles.fieldLabel} htmlFor="category-dropdown">
                         Category
                       </label>
-                      <div className={styles.dropdownContainer}>
-                        <button
+                      <Select
+                        value={formData.category}
+                        onValueChange={(cat) => setFormData({ ...formData, category: cat })}
+                      >
+                        <SelectTrigger
                           id="category-dropdown"
-                          type="button"
-                          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                          className={`${styles.dropdownToggle} ${
-                            isDropdownOpen ? styles.dropdownToggleActive : ""
-                          }`}
-                          aria-expanded={isDropdownOpen}
-                          aria-haspopup="listbox"
+                          className={styles.dropdownToggle}
+                          aria-label="Select category"
                         >
-                          <span
-                            className={
-                              formData.category
-                                ? styles.textPrimary
-                                : styles.textPlaceholder
-                            }
-                          >
-                            {formData.category || "Select Category"}
-                          </span>
-                          <ChevronDown
-                            size={20}
-                            className={`${styles.chevron} ${
-                              isDropdownOpen ? styles.rotate180 : ""
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </button>
-
-                        <AnimatePresence>
-                          {isDropdownOpen && (
-                            <motion.div
-                              initial={{ opacity: 0, y: -10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -10 }}
-                              transition={{ type: "tween", duration: 0.2 }}
-                              className={styles.dropdownMenu}
-                              role="listbox"
-                              aria-label="Select category"
+                          <SelectValue placeholder={<span className={styles.textPlaceholder}>Select Category</span>}>
+                            <span className={styles.textPrimary}>{formData.category}</span>
+                          </SelectValue>
+                          <SelectIcon>
+                            <ChevronDown size={20} className={styles.chevron} aria-hidden="true" />
+                          </SelectIcon>
+                        </SelectTrigger>
+                        <SelectContent className={styles.dropdownMenu}>
+                          {CATEGORIES.map((cat) => (
+                            <SelectItem
+                              key={cat}
+                              value={cat}
+                              className={styles.dropdownItem}
+                              indicator={<Check size={16} className={styles.checkIcon} aria-hidden="true" />}
                             >
-                              {CATEGORIES.map((cat) => (
-                                <button
-                                  key={cat}
-                                  onClick={() => {
-                                    setFormData({ ...formData, category: cat });
-                                    setIsDropdownOpen(false);
-                                  }}
-                                  className={styles.dropdownItem}
-                                  role="option"
-                                  aria-selected={formData.category === cat}
-                                >
-                                  {cat}
-                                  {formData.category === cat && (
-                                    <Check
-                                      size={16}
-                                      className={styles.checkIcon}
-                                      aria-hidden="true"
-                                    />
-                                  )}
-                                </button>
-                              ))}
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
+                              {cat}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
 
                     {/* Gender Selection */}
