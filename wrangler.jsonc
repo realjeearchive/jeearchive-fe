@@ -18,5 +18,12 @@
 
   "images": {
     "binding": "IMAGES"
+  },
+
+  // Free on all plans (including the Workers free tier, with a shorter
+  // retention window than paid plans) - lets console.error/console.log
+  // calls from this Worker be queried in the Cloudflare dashboard.
+  "observability": {
+    "enabled": true
   }
 }
