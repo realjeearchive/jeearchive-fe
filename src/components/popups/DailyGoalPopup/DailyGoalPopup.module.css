@@ -1,10 +1,10 @@
 /* =============================================
    POPUP CONTAINER
    ============================================= */
+/* Positioning (top/right offset) is handled by Radix Popover's own
+   floating-ui placement now, via the align/sideOffset props at the call
+   site - this only sets the panel's own visual styling. */
 .popupContainer {
-  position: absolute;
-  top: calc(100% + var(--space-sm));
-  right: -8px;
   width: 300px;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);

@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import React from "react";
 import { useRouter } from "next/navigation";
 import { FiX, FiBarChart2, FiBookOpen, FiActivity } from "react-icons/fi";
+import { Dialog, DialogContent, DialogClose } from "@/components/ui/Dialog";
 import styles from "./AllRecentTestsPopup.module.css";
 
 interface RecentTestUI {
@@ -25,33 +25,14 @@ interface Props {
 
 export default function AllRecentTestsPopup({ isOpen, onClose, data }: Props) {
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
 
-  // See LogoutConfirmModal for why this stays an effect rather than a
-  // useState(() => typeof window !== "undefined") initializer: that would
-  // read true on the client's first hydration pass but the server rendered
-  // null, which is a real hydration mismatch.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- portal needs a post-hydration client mount.
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isOpen]);
-
-  if (!isOpen || !mounted) return null;
-
-  const modalContent = (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+  return (
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        title="All Recent Activity"
+        overlayClassName={styles.overlay}
+        className={styles.modal}
+      >
         <div className={styles.header}>
           <div className={styles.headerLeft}>
             <div className={styles.iconWrapper}>
@@ -59,15 +40,16 @@ export default function AllRecentTestsPopup({ isOpen, onClose, data }: Props) {
             </div>
             <h3 className={styles.title}>All Recent Activity</h3>
           </div>
-          <button 
-            className={styles.closeIconBtn} 
-            onClick={onClose}
-            aria-label="Close"
-          >
-            <FiX />
-          </button>
+          <DialogClose asChild>
+            <button
+              className={styles.closeIconBtn}
+              aria-label="Close"
+            >
+              <FiX />
+            </button>
+          </DialogClose>
         </div>
-        
+
         <div className={styles.content}>
           <div className={styles.list} role="list">
             {data.map((test, index) => (
@@ -106,9 +88,7 @@ export default function AllRecentTestsPopup({ isOpen, onClose, data }: Props) {
             ))}
           </div>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
-
-  return createPortal(modalContent, document.body);
 }

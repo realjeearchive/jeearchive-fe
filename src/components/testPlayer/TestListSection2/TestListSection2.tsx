@@ -13,6 +13,7 @@ import {
   FiFileText,
 } from "react-icons/fi";
 import styles from "./TestListSection2.module.css";
+import { Dialog, DialogContent } from "@/components/ui/Dialog";
 
 export interface TestCardItem {
   id: string;
@@ -84,14 +85,6 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
   };
 
   const closeModal = () => setRestartModal({ isOpen: false, testId: null });
-
-  React.useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && restartModal.isOpen) closeModal();
-    };
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [restartModal.isOpen]);
 
   const renderActions = (item: TestCardItem) => {
     if (item.status === "COMPLETED") {
@@ -275,42 +268,36 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
       </section>
 
       {/* Restart Confirmation Modal */}
-      {restartModal.isOpen && (
-        <div
-          className={styles.modalOverlay}
-          onClick={closeModal}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-title"
+      <Dialog open={restartModal.isOpen} onOpenChange={(open) => { if (!open) closeModal(); }}>
+        <DialogContent
+          title="Restart Test?"
+          description="This will clear your previous progress and cannot be undone."
+          overlayClassName={styles.modalOverlay}
+          className={styles.modalContent}
         >
-          <div
-            className={styles.modalContent}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className={styles.modalIconWrapper} aria-hidden="true">
-              <FiAlertTriangle size={20} className={styles.modalIcon} />
-            </div>
-            <h3 id="modal-title" className={styles.modalTitle}>
-              Restart Test?
-            </h3>
-            <p className={styles.modalDesc}>
-              This will clear your previous progress and cannot be undone.
-            </p>
-            <div className={styles.modalActions}>
-              <button className={styles.modalBtnCancel} onClick={closeModal}>
-                Cancel
-              </button>
-              <button
-                className={styles.modalBtnConfirm}
-                onClick={confirmRestart}
-                autoFocus
-              >
-                Restart
-              </button>
-            </div>
+          <div className={styles.modalIconWrapper} aria-hidden="true">
+            <FiAlertTriangle size={20} className={styles.modalIcon} />
           </div>
-        </div>
-      )}
+          <h3 className={styles.modalTitle}>
+            Restart Test?
+          </h3>
+          <p className={styles.modalDesc}>
+            This will clear your previous progress and cannot be undone.
+          </p>
+          <div className={styles.modalActions}>
+            <button className={styles.modalBtnCancel} onClick={closeModal}>
+              Cancel
+            </button>
+            <button
+              className={styles.modalBtnConfirm}
+              onClick={confirmRestart}
+              autoFocus
+            >
+              Restart
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

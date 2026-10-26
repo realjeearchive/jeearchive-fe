@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import React, { useState } from "react";
+import { Dialog, DialogContent } from "@/components/ui/Dialog";
 import styles from "./LogoutConfirmModal.module.css";
 import { api } from "@/lib/api/client";
 
@@ -17,21 +17,6 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
   onConfirm,
 }) => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  // Ensure portal only renders on the client to prevent SSR hydration errors.
-  // A useState(() => typeof window !== "undefined") initializer looks
-  // tempting here but is actually unsafe: it evaluates true on the client's
-  // first hydration pass (window already exists there) while the server
-  // rendered null, which is a real hydration mismatch - confirmed empirically
-  // elsewhere in this codebase (see OfflineBanner's fix). The effect is the
-  // correct way to delay until after hydration completes.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- portal needs a post-hydration client mount; see comment above for why a lazy initializer is unsafe here.
-    setMounted(true);
-  }, []);
-
-  if (!open || !mounted) return null;
 
   const handleLogout = async () => {
     try {
@@ -48,10 +33,15 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
     }
   };
 
-  // 🔥 createPortal renders the modal at the root level (document.body)
-  return createPortal(
-    <div className={styles.overlay} aria-modal="true" role="dialog">
-      <div className={styles.modal}>
+  return (
+    <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose(); }}>
+      <DialogContent
+        title="Log out"
+        overlayClassName={styles.overlay}
+        className={styles.modal}
+        onEscapeKeyDown={isLoggingOut ? (e) => e.preventDefault() : undefined}
+        onPointerDownOutside={isLoggingOut ? (e) => e.preventDefault() : undefined}
+      >
         <h2 className={styles.title}>Log out</h2>
         <p className={styles.message}>
           Are you sure you want to log out of your account?
@@ -75,8 +65,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
             {isLoggingOut ? "Logging out..." : "Log out"}
           </button>
         </div>
-      </div>
-    </div>,
-    document.body
+      </DialogContent>
+    </Dialog>
   );
 };

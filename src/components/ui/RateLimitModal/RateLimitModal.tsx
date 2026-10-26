@@ -4,19 +4,30 @@ import React from "react";
 import { FiClock, FiRefreshCw } from "react-icons/fi";
 import styles from "./RateLimitModal.module.css";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
+import { Dialog, DialogContent } from "@/components/ui/Dialog";
 
 export const RateLimitModal = () => {
   const isRateLimited = useRateLimitStore((s) => s.isRateLimited);
-
-  if (!isRateLimited) return null;
 
   const handleRefresh = () => {
     window.location.reload();
   };
 
+  // There's no way to dismiss this short of reloading - block Escape and
+  // outside-click so it can't be closed into an inconsistent state.
+  const blockDismiss = (e: Event) => e.preventDefault();
+
   return (
-    <div className={styles.overlay}>
-      <div className={styles.modal}>
+    <Dialog open={isRateLimited} onOpenChange={() => {}}>
+      <DialogContent
+        title="Too many requests!"
+        description="Take a short break. Refresh in a few seconds."
+        overlayClassName={styles.overlay}
+        className={styles.modal}
+        onEscapeKeyDown={blockDismiss}
+        onPointerDownOutside={blockDismiss}
+        onInteractOutside={blockDismiss}
+      >
         <div className={styles.iconWrapper}>
           <FiClock size={32} className={styles.icon} />
         </div>
@@ -28,7 +39,7 @@ export const RateLimitModal = () => {
           <FiRefreshCw size={16} className={styles.btnIcon} />
           Refresh Page
         </button>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };

@@ -185,25 +185,22 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
           )}
         </button>
 
-        <div style={{ position: 'relative' }}>
-          <button
-            id="daily-goal-btn"
-            type="button"
-            className={styles.iconButton}
-            data-title="Daily Goals"
-            onClick={() => setIsGoalOpen(!isGoalOpen)}
-            aria-label="Daily goals"
-            aria-expanded={isGoalOpen}
-          >
-            <FiTarget size={16} aria-hidden="true" />
-          </button>
-          
-          <DailyGoalPopup 
-            isOpen={isGoalOpen} 
-            onClose={() => setIsGoalOpen(false)} 
-          />
-        </div>
-        
+        <DailyGoalPopup
+          isOpen={isGoalOpen}
+          onOpenChange={setIsGoalOpen}
+          trigger={
+            <button
+              id="daily-goal-btn"
+              type="button"
+              className={styles.iconButton}
+              data-title="Daily Goals"
+              aria-label="Daily goals"
+            >
+              <FiTarget size={16} aria-hidden="true" />
+            </button>
+          }
+        />
+
         <a
           href={DISCORD_URL}
           target="_blank"
@@ -237,29 +234,26 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
           <IoCalendarOutline size={16} aria-hidden="true" />
         </button>
 
-        <div style={{ position: 'relative' }}>
-          <button
-            id="notification-bell-btn"
-            type="button"
-            className={styles.iconButton}
-            data-title="Notifications"
-            onClick={() => setIsNotificationOpen(!isNotificationOpen)}
-            aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
-            aria-expanded={isNotificationOpen}
-          >
-            <FiBell size={16} aria-hidden="true" />
-            {unreadCount > 0 && (
-              <span className={styles.unreadBadge}>{unreadCount}</span>
-            )}
-          </button>
-          
-          <NotificationPopup 
-            isOpen={isNotificationOpen} 
-            onClose={() => setIsNotificationOpen(false)} 
-            notifications={notifications}
-            onMarkAsRead={markAsRead}
-          />
-        </div>
+        <NotificationPopup
+          isOpen={isNotificationOpen}
+          onOpenChange={setIsNotificationOpen}
+          notifications={notifications}
+          onMarkAsRead={markAsRead}
+          trigger={
+            <button
+              id="notification-bell-btn"
+              type="button"
+              className={styles.iconButton}
+              data-title="Notifications"
+              aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
+            >
+              <FiBell size={16} aria-hidden="true" />
+              {unreadCount > 0 && (
+                <span className={styles.unreadBadge}>{unreadCount}</span>
+              )}
+            </button>
+          }
+        />
       </div>
 
       <StreakPopup 
