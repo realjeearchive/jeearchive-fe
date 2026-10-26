@@ -69,6 +69,9 @@ function Carousel({
   React.useEffect(() => {
   if (!api) return
 
+  setApi?.(api)
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs scroll-button state from the embla API as soon as it's available; not derivable at render time.
   onSelect(api)
 
   api.on("reInit", onSelect)
@@ -78,7 +81,7 @@ function Carousel({
     api.off("select", onSelect)
     api.off("reInit", onSelect)
   }
-}, [api, onSelect])
+}, [api, onSelect, setApi])
 
 
   return (

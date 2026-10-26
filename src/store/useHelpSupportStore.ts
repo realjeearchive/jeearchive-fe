@@ -16,7 +16,7 @@ interface HelpSupportState {
 
 const helpSupportInitialState = { isSubmitting: false, error: null };
 
-export const useHelpSupportStore = create<HelpSupportState>((set, get) => ({
+export const useHelpSupportStore = create<HelpSupportState>((set) => ({
   // Initial state
   ...helpSupportInitialState,
   

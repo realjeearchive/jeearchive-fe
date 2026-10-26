@@ -60,7 +60,7 @@ function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
     let isMounted = true;
 
     const loadGlobalAnalytics = async () => {
-      if (rawAnalytics) return;
+      if (useAnalyticsStore.getState().rawAnalytics) return;
       setIsFetchingGlobal(true);
       try {
         const globalRes = await fetchAnalyticsData();
@@ -89,7 +89,7 @@ function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
 
         // No ?t=: fall back to resolving createdAt from the analytics
         // window first, then fetching the single test.
-        let currentGlobalData = rawAnalytics;
+        let currentGlobalData = useAnalyticsStore.getState().rawAnalytics;
 
         if (!currentGlobalData) {
           setIsFetchingGlobal(true);
@@ -138,7 +138,7 @@ function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
       isMounted = false;
       clearData();
     };
-  }, [testId, createdAtParam]);
+  }, [testId, createdAtParam, fetchData, clearData, setAnalyticsData]);
 
   // With ?t= present we don't wait on the (possibly slower) analytics
   // window to render - only on the single-test fetch.

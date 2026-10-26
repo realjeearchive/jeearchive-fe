@@ -104,7 +104,7 @@ useEffect(() => {
             setPredictionValue("N/A");
           }
         }
-      } catch (err) {
+      } catch {
         setError("Prediction unavailable right now.");
       } finally {
         setIsLoading(false);

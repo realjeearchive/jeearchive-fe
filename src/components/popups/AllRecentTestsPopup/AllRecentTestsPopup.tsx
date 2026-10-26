@@ -27,7 +27,12 @@ export default function AllRecentTestsPopup({ isOpen, onClose, data }: Props) {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
 
+  // See LogoutConfirmModal for why this stays an effect rather than a
+  // useState(() => typeof window !== "undefined") initializer: that would
+  // read true on the client's first hydration pass but the server rendered
+  // null, which is a real hydration mismatch.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- portal needs a post-hydration client mount.
     setMounted(true);
   }, []);
 

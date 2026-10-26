@@ -18,7 +18,7 @@ const formatSlugToTitle = (slug: string) => {
 };
 
 export async function generateMetadata({ params }: PracticePageProps): Promise<Metadata> {
-  const { subject, division, chapter } = await params;
+  const { division, chapter } = await params;
 
   const divisionChapters = chapterConfig[division] || [];
   

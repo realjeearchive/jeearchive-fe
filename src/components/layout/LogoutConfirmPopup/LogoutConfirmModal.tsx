@@ -19,8 +19,15 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // Ensure portal only renders on the client to prevent SSR hydration errors
+  // Ensure portal only renders on the client to prevent SSR hydration errors.
+  // A useState(() => typeof window !== "undefined") initializer looks
+  // tempting here but is actually unsafe: it evaluates true on the client's
+  // first hydration pass (window already exists there) while the server
+  // rendered null, which is a real hydration mismatch - confirmed empirically
+  // elsewhere in this codebase (see OfflineBanner's fix). The effect is the
+  // correct way to delay until after hydration completes.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- portal needs a post-hydration client mount; see comment above for why a lazy initializer is unsafe here.
     setMounted(true);
   }, []);
 

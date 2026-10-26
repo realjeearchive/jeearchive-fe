@@ -72,7 +72,7 @@ const QuestionTypeBar: React.FC<QuestionTypeBarProps> = ({ data }) => {
             ]}
 
             isInteractive={true}
-            tooltip={({ id, value, indexValue }) => (
+            tooltip={({ value, indexValue }) => (
               <div className={styles.tooltip}>
                 <strong>{indexValue}</strong>:
                 <span

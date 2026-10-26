@@ -6,7 +6,7 @@ import type { RadarSliceTooltipProps } from "@nivo/radar";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
 import styles from "./SubjectRadar.module.css";
-import { FiCrosshair, FiStar, FiAlertCircle, FiLock } from "react-icons/fi";
+import { FiLock } from "react-icons/fi";
 
 interface RadarDataPoint {
   subject: string;
@@ -38,25 +38,14 @@ const toRadarData = (items: RadarDataPoint[]): Record<string, unknown>[] => {
 export const SubjectRadar: React.FC<SubjectRadarProps> = ({ data }) => {
   const hasData = data && data.length > 0 && data.some((item) => item.Accuracy > 0);
   
-  const { radarData, strongest, weakest } = useMemo(() => {
+  const radarData = useMemo(() => {
     const dummyData = [
       { subject: "Physics", Accuracy: 85 },
       { subject: "Chemistry", Accuracy: 92 },
       { subject: "Mathematics", Accuracy: 78 },
     ];
 
-    const radarData = toRadarData(hasData ? data : dummyData);
-
-    let strongest: RadarDataPoint | null = null;
-    let weakest: RadarDataPoint | null = null;
-
-    if (hasData) {
-      const sorted = [...data].sort((a, b) => b.Accuracy - a.Accuracy);
-      strongest = sorted[0];
-      weakest = sorted[sorted.length - 1];
-    }
-
-    return { radarData, strongest, weakest };
+    return toRadarData(hasData ? data : dummyData);
   }, [data, hasData]);
 
   return (

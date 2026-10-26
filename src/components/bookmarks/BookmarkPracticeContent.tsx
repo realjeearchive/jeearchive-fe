@@ -22,6 +22,7 @@ export default function BookmarkPracticeContent() {
     if (isLoading || (!hasInitialized && bookmarks.length > 0)) {
       timer = setTimeout(() => setShowLoader(true), 150);
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- debounces the loader so a fast load never flashes it; not derivable from render-time state alone.
       setShowLoader(false);
     }
     return () => clearTimeout(timer);
@@ -71,11 +72,11 @@ export default function BookmarkPracticeContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading]);
 
-  useEffect(() => {
-    if (!isLoading && sessionQuestions.length >= 0) {
-      setHasInitialized(true);
-    }
-  }, [isLoading, sessionQuestions.length]);
+  const [wasLoading, setWasLoading] = useState(isLoading);
+  if (isLoading !== wasLoading) {
+    setWasLoading(isLoading);
+    if (!isLoading) setHasInitialized(true);
+  }
 
   if (isLoading || (!hasInitialized && bookmarks.length > 0)) {
     if (!showLoader) {

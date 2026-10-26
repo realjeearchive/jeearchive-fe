@@ -112,7 +112,7 @@ export const useBookmarkStore = create<BookmarkStore>((set, get) => ({
       set({ bookmarks: previousBookmarks });
       try {
         await cacheSet("bookmarks_cache", previousBookmarks);
-      } catch (e) {}
+      } catch {}
     }
   }
 }));

@@ -2,7 +2,6 @@
 
 import React from "react";
 import styles from "./KpiCard.module.css";
-import { FiMinus } from "react-icons/fi";
 
 interface KpiCardProps {
   label: string;

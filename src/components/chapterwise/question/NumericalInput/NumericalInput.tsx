@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect } from "react";
 import styles from "./NumericalInput.module.css";
 import { FiDelete } from "react-icons/fi";
 
@@ -18,7 +18,7 @@ export const NumericalInput = ({
   correctAnswer,
 }: NumericalInputProps) => {
   // Handle on-screen numpad clicks
-  const handlePadClick = (key: string) => {
+  const handlePadClick = useCallback((key: string) => {
     if (isSubmitted) return;
 
     if (key === "CLEAR") {
@@ -49,7 +49,7 @@ export const NumericalInput = ({
 
     // Default digit append
     onChange(value + key);
-  };
+  }, [isSubmitted, value, onChange]);
 
   // Allow physical keyboard typing
   useEffect(() => {
@@ -65,7 +65,7 @@ export const NumericalInput = ({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [value, isSubmitted]);
+  }, [handlePadClick, isSubmitted]);
 
   // Determine styles if submitted
   const isCorrect =

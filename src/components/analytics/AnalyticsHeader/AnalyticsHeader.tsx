@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { FiChevronDown, FiCalendar, FiFilter } from "react-icons/fi";
+import { FiChevronDown } from "react-icons/fi";
 import styles from "./AnalyticsHeader.module.css";
 
 export type TimeRange = "Last 3 Tests" | "Last 5 Tests" | "All Tests";

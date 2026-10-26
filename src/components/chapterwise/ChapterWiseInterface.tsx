@@ -144,7 +144,6 @@ export const ChapterWiseInterface = ({
       const params = new URLSearchParams(window.location.search);
       initStore(questions, params.get("q") || undefined);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questions, initStore]);
 
   useEffect(() => {
@@ -168,11 +167,13 @@ export const ChapterWiseInterface = ({
     return () => cancelAnimationFrame(frameId);
   }, [activeQuestionId, activeTab, isTimerRunning]);
 
-  useEffect(() => {
+  const [lastResetQuestionId, setLastResetQuestionId] = useState(activeQuestionId);
+  if (activeQuestionId !== lastResetQuestionId) {
+    setLastResetQuestionId(activeQuestionId);
     setActiveTab("question");
-    setHistoryData(null); 
+    setHistoryData(null);
     setWarningMsg("");
-  }, [activeQuestionId]);
+  }
 
   useEffect(() => {
     if (!activeQuestionId || activeTab !== "question" || !isTimerRunning) return;
@@ -184,6 +185,7 @@ export const ChapterWiseInterface = ({
   // 🔥 FIX: Initialize based on width ONCE to avoid destroying the user's manual toggles on incidental resizes
   useEffect(() => {
     if (typeof window !== "undefined") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- window.innerWidth isn't available at render/SSR time.
       setIsSidebarOpen(window.innerWidth > 1024);
     }
   }, []);

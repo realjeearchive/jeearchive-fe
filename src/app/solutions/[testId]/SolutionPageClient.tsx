@@ -13,7 +13,6 @@ import { QuestionHeader } from "@/components/solution-interface/question/Questio
 import { QuestionText } from "@/components/solution-interface/question/QuestionText/QuestionText";
 import { OptionsList } from "@/components/solution-interface/question/OptionsList/OptionsList";
 import { SolutionContent } from "@/components/solution-interface/question/SolutionContent/SolutionContent";
-import { QuestionStats } from "@/components/solution-interface/question/QuestionStats/QuestionStats";
 import { QuestionMeta } from "@/components/solution-interface/question/QuestionMeta/QuestionMeta";
 import { Loader } from "@/components/ui/loader";
 import { BottomBar } from "@/components/solution-interface/navigation/BottomBar";
@@ -70,6 +69,7 @@ export function SolutionPageClient({ testId }: SolutionPageClientProps) {
   // 🔥 FIX: Run width check ONCE on mount to prevent overriding manual toggle state on incidental resizes
   useEffect(() => {
     if (typeof window !== "undefined") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- window.innerWidth isn't available at render/SSR time.
       setIsSidebarOpen(window.innerWidth > 1024);
     }
   }, []);

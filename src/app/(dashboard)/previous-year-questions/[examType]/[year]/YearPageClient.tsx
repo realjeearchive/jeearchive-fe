@@ -97,7 +97,7 @@ export function YearPageClient({ examType, year }: YearPageClientProps) {
       } else {
         toast.error("Couldn't start the test. Please try again.");
       }
-    } catch (e) {
+    } catch {
       toast.error("No internet? Check your connection and retry.");
     }
   };

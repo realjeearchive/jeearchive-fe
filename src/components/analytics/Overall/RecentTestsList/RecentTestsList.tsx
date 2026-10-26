@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
-import { FiBarChart2, FiBookOpen, FiClock, FiLock, FiChevronDown } from "react-icons/fi";
+import { FiBarChart2, FiBookOpen, FiLock, FiChevronDown } from "react-icons/fi";
 import AllRecentTestsPopup from "@/components/popups/AllRecentTestsPopup/AllRecentTestsPopup";
 import styles from "./RecentTestsList.module.css";
 

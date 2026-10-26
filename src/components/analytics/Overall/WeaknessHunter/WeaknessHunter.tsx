@@ -4,7 +4,7 @@ import React, { useState, useMemo } from "react";
 import { ResponsiveScatterPlot } from "@nivo/scatterplot";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
-import { FiCheck, FiLock } from "react-icons/fi";
+import { FiLock } from "react-icons/fi";
 import styles from "./WeaknessHunter.module.css";
 
 export interface WeaknessItem {

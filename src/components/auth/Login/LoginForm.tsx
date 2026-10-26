@@ -11,21 +11,19 @@ import { FormError } from '../FormError/FormError';
 import Logo from '../../../../public/images/logo.webp';
 import { loginSchema } from '@/features/auth/schemas';
 import { loginRequest, type LoginResponse } from '@/features/auth/api';
-import { useAuthStore, useUserStore } from '@/store';
+import { useAuthStore } from '@/store';
 import { GoogleAuthButton } from '../GoogleAuthButton/GoogleAuthButton';
 import { toast } from 'sonner';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { MdEmail, MdClose } from 'react-icons/md';
 
 export function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [showEmailForm, setShowEmailForm] = useState(searchParams.get('method') === 'email');
   const setAccessToken = useAuthStore((s) => s.setAccessToken);
-  const syncStageNumber = useUserStore((s) => s.syncStageNumber);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

@@ -87,10 +87,16 @@ export default function OnboardingWizard() {
     mobile: "",
   });
 
-  useEffect(() => {
+  const [lastStageNumber, setLastStageNumber] = useState(stageNumber);
+  if (stageNumber !== lastStageNumber) {
+    setLastStageNumber(stageNumber);
     if (stageNumber && stageNumber > 1 && stageNumber <= 3) {
       setStep(stageNumber);
-    } else if (stageNumber === 4) {
+    }
+  }
+
+  useEffect(() => {
+    if (stageNumber === 4) {
       router.replace(redirectTo);
     }
   }, [stageNumber, redirectTo, router]);
@@ -457,7 +463,7 @@ export default function OnboardingWizard() {
                   
                   <p className="text-[11px] text-[var(--text-secondary)] mt-3 text-center opacity-70 flex items-center justify-center gap-1.5">
                     <ShieldCheck size={12} />
-                    Don't worry, we won't send any spam or promotional calls.
+                    Don&apos;t worry, we won&apos;t send any spam or promotional calls.
                   </p>
                 </div>
               )}

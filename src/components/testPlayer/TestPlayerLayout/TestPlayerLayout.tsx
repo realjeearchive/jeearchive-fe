@@ -25,7 +25,6 @@ import styles from "./TestPlayerLayout.module.css";
 
 export function TestPlayerLayout() {
   const {
-    title,
     sections,
     activeSectionId,
     activeQuestionId,
@@ -40,7 +39,6 @@ export function TestPlayerLayout() {
     timeUp,
   } = useTestEngineStore(
     useShallow((s) => ({
-      title: s.title,
       sections: s.sections,
       activeSectionId: s.activeSectionId,
       activeQuestionId: s.activeQuestionId,

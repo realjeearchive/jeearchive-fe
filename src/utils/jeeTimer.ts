@@ -32,8 +32,6 @@ export function getJeeDaysLeft(userClass?: string) {
 
   const msPerDay = 1000 * 60 * 60 * 24;
   const nowMs = now.getTime();
-  
-  const shortYear = targetExamYear.toString().slice(-2);
 
   // Return the closest upcoming exam
   if (nowMs < mains1Date) {

@@ -6,8 +6,7 @@ interface PageProps {
   params: Promise<{ testId: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { testId } = await params;
+export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `Solutions - JEE Archive`,
     description:

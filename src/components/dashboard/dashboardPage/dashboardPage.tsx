@@ -108,7 +108,7 @@ export default function DashboardPage() {
         } else if (!cachedData && isMounted) {
           setError("Metrics unavailable.");
         }
-      } catch (err: unknown) {
+      } catch {
         if (!cachedData && isMounted) {
           setError("Connection drop. Please refresh.");
         }

@@ -47,6 +47,7 @@ export default function BookmarksPage() {
     if (isLoading) {
       timer = setTimeout(() => setShowLoader(true), 150);
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- debounces the loader so a fast load never flashes it; not derivable from render-time state alone.
       setShowLoader(false);
     }
     return () => clearTimeout(timer);

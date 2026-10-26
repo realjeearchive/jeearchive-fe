@@ -33,8 +33,6 @@ export function PreviousYearQuestionsClient() {
   const [selectedYear, setSelectedYear] = useState<string>("2026");
   const [papersWithStatus, setPapersWithStatus] = useState<PaperAttemptDetail[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  
-  const [yearCounts, setYearCounts] = useState<Record<string, number>>({});
 
   const isMains = examType === "MAIN";
   const apiExamType = isMains ? "JEE_MAIN" : "JEE_ADVANCED";
@@ -42,12 +40,15 @@ export function PreviousYearQuestionsClient() {
   const currentYearOptions = isMains ? MAIN_YEARS : ADV_YEARS;
   const examPath = isMains ? "jee-mains" : "jee-advanced";
 
-  useEffect(() => {
-    if (examType === "MAIN" && !MAIN_YEARS.includes(selectedYear))
-      setSelectedYear(MAIN_YEARS[0]);
-    if (examType === "ADVANCED" && !ADV_YEARS.includes(selectedYear))
-      setSelectedYear(ADV_YEARS[0]);
-  }, [examType, selectedYear]);
+  // Keep selectedYear valid for the current exam type (React-recommended
+  // render-phase adjustment instead of an effect: see ChapterDashboard.tsx).
+  const [lastExamType, setLastExamType] = useState(examType);
+  if (examType !== lastExamType) {
+    setLastExamType(examType);
+    if (!currentYearOptions.includes(selectedYear)) {
+      setSelectedYear(currentYearOptions[0]);
+    }
+  }
 
   useEffect(() => {
     async function loadData() {
@@ -57,21 +58,18 @@ export function PreviousYearQuestionsClient() {
         const res = await fetchPaperAttemptsDetails(apiExamType, selectedYear);
         if (res.success && res.data) {
           setPapersWithStatus(res.data);
-          setYearCounts(prev => ({ ...prev, [`${apiExamType}_${selectedYear}`]: res.data.length }));
         } else {
           if (!useRateLimitStore.getState().isRateLimited) {
             toast.error("Couldn't load papers. Try refreshing.");
           }
           setPapersWithStatus([]);
-          setYearCounts(prev => ({ ...prev, [`${apiExamType}_${selectedYear}`]: 0 }));
         }
-      } catch (e) {
-        console.error("Fetch failed", e);
+      } catch (err) {
+        console.error("Fetch failed", err);
         if (!useRateLimitStore.getState().isRateLimited) {
           toast.error("Network issue. Please check your connection.");
         }
         setPapersWithStatus([]);
-        setYearCounts(prev => ({ ...prev, [`${apiExamType}_${selectedYear}`]: 0 }));
       } finally {
         setIsLoading(false);
       }
@@ -150,7 +148,7 @@ export function PreviousYearQuestionsClient() {
           toast.error("Couldn't start the test. Please try again.");
         }
       }
-    } catch (e) {
+    } catch {
       if (!useRateLimitStore.getState().isRateLimited) {
         toast.error("Network error. Please try again.");
       }

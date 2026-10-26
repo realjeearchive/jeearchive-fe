@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import styles from "./VirtualNumpad.module.css";
 import { FiDelete } from "react-icons/fi";
 
@@ -12,9 +12,13 @@ interface Props {
 export default function VirtualNumpad({ initialValue, onChange }: Props) {
   const [localValue, setLocalValue] = useState(initialValue || "");
 
-  useEffect(() => {
+  // React-recommended render-phase adjustment instead of an effect: reset
+  // localValue whenever the initialValue prop actually changes.
+  const [prevInitialValue, setPrevInitialValue] = useState(initialValue);
+  if (initialValue !== prevInitialValue) {
+    setPrevInitialValue(initialValue);
     setLocalValue(initialValue);
-  }, [initialValue]);
+  }
 
   const handlePress = (key: string) => {
     let nextValue = localValue;

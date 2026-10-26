@@ -4,7 +4,7 @@ import React from "react";
 import { ResponsivePie } from "@nivo/pie";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
-import { FiTarget, FiMinusCircle, FiClock, FiAlertCircle, FiLock } from "react-icons/fi";
+import { FiTarget, FiMinusCircle, FiClock, FiLock } from "react-icons/fi";
 import styles from "./SubjectDeepDive.module.css";
 
 export interface SubjectStats {

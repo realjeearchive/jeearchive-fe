@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
-import Styles from './GoogleAuthButton.module.css';
+import React from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import { googleLoginRequest } from '@/features/auth/api';
-import { useAuthStore, useUserStore } from '@/store';
+import { useAuthStore } from '@/store';
 import { toast } from 'sonner';
 
 export function GoogleAuthButton() {

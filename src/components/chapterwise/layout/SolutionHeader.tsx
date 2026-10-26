@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import styles from "./SolutionHeader.module.css";
 import {
   FiArrowLeft,
-  FiSettings,
   FiMenu,
   FiPlayCircle,
   FiPauseCircle,
@@ -20,7 +19,6 @@ import { FileText } from "lucide-react";
 interface SolutionHeaderProps {
   testName: string;
   activeSubject: "Physics" | "Chemistry" | "Mathematics";
-  onSubjectChange?: (subject: "Physics" | "Chemistry" | "Mathematics") => void;
   onBack: () => void;
   isSidebarOpen: boolean;
   onToggleSidebar: () => void;
@@ -42,7 +40,6 @@ interface SolutionHeaderProps {
 export const SolutionHeader = ({
   testName,
   activeSubject,
-  onSubjectChange,
   onBack,
   isSidebarOpen,
   onToggleSidebar,

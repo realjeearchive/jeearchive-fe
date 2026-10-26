@@ -5,7 +5,7 @@ import { ResponsiveLine } from "@nivo/line";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
 import styles from "./PerformanceGraph.module.css";
-import { FiTrendingUp, FiLock } from "react-icons/fi";
+import { FiLock } from "react-icons/fi";
 
 interface GraphPoint {
   x: string | number;

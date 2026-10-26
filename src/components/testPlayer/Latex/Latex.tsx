@@ -112,7 +112,7 @@ const RenderMath = React.memo(function RenderMath({ math, block }: { math: strin
       output: "html",
       strict: false,
     });
-  } catch (e) {
+  } catch {
     html = null;
   }
 

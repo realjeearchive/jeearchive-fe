@@ -17,7 +17,7 @@ const MENU_ITEMS = [
   { id: "questions", label: "Question Wise", icon: FiList },
 ];
 
-export const AnalysisLayout = ({ children }: { children?: React.ReactNode }) => {
+export const AnalysisLayout = () => {
   const [activeTab, setActiveTab] = useState("overview");
 
   const renderContent = () => {

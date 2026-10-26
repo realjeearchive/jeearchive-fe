@@ -45,14 +45,17 @@ const onboardingSlides = [
 ]
 
 export function OnboardingCarousel() {
-  const plugin = React.useRef(
+  // useState (not useRef) so the plugin instance is readable during render
+  // without the "refs during render" lint error, while still being created
+  // exactly once for the component's lifetime.
+  const [plugin] = React.useState(() =>
     Autoplay({ delay: 5000, stopOnInteraction: false })
   )
 
   return (
     <LazyMotion features={domAnimation}>
       <Carousel
-        plugins={[plugin.current]}
+        plugins={[plugin]}
         className="w-[71%] max-lg:w-full h-full"
         opts={{ align: "start", loop: true }}
       >

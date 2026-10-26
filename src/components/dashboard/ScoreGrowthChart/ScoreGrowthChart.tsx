@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { ResponsiveLine } from "@nivo/line";
 import { dashboardNivoTheme } from "@/theme/nivoTheme";
 import styles from "./ScoreGrowthChart.module.css";
