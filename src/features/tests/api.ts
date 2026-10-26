@@ -5,12 +5,10 @@ import { normalizeQuestionType, firstImage, buildOptions } from "@/features/ques
 // 🚨 NEW: Import the rate limit store
 import { useRateLimitStore } from "@/store/useRateLimitStore";
 
-import { 
+import {
   PaperApiResponse,
-  TestDefinition, 
-  TestSection, 
   TestQuestion,
-  BackendQuestion, 
+  BackendQuestion,
   TestOption,
   LastTestStatusResponse,
   CreateTestResponse,
@@ -106,27 +104,6 @@ export async function fetchPaperAttemptsDetails(examName: string, year: string) 
   return handleJson<PaperAttemptsResponse>(res);
 }
 
-export async function fetchTestContent(paperId: string): Promise<TestDefinition | null> {
-  console.info(`[API: Test] Fetching questions for paper: ${paperId}`);
-  const res = await authenticatedFetch(`/question/paperQuestions/${paperId}`, { method: 'GET' });
-  
-  // 🚨 Because of our global interceptor, json.data is ALREADY fully decrypted and parsed as an array!
-  const json = await handleJson<{ data: unknown }>(res);
-
-  let questionsArray: BackendQuestion[] = [];
-  
-  if (Array.isArray(json.data)) {
-    questionsArray = json.data as BackendQuestion[];
-  } else if (typeof json.data === 'object' && json.data !== null && 'data' in json.data) {
-    const dataObj = json.data as { data: unknown };
-    if (Array.isArray(dataObj.data)) {
-      questionsArray = dataObj.data as BackendQuestion[];
-    }
-  }
-
-  return mapBackendDataToDefinition(paperId, questionsArray);
-}
-
 export async function fetchLastTestStatus(paperId: string) {
   console.info(`[API: Test] Fetching last test status for paper: ${paperId}`);
   const res = await authenticatedFetch(`/testStatus/lastTestDetails?paperId=${paperId}`, { method: 'GET' });
@@ -160,44 +137,6 @@ export async function submitTestSession(payload: UpdateTestStatusPayload) {
 // ==========================================
 // MAPPERS
 // ==========================================
-
-function mapBackendDataToDefinition(paperId: string, questions: BackendQuestion[]): TestDefinition {
-  questions.sort((a, b) => (a.questionNumber || 0) - (b.questionNumber || 0));
-
-  const subjects = new Set<string>();
-  questions.forEach(q => { if (q.subject) subjects.add(q.subject); });
-
-  const sections: TestSection[] = [];
-  let globalCounter = 0; 
-
-  Array.from(subjects).forEach((subject) => {
-    const subjectQuestions = questions.filter(q => q.subject === subject);
-    
-    const singleCorrect = subjectQuestions.filter(q => q.type?.toLowerCase().includes('single'));
-    const multiCorrect = subjectQuestions.filter(q => q.type?.toLowerCase().includes('multi'));
-    const numericals = subjectQuestions.filter(q => q.type?.toLowerCase().includes('integer') || q.type?.toLowerCase().includes('numerical'));
-    const comprehensions = subjectQuestions.filter(q => q.type?.toLowerCase().includes('comprehension'));
-
-    if (singleCorrect.length > 0) {
-      const sectionId = `sec-${sections.length}`;
-      sections.push({ id: sectionId, label: `${subject} - Single Correct`, subject: subject, questions: singleCorrect.map((q, idx) => mapSingleQuestion(q, ++globalCounter, sectionId, idx + 1)) });
-    }
-    if (multiCorrect.length > 0) {
-      const sectionId = `sec-${sections.length}`;
-      sections.push({ id: sectionId, label: `${subject} - Multi Correct`, subject: subject, questions: multiCorrect.map((q, idx) => mapSingleQuestion(q, ++globalCounter, sectionId, idx + 1)) });
-    }
-    if (comprehensions.length > 0) {
-      const sectionId = `sec-${sections.length}`;
-      sections.push({ id: sectionId, label: `${subject} - Comprehension`, subject: subject, questions: comprehensions.map((q, idx) => mapSingleQuestion(q, ++globalCounter, sectionId, idx + 1)) });
-    }
-    if (numericals.length > 0) {
-      const sectionId = `sec-${sections.length}`;
-      sections.push({ id: sectionId, label: `${subject} - Numerical`, subject: subject, questions: numericals.map((q, idx) => mapSingleQuestion(q, ++globalCounter, sectionId, idx + 1)) });
-    }
-  });
-
-  return { id: paperId, title: "JEE Test", durationSeconds: 180 * 60, sections: sections };
-}
 
 export function mapSingleQuestion(q: BackendQuestion, globalIndex: number, sectionId: string, localIndex: number): TestQuestion {
   const { kind: baseKind, isComprehension } = normalizeQuestionType(q.type);

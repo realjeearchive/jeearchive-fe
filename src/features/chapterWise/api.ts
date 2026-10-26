@@ -137,24 +137,6 @@ export async function fetchChapterInfo(chapterSlug: string): Promise<ChapterInfo
   return response.data; 
 }
 
-export interface ChapterWiseAttemptPayload {
-  questionId: string;
-  selectedOption: string;
-  isCorrect: boolean;
-  timeSpent: number; 
-}
-
-export async function submitChapterWiseAttempt(payload: ChapterWiseAttemptPayload) {
-  console.info(`[API: ChapterWise] Submitting attempt for question: ${payload.questionId}`);
-  
-  const res = await authenticatedFetch(`/chapterWise/attempt`, { 
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-
-  return await handleJson<{ message: string; success?: boolean }>(res);
-}
-
 export interface ChapterAttempt {
   id: string;
   questionId: string;

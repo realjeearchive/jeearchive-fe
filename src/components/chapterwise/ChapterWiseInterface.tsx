@@ -16,7 +16,6 @@ import { QuestionText } from "./question/QuestionText/QuestionText";
 import { OptionsList } from "./question/OptionsList/OptionsList";
 import { QuestionMeta } from "./question/QuestionMeta/QuestionMeta";
 import { SolutionContent } from "./question/SolutionContent/SolutionContent";
-import { QuestionStats } from "./question/QuestionStats/QuestionStats";
 import { FiCheck, FiX } from "react-icons/fi";
 import { NumericalInput } from "./question/NumericalInput/NumericalInput";
 

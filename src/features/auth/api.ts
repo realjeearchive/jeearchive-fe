@@ -284,8 +284,6 @@ export async function refreshTokenRequest() {
   }
 }
 
-export const getCurrentSession = refreshTokenRequest;
-
 export async function googleLoginRequest(params: { idToken: string }) {
   let res = await fetch(`${API_BASE_URL}/auth/google`, {
     method: 'POST',
