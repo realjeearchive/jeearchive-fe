@@ -115,8 +115,8 @@ export function LoginForm() {
           </div>
         ) : (
           <>
-            <AuthInput id="email" name="email" type="email" label="Email address" required placeholder="Email" error={fieldErrors.email} />
-            <AuthInput id="password" name="password" type="password" label="Password" required placeholder="Password" error={fieldErrors.password} />
+            <AuthInput id="email" name="email" type="email" label="Email address" required placeholder="Email" autoComplete="email" error={fieldErrors.email} />
+            <AuthInput id="password" name="password" type="password" label="Password" required placeholder="Password" autoComplete="current-password" error={fieldErrors.password} />
 
             <div className={Styles.formExtras}>
               <div className={Styles.rememberMe}>

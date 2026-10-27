@@ -184,6 +184,7 @@ export function VerifyEmail() {
               onPaste={index === 0 ? handlePaste : undefined}
               className={Styles.otpInput}
               autoFocus={index === 0}
+              autoComplete={index === 0 ? "one-time-code" : "off"}
               aria-label={`Digit ${index + 1}`}
             />
           ))}

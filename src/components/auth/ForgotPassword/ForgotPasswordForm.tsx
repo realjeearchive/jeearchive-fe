@@ -87,7 +87,7 @@ export function ForgotPasswordForm() {
       <FormError message={error} />
 
       <form onSubmit={handleSubmit} className={Styles.forgotPasswordForm}>
-        <AuthInput id="email" name="email" type="email" label="Email address" required placeholder="Email" error={fieldErrors.email} />
+        <AuthInput id="email" name="email" type="email" label="Email address" required placeholder="Email" autoComplete="email" error={fieldErrors.email} />
 
         <AuthButton type="submit" loading={loading}>
           <div className="font-medium">Verify Email</div>

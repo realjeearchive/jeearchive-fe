@@ -421,6 +421,7 @@ export default function OnboardingWizard() {
                         setFormData({ ...formData, mobile: val });
                       }}
                       className={styles.mobileInput}
+                      autoComplete="tel-national"
                       aria-label="Mobile number"
                     />
                   </div>

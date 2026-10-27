@@ -11,6 +11,7 @@ interface AuthInputProps {
   required?: boolean;
   placeholder?: string;
   error?: string;
+  autoComplete?: string;
 }
 
 export function AuthInput({
@@ -21,6 +22,7 @@ export function AuthInput({
   required = false,
   placeholder,
   error,
+  autoComplete,
 }: AuthInputProps) {
   const [showPassword, setShowPassword] = useState(false);
   const isPasswordField = type === 'password';
@@ -30,6 +32,9 @@ export function AuthInput({
 
   return (
     <div className={Styles.inputWrapper}>
+      <label htmlFor={id} className={Styles.label}>
+        {label}
+      </label>
       <div className={Styles.inputInner}>
         <input
           id={id}
@@ -37,7 +42,7 @@ export function AuthInput({
           type={inputType}
           required={required}
           placeholder={resolvedPlaceholder}
-          aria-label={label} // 🔥 ADDED: Crucial for accessibility since there's no visible <label> tag
+          autoComplete={autoComplete}
           aria-invalid={!!error}
           className={`${Styles.onboardingInput} ${
             error ? Styles.inputError : Styles.inputNormal

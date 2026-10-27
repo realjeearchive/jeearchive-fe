@@ -4,6 +4,12 @@
   gap: var(--space-2xs);
 }
 
+.label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--auth-text-secondary);
+}
+
 .inputInner {
   position: relative;
 }
