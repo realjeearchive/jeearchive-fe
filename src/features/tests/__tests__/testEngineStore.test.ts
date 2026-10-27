@@ -250,6 +250,147 @@ describe("tickTimer localStorage throttling", () => {
   });
 });
 
+describe("navigation and status actions", () => {
+  beforeEach(() => {
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+  });
+
+  it("setActiveSectionId jumps to that section's first question", () => {
+    const secB = useTestEngineStore.getState().sections[1];
+    useTestEngineStore.getState().setActiveSectionId(secB.id);
+    const state = useTestEngineStore.getState();
+    expect(state.activeQuestionId).toBe(secB.questions[0].id);
+    expect(state.activeSectionId).toBe(secB.id);
+  });
+
+  it("setActiveSectionId is a no-op for an unknown section", () => {
+    const before = useTestEngineStore.getState().activeQuestionId;
+    useTestEngineStore.getState().setActiveSectionId("does-not-exist");
+    expect(useTestEngineStore.getState().activeQuestionId).toBe(before);
+  });
+
+  it("jumpToQuestion marks a not-visited question visited and switches section", () => {
+    useTestEngineStore.getState().jumpToQuestion("q3");
+    const state = useTestEngineStore.getState();
+    expect(state.activeQuestionId).toBe("q3");
+    expect(state.questionsById["q3"].status).toBe("notAnswered");
+    expect(state.questionsById["q3"].isVisited).toBe(true);
+  });
+
+  it("toggleBookmark flips isBookmarked and tracks the change", () => {
+    useTestEngineStore.getState().toggleBookmark("q1");
+    expect(useTestEngineStore.getState().questionsById["q1"].isBookmarked).toBe(true);
+    useTestEngineStore.getState().toggleBookmark("q1");
+    expect(useTestEngineStore.getState().questionsById["q1"].isBookmarked).toBe(false);
+  });
+
+  it("saveAndNext marks answered when a selection exists, then advances", () => {
+    useTestEngineStore.getState().selectOption("q1", "A");
+    useTestEngineStore.getState().saveAndNext();
+    const state = useTestEngineStore.getState();
+    expect(state.questionsById["q1"].status).toBe("answered");
+    expect(state.activeQuestionId).toBe("q2");
+  });
+
+  it("saveAndNext marks notAnswered and does not advance past the last question", () => {
+    useTestEngineStore.getState().jumpToQuestion("q4");
+    useTestEngineStore.getState().saveAndNext();
+    const state = useTestEngineStore.getState();
+    expect(state.questionsById["q4"].status).toBe("notAnswered");
+    expect(state.activeQuestionId).toBe("q4");
+  });
+
+  it("markForReview sets answeredAndMarked when answered, else markedForReview, and advances", () => {
+    useTestEngineStore.getState().selectOption("q1", "A");
+    useTestEngineStore.getState().markForReview();
+    let state = useTestEngineStore.getState();
+    expect(state.questionsById["q1"].status).toBe("answeredAndMarked");
+    expect(state.activeQuestionId).toBe("q2");
+
+    useTestEngineStore.getState().markForReview();
+    state = useTestEngineStore.getState();
+    expect(state.questionsById["q2"].status).toBe("markedForReview");
+  });
+
+  it("clearResponse resets the selection and status of the active question", () => {
+    useTestEngineStore.getState().selectOption("q1", "A");
+    useTestEngineStore.getState().clearResponse();
+    const q1 = useTestEngineStore.getState().questionsById["q1"];
+    expect(q1.selectedOptionIds).toEqual([]);
+    expect(q1.numericAnswer).toBeNull();
+    expect(q1.status).toBe("notAnswered");
+  });
+
+  it("reset stops the timer and restores the initial empty state", () => {
+    useTestEngineStore.getState().startTimer();
+    useTestEngineStore.getState().reset();
+    const state = useTestEngineStore.getState();
+    expect(state.isInitialized).toBe(false);
+    expect(state.testId).toBeNull();
+    expect(state.timerId).toBeNull();
+  });
+});
+
+describe("initFromBackendSession restoring local progress", () => {
+  it("prefers newer local progress over a stale backend session", () => {
+    localStorage.setItem(
+      "test_progress_test-1",
+      JSON.stringify({
+        testId: "test-1",
+        questionsById: { q1: { ...(FAKE_SESSION as never as { Physics: { SingleCorrect: Array<Record<string, unknown>> } }).Physics.SingleCorrect[0], status: "answered", selectedOptionIds: ["A"] } },
+        sectionTimeSpent: {},
+        questionTimeSpent: { q1: 30 },
+        timeLeftSeconds: 9000,
+        activeQuestionId: "q2",
+        activeSectionId: "sec-0",
+        timestamp: Date.now(),
+        createdAt: null,
+      })
+    );
+
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+    const state = useTestEngineStore.getState();
+
+    expect(state.timeLeftSeconds).toBe(9000);
+    expect(state.activeQuestionId).toBe("q2");
+    expect(state.questionsById["q1"].status).toBe("answered");
+  });
+
+  it("ignores local progress that isn't actually newer", () => {
+    localStorage.setItem(
+      "test_progress_test-1",
+      JSON.stringify({
+        testId: "test-1",
+        questionsById: {},
+        sectionTimeSpent: {},
+        questionTimeSpent: {},
+        timeLeftSeconds: FAKE_SESSION.session.timeLeft + 500,
+        activeQuestionId: null,
+        activeSectionId: null,
+        timestamp: Date.now(),
+        createdAt: null,
+      })
+    );
+
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+    expect(useTestEngineStore.getState().timeLeftSeconds).toBe(FAKE_SESSION.session.timeLeft);
+  });
+});
+
+describe("submitTest failure", () => {
+  beforeEach(() => {
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+  });
+
+  it("stops the timer and re-throws when the backend rejects", async () => {
+    (submitTestSession as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("network down"));
+    useTestEngineStore.getState().startTimer();
+
+    await expect(useTestEngineStore.getState().submitTest()).rejects.toThrow("network down");
+    expect(useTestEngineStore.getState().timerId).toBeNull();
+  });
+});
+
 describe("in-flight sync safety", () => {
   beforeEach(() => {
     useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
