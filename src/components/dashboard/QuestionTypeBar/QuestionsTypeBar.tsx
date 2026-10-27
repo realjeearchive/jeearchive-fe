@@ -15,6 +15,10 @@ const QuestionTypeBar: React.FC<QuestionTypeBarProps> = ({ data }) => {
   const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.some((item) => (item.attempts ?? 0) > 0 || item.accuracy !== 0);
 
+  const summary = hasData
+    ? `Accuracy by question type: ${data.map((d) => `${d.type} ${d.accuracy}%`).join(", ")}.`
+    : "No question type data yet.";
+
   return (
     <section className={styles.card} aria-label="Question type accuracy chart">
       <div className={styles.header}>
@@ -22,7 +26,8 @@ const QuestionTypeBar: React.FC<QuestionTypeBarProps> = ({ data }) => {
         <p className={styles.subtitle}>Performance by format.</p>
       </div>
 
-      <div className={styles.chartWrapper}>
+      <p className="sr-only">{summary}</p>
+      <div className={styles.chartWrapper} aria-hidden={hasData || undefined}>
         {hasData ? (
           <ResponsiveBar
             data={data}

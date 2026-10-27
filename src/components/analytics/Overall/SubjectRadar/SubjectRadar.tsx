@@ -50,11 +50,16 @@ export const SubjectRadar: React.FC<SubjectRadarProps> = ({ data }) => {
     return toRadarData(hasData ? data : dummyData);
   }, [data, hasData]);
 
+  const summary = hasData
+    ? `Average accuracy by subject: ${data.map((d) => `${d.subject} ${d.Accuracy}%`).join(", ")}.`
+    : "No subject accuracy data yet.";
+
   return (
     <AnalyticsCard title="Subject Balance" subtitle="Average accuracy distribution">
       <div className={styles.chartContainer}>
         <>
-            <div className={!hasData ? styles.blurredChart : styles.fullChart}>
+            <p className="sr-only">{summary}</p>
+            <div className={!hasData ? styles.blurredChart : styles.fullChart} aria-hidden={hasData || undefined}>
               <ResponsiveRadar
                 data={radarData}
                 keys={["Accuracy"]}

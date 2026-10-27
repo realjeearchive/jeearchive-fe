@@ -15,6 +15,10 @@ const SubjectBalanceBar: React.FC<SubjectBalanceBarProps> = ({ data }) => {
   const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.some((item) => (item.attempts ?? 0) > 0 || item.Accuracy !== 0);
 
+  const summary = hasData
+    ? `Accuracy by subject: ${data.map((d) => `${d.subject} ${d.Accuracy}%`).join(", ")}.`
+    : "No subject balance data yet.";
+
   return (
     <section className={styles.card} aria-label="Subject balance chart">
       <h3 className={styles.title}>Subject Balance</h3>
@@ -22,7 +26,8 @@ const SubjectBalanceBar: React.FC<SubjectBalanceBarProps> = ({ data }) => {
         Accuracy distribution (Positive vs Negative).
       </p>
 
-      <div className={styles.chartWrapper}>
+      <p className="sr-only">{summary}</p>
+      <div className={styles.chartWrapper} aria-hidden={hasData || undefined}>
         {hasData ? (
           <ResponsiveBar
             data={data}

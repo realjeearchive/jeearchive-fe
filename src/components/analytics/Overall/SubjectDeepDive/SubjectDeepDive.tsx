@@ -64,7 +64,7 @@ export const SubjectDeepDive: React.FC<SubjectDeepDiveProps> = ({ data = [] }) =
 
                 {/* Donut Chart */}
                 <div className={styles.donutWrapper}>
-                  <div className={styles.donutChart}>
+                  <div className={styles.donutChart} aria-hidden="true">
                     <ResponsivePie
                       data={donutData}
                       theme={analyticsChartTheme}

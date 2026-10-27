@@ -33,6 +33,10 @@ const ScoreGrowthChart: React.FC<ScoreGrowthChartProps> = ({ data }) => {
 
   const chartData = hasData ? data : dummyData;
 
+  const summary = hasData
+    ? `Scores in your recent tests: ${chartData[0].data.map((p) => `${p.x} ${p.y}`).join(", ")}.`
+    : "No test scores yet.";
+
   return (
     <section className={styles.card} aria-label="Performance trend chart">
       <div className={styles.chartWrapper}>
@@ -44,7 +48,8 @@ const ScoreGrowthChart: React.FC<ScoreGrowthChartProps> = ({ data }) => {
         </div>
 
         <div className={styles.chartBody}>
-          <div className={`${styles.chartContainer} ${!hasData ? styles.blurredChart : ""}`}>
+          <p className="sr-only">{summary}</p>
+          <div className={`${styles.chartContainer} ${!hasData ? styles.blurredChart : ""}`} aria-hidden="true">
             <ResponsiveLine
               data={chartData}
               theme={dashboardNivoTheme}

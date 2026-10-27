@@ -20,6 +20,12 @@ const SubjectScoreChart: React.FC<SubjectScoreChartProps> = ({ data }) => {
   const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.length > 0;
 
+  const summary = hasData
+    ? `Marks by subject per test: ${data
+        .map((d) => `${d.test} - Physics ${d.Physics}, Chemistry ${d.Chemistry}, Mathematics ${d.Mathematics}`)
+        .join("; ")}.`
+    : "No subject score data yet.";
+
   return (
     <section className={styles.card} aria-label="Subject Score Contribution Chart">
       <h3 className={styles.title}>Subject Score Breakdown</h3>
@@ -27,7 +33,8 @@ const SubjectScoreChart: React.FC<SubjectScoreChartProps> = ({ data }) => {
         Marks contribution per subject in your recent mock tests.
       </p>
 
-      <div className={styles.chartWrapper}>
+      <p className="sr-only">{summary}</p>
+      <div className={styles.chartWrapper} aria-hidden={hasData || undefined}>
         {hasData ? (
           <ResponsiveBar
             data={data}

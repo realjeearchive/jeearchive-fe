@@ -95,7 +95,12 @@ export const ScoreDistribution = ({ meta, subjects }: Props) => {
       subtitle="Subject-wise Contribution"
       className={styles.cardOverride}
     >
-      <div className={styles.chartContainer}>
+      <p className="sr-only">
+        {data.length > 0
+          ? `Score contribution by subject, total ${totalScore}: ${data.map((d) => `${d.label} ${d.value}`).join(", ")}.`
+          : "No positive scores to map."}
+      </p>
+      <div className={styles.chartContainer} aria-hidden={data.length > 0 || undefined}>
         {data.length > 0 ? (
           <ResponsivePie<PieDatum>
             data={data}

@@ -98,6 +98,14 @@ export const WeaknessHunter: React.FC<WeaknessHunterProps> = ({ data }) => {
     ].filter((series) => series.data.length > 0);
   }, [data, filter, hasData]);
 
+  const filteredSummary = useMemo(
+    () =>
+      chartData
+        .flatMap((series) => series.data.map((d) => `${d.chapter} ${d.y}%`))
+        .join(", "),
+    [chartData]
+  );
+
   return (
     <AnalyticsCard
       title="Threat Matrix"
@@ -108,7 +116,12 @@ export const WeaknessHunter: React.FC<WeaknessHunterProps> = ({ data }) => {
     >
       <div className={styles.container}>
         <>
-          <div className={!hasData ? styles.blurredChart : styles.chartWrapper}>
+          <p className="sr-only">
+            {hasData
+              ? `Weakest chapters by accuracy: ${filteredSummary}.`
+              : "No weakness data yet."}
+          </p>
+          <div className={!hasData ? styles.blurredChart : styles.chartWrapper} aria-hidden={hasData || undefined}>
             <ResponsiveScatterPlot
               data={chartData}
               theme={analyticsChartTheme}
