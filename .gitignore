@@ -49,3 +49,7 @@ next-env.d.ts
 
 # Local audit report (never commit)
 FRONTEND_AUDIT.md
+
+# Playwright
+/playwright-report/
+/test-results/
