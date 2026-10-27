@@ -5,6 +5,7 @@ import styles from '../StaticPage.module.css';
 export const metadata = {
   title: 'Terms of Service | JEE Archive',
   description: 'Terms of Service for JEE Archive',
+  alternates: { canonical: 'https://jeearchive.com/terms-of-service' },
 };
 
 export default function TermsOfServicePage() {

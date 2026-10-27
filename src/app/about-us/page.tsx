@@ -5,6 +5,7 @@ import styles from '../StaticPage.module.css';
 export const metadata = {
   title: 'About Us | JEE Archive',
   description: 'Learn more about JEE Archive and our mission.',
+  alternates: { canonical: 'https://jeearchive.com/about-us' },
 };
 
 export default function AboutUsPage() {

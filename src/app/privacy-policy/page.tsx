@@ -6,6 +6,7 @@ import { SUPPORT_EMAIL } from '@/config/contact';
 export const metadata = {
   title: 'Privacy Policy | JEE Archive',
   description: 'Privacy Policy for JEE Archive',
+  alternates: { canonical: 'https://jeearchive.com/privacy-policy' },
 };
 
 export default function PrivacyPolicyPage() {

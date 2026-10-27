@@ -6,6 +6,7 @@ import { SUPPORT_EMAIL, DISCORD_URL } from '@/config/contact';
 export const metadata = {
   title: 'Contact Us | JEE Archive',
   description: 'Get in touch with the JEE Archive team.',
+  alternates: { canonical: 'https://jeearchive.com/contact-us' },
 };
 
 export default function ContactUsPage() {
