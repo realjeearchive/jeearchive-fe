@@ -2,6 +2,7 @@ import React from 'react';
 import { Activity, Award, CheckSquare, Clock, Crosshair, Target } from "lucide-react";
 import { DashboardDataPayload, DashboardTestAttempt, SubjectPractice, QuestionTypeStat } from '@/store/useDashboardStore';
 import { ExamFilter } from '@/components/dashboard/DashboardHeader/DashboardHeader';
+import { formatDate } from '@/lib/formatDate';
 
 const getSubjectName = (id: string, index: number): string => {
   const map: Record<string, string> = {
@@ -164,8 +165,7 @@ export const transformDashboardData = (data: DashboardDataPayload | null, examFi
   }).reverse();
 
   const recentTestItems = last5Tests.map((test) => {
-    const dateObj = new Date(test.createdAt);
-    const formattedDate = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const formattedDate = formatDate(test.createdAt);
     const pd = test.paperDetails;
     const examRawName = pd?.exam?.name || "Mock";
 

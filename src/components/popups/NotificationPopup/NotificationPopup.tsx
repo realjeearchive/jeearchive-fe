@@ -4,6 +4,7 @@ import React from "react";
 import * as Popover from "@radix-ui/react-popover";
 import styles from "./NotificationPopup.module.css";
 import { Bell } from "lucide-react";
+import { formatDate } from "@/lib/formatDate";
 
 export interface NotificationItem {
   id: string;
@@ -65,7 +66,7 @@ export const NotificationPopup: React.FC<NotificationPopupProps> = ({
                   <div className={styles.itemHeader}>
                     <span className={styles.itemSubject}>{notification.subject}</span>
                     <span className={styles.itemTime}>
-                      {new Date(notification.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                      {formatDate(notification.createdAt, { month: 'short', day: 'numeric' })}
                     </span>
                   </div>
                   <p className={styles.itemContent}>{notification.content}</p>

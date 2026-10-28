@@ -7,6 +7,7 @@ import {
   TimeRange,
   ExamTypeUI,
 } from "@/components/analytics/AnalyticsHeader/AnalyticsHeader";
+import { formatDate } from "@/lib/formatDate";
 
 export interface RecentTestUI {
   id: string;
@@ -254,12 +255,7 @@ export const transformAnalyticsData = (
   // 6. RECENT TESTS
   const recentTests: RecentTestUI[] = (testReport.testMarksList || []).map(
     (t) => {
-      const dateObj = new Date(t.createdAt);
-      const formattedDate = dateObj.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
+      const formattedDate = formatDate(t.createdAt);
 
       const fullTestDetail = data[examKey]?.allTests?.find(
         (at) => at.id === t.testId,

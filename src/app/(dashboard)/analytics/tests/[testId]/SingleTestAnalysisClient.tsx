@@ -15,6 +15,7 @@ import { useRateLimitStore } from "@/store/useRateLimitStore";
 import { findTestById } from "@/store/useAnalyticsStore";
 import { useAnalyticsQuery } from "@/features/analytics/useAnalyticsQuery";
 import { useSingleTestStore } from "@/store/useSingleTestStore";
+import { formatDate } from "@/lib/formatDate";
 
 interface SingleTestAnalysisClientProps {
   testId: string;
@@ -136,12 +137,7 @@ function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
   }
 
   const testContext = findTestById(rawAnalytics ?? null, testId);
-  const dateObj = testContext ? new Date(testContext.created_at) : new Date();
-  const formattedDate = dateObj.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  const formattedDate = formatDate(testContext ? testContext.created_at : new Date());
 
   const paperMeta = testContext?.paperMeta;
   const examRawName = testContext?.exam || "JEE_MAIN";
