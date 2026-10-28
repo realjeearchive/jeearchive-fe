@@ -1,7 +1,8 @@
 // src/store/useAnalyticsStore.ts
-"use client";
-
-import { create } from "zustand";
+// Analytics data now lives in TanStack Query (see
+// src/features/analytics/useAnalyticsQuery.ts), not a Zustand store - this
+// file only keeps the payload's type definitions and the findTestById
+// helper, which several other modules still import from here.
 
 // ==========================================
 // NEW TYPES MATCHING BACKEND JSON STRUCTURE
@@ -215,32 +216,6 @@ export interface AnalyticsDataPayload {
   jeeMain: ExamAnalytics;
   jeeAdvanced: ExamAnalytics;
 }
-
-// Store Interface
-interface AnalyticsStore {
-  rawAnalytics: AnalyticsDataPayload | null;
-  isLoading: boolean;
-  error: string | null;
-  setAnalyticsData: (data: AnalyticsDataPayload) => void;
-  setLoading: (val: boolean) => void;
-  setError: (msg: string | null) => void;
-  isNewUser: () => boolean;
-  reset: () => void;
-}
-
-const analyticsInitialState = { rawAnalytics: null, isLoading: true, error: null };
-
-export const useAnalyticsStore = create<AnalyticsStore>((set, get) => ({
-  ...analyticsInitialState,
-  setAnalyticsData: (data) => set({ rawAnalytics: data, isLoading: false, error: null }),
-  setLoading: (val) => set({ isLoading: val }),
-  setError: (msg) => set({ error: msg, isLoading: false }),
-  reset: () => set(analyticsInitialState),
-  isNewUser: () => {
-    const data = get().rawAnalytics;
-    return !data || !data.overall?.allTests || data.overall.allTests.length === 0;
-  }
-}));
 
 export function findTestById(
   rawAnalytics: AnalyticsDataPayload | null,

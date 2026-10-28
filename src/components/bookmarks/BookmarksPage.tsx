@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { useBookmarkStore } from "@/store/useBookmarkStore";
+import { useBookmarksQuery, useRemoveBookmark } from "@/features/bookmarks/useBookmarksQuery";
 import { Loader } from "@/components/ui/loader";
 import Latex from "@/components/testPlayer/Latex/Latex";
 import { Search, BookmarkMinus, Play } from "lucide-react";
@@ -35,27 +35,12 @@ const prepareForPreview = (html: string) => {
 };
 
 export default function BookmarksPage() {
-  const { bookmarks, isLoading, error, fetchBookmarks, removeBookmark } = useBookmarkStore();
+  const { data: bookmarks = [], isPending: isLoading, isError } = useBookmarksQuery();
+  const { mutate: removeBookmark } = useRemoveBookmark();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSubjectFilter, setActiveSubjectFilter] = useState<string>("All");
 
   const { isRateLimited } = useRateLimitStore();
-  const [showLoader, setShowLoader] = useState(false);
-
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (isLoading) {
-      timer = setTimeout(() => setShowLoader(true), 150);
-    } else {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- debounces the loader so a fast load never flashes it; not derivable from render-time state alone.
-      setShowLoader(false);
-    }
-    return () => clearTimeout(timer);
-  }, [isLoading]);
-
-  useEffect(() => {
-    fetchBookmarks();
-  }, [fetchBookmarks]);
 
   const filteredBookmarks = useMemo(() => {
     return bookmarks.filter((q) => {
@@ -72,9 +57,6 @@ export default function BookmarksPage() {
   }, [bookmarks, searchQuery, activeSubjectFilter]);
 
   if (isLoading && !isRateLimited) {
-    if (!showLoader) {
-      return <section style={{ minHeight: "85vh" }} aria-hidden="true" />; // Blank for first 150ms to prevent flicker
-    }
     return (
       <section
         style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "85vh" }}
@@ -85,13 +67,13 @@ export default function BookmarksPage() {
     );
   }
 
-  if (error && !isRateLimited) {
+  if (isError && !isRateLimited) {
     return (
       <section
         style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "85vh", color: "var(--color-error-main)" }}
         aria-label="Bookmarks error"
       >
-        <p role="alert">{error}</p>
+        <p role="alert">Failed to load bookmarks. Please refresh.</p>
       </section>
     );
   }

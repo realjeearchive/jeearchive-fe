@@ -1,6 +1,10 @@
 import { clear as clearIdb } from "idb-keyval";
+import { queryClient } from "@/lib/queryClient";
 
 const LS_PREFIXES = ["test_progress_", "announcement-"];
+// "dashboard_cache" is no longer written (dashboard data moved to TanStack
+// Query), but it's kept here to clean up any stale copy left over in a
+// browser from before this migration.
 const LS_KEYS = ["dashboard_cache", "user-store", "dailyGoals", "jeearchive_read_notifications", "auth"];
 const SS_PREFIXES = ["cw-filters-", "cw_active_"];
 
@@ -8,9 +12,6 @@ export async function clearUserData() {
   if (typeof window === "undefined") return;
 
   const [
-    { useDashboardStore },
-    { useAnalyticsStore },
-    { useBookmarkStore },
     { useChapterPracticeStore },
     { useNotificationStore },
     { useStreakStore },
@@ -21,9 +22,6 @@ export async function clearUserData() {
     { useTestEngineStore },
     { useUserStore },
   ] = await Promise.all([
-    import("@/store/useDashboardStore"),
-    import("@/store/useAnalyticsStore"),
-    import("@/store/useBookmarkStore"),
     import("@/store/useChapterPracticeStore"),
     import("@/store/useNotificationStore"),
     import("@/store/useStreakStore"),
@@ -35,9 +33,8 @@ export async function clearUserData() {
     import("@/store/userStore"),
   ]);
 
-  useDashboardStore.getState().reset();
-  useAnalyticsStore.getState().reset();
-  useBookmarkStore.getState().reset();
+  // Dashboard, analytics and bookmarks data now live in TanStack Query's
+  // cache, cleared below via queryClient.clear() instead of a store reset.
   useChapterPracticeStore.getState().reset();
   useNotificationStore.getState().reset();
   useStreakStore.getState().reset();
@@ -47,6 +44,8 @@ export async function clearUserData() {
   useSolutionStore.getState().clearData();
   useTestEngineStore.getState().reset();
   useUserStore.getState().clearUser();
+
+  queryClient.clear();
 
   // Keep device preferences (e.g. "test-player-theme"); only clear user data.
   for (const key of Object.keys(localStorage)) {

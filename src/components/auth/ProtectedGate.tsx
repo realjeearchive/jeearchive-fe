@@ -57,7 +57,7 @@ export function ProtectedGate({ children, allowIncompleteOnboarding = false }: {
   useEffect(() => {
     if (!ready || evictedOnce.current) return;
     evictedOnce.current = true;
-    void evictOld(["test_session_", "chapter_info_"]);
+    void evictOld(["test_session_"]);
     evictStaleLocalProgress();
   }, [ready]);
 

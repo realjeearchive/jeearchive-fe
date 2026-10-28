@@ -18,7 +18,7 @@ import { Loader } from "@/components/ui/loader";
 import { BottomBar } from "@/components/solution-interface/navigation/BottomBar";
 
 import { useSolutionStore } from "@/store/useSolutionStore";
-import { useBookmarkStore } from "@/store/useBookmarkStore";
+import { useBookmarksQuery, useAddBookmark, useRemoveBookmark } from "@/features/bookmarks/useBookmarksQuery";
 import {
   transformSolutionData,
   Subject,
@@ -40,14 +40,9 @@ export function SolutionPageClient({ testId }: SolutionPageClientProps) {
       clearData: s.clearData,
     }))
   );
-  const { bookmarks, fetchBookmarks, addBookmark, removeBookmark } = useBookmarkStore(
-    useShallow((s) => ({
-      bookmarks: s.bookmarks,
-      fetchBookmarks: s.fetchBookmarks,
-      addBookmark: s.addBookmark,
-      removeBookmark: s.removeBookmark,
-    }))
-  );
+  const { data: bookmarks = [] } = useBookmarksQuery();
+  const { mutateAsync: addBookmark } = useAddBookmark();
+  const { mutateAsync: removeBookmark } = useRemoveBookmark();
   const TEST_DATA = useMemo(
     () => transformSolutionData(rawSolutionData),
     [rawSolutionData]
@@ -61,10 +56,6 @@ export function SolutionPageClient({ testId }: SolutionPageClientProps) {
     if (testId) fetchData(testId);
     return () => clearData();
   }, [testId, fetchData, clearData]);
-
-  useEffect(() => {
-    fetchBookmarks();
-  }, [fetchBookmarks]);
 
   // 🔥 FIX: Run width check ONCE on mount to prevent overriding manual toggle state on incidental resizes
   useEffect(() => {

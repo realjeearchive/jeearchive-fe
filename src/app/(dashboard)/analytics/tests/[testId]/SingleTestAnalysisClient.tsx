@@ -12,8 +12,8 @@ import { Loader } from "@/components/ui/loader";
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
 
-import { useAnalyticsStore, findTestById } from "@/store/useAnalyticsStore";
-import { fetchAnalyticsData } from "@/features/analytics/api";
+import { findTestById } from "@/store/useAnalyticsStore";
+import { useAnalyticsQuery } from "@/features/analytics/useAnalyticsQuery";
 import { useSingleTestStore } from "@/store/useSingleTestStore";
 
 interface SingleTestAnalysisClientProps {
@@ -25,109 +25,74 @@ function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
   const searchParams = useSearchParams();
   const createdAtParam = searchParams.get("t");
 
-  const { rawAnalytics, setAnalyticsData, isLoading: isGlobalLoading } = useAnalyticsStore();
+  const { data: rawAnalytics, isLoading: isAnalyticsLoading, isError: isAnalyticsError } = useAnalyticsQuery();
   const { data, isLoading: isTestLoading, error, fetchData, clearData } = useSingleTestStore();
   const [localError, setLocalError] = useState<string | null>(null);
-  const [isFetchingGlobal, setIsFetchingGlobal] = useState(false);
 
   const { isRateLimited } = useRateLimitStore();
 
+  // Fast path: createdAt came in on the link, so fetch the single test
+  // immediately without waiting on the analytics window.
   useEffect(() => {
-    let isMounted = true;
-
-    const loadGlobalAnalytics = async () => {
-      if (useAnalyticsStore.getState().rawAnalytics) return;
-      setIsFetchingGlobal(true);
-      try {
-        const globalRes = await fetchAnalyticsData();
-        if (!isMounted) return;
-        if (globalRes.success && globalRes.data) {
-          setAnalyticsData(globalRes.data);
-        }
-        // Non-fatal when ?t= is present: the single-test view still renders
-        // without the window; only the header title waits for it.
-      } finally {
-        if (isMounted) setIsFetchingGlobal(false);
+    if (!testId || !createdAtParam) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears a stale error right before kicking off a new async fetch; the fetch itself is the external side effect this syncs with.
+    setLocalError(null);
+    fetchData(testId, createdAtParam).catch((err: unknown) => {
+      console.error("[SingleTestAnalysis] Error:", err);
+      if (!useRateLimitStore.getState().isRateLimited) {
+        setLocalError("Connection drop. Please check your internet and refresh.");
       }
-    };
+    });
+  }, [testId, createdAtParam, fetchData]);
 
-    const loadTestData = async () => {
-      setLocalError(null);
+  // No ?t=: resolve the test's createdAt from the analytics window (shared
+  // with AnalyticsPageClient via TanStack Query, so this is usually already
+  // cached) before fetching the single test.
+  useEffect(() => {
+    if (!testId || createdAtParam) return;
+    if (!rawAnalytics) return;
 
-      try {
-        if (createdAtParam) {
-          // Fast path: createdAt came in on the link, so fetch the single
-          // test and the analytics window in parallel instead of waiting
-          // for the window to resolve the test's createdAt first.
-          await Promise.all([fetchData(testId, createdAtParam), loadGlobalAnalytics()]);
-          return;
-        }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears a stale error right before resolving the test and kicking off a new async fetch.
+    setLocalError(null);
+    const testDetail = findTestById(rawAnalytics, testId);
 
-        // No ?t=: fall back to resolving createdAt from the analytics
-        // window first, then fetching the single test.
-        let currentGlobalData = useAnalyticsStore.getState().rawAnalytics;
+    if (!testDetail) {
+      setLocalError("Test not found. It may have been removed.");
+      return;
+    }
 
-        if (!currentGlobalData) {
-          setIsFetchingGlobal(true);
-          const globalRes = await fetchAnalyticsData();
-
-          if (!isMounted) return;
-
-          if (globalRes.success && globalRes.data) {
-            setAnalyticsData(globalRes.data);
-            currentGlobalData = globalRes.data;
-          } else {
-            if (!useRateLimitStore.getState().isRateLimited) {
-              setLocalError("Failed to load analytics data. Please try again.");
-            }
-            return;
-          }
-        }
-
-        const testDetail = findTestById(currentGlobalData, testId);
-
-        if (!testDetail) {
-          setLocalError("Test not found. It may have been removed.");
-          return;
-        }
-
-        setIsFetchingGlobal(false);
-        await fetchData(testId, testDetail.created_at);
-      } catch (err: unknown) {
-        if (!isMounted) return;
-
-        console.error("[SingleTestAnalysis] Error:", err);
-
-        if (!useRateLimitStore.getState().isRateLimited) {
-          setLocalError("Connection drop. Please check your internet and refresh.");
-        }
-      } finally {
-        if (isMounted) {
-          setIsFetchingGlobal(false);
-        }
+    fetchData(testId, testDetail.created_at).catch((err: unknown) => {
+      console.error("[SingleTestAnalysis] Error:", err);
+      if (!useRateLimitStore.getState().isRateLimited) {
+        setLocalError("Connection drop. Please check your internet and refresh.");
       }
-    };
+    });
+  }, [testId, createdAtParam, rawAnalytics, fetchData]);
 
-    if (testId) loadTestData();
+  useEffect(() => {
+    if (!testId || createdAtParam) return;
+    if (isAnalyticsError && !useRateLimitStore.getState().isRateLimited) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs local error state to the analytics query's own error status; not derivable at render time.
+      setLocalError("Failed to load analytics data. Please try again.");
+    }
+  }, [testId, createdAtParam, isAnalyticsError]);
 
-    return () => {
-      isMounted = false;
-      clearData();
-    };
-  }, [testId, createdAtParam, fetchData, clearData, setAnalyticsData]);
+  useEffect(() => {
+    return () => clearData();
+  }, [testId, clearData]);
 
   // With ?t= present we don't wait on the (possibly slower) analytics
   // window to render - only on the single-test fetch.
   const isLoading = createdAtParam
     ? isTestLoading
-    : isGlobalLoading || isTestLoading || isFetchingGlobal;
+    : isAnalyticsLoading || isTestLoading;
 
   if (isLoading && !isRateLimited) {
     return (
       <section className={styles.loaderContainer} aria-label="Loading test analysis">
         <Loader
           label={
-            isFetchingGlobal
+            !createdAtParam && isAnalyticsLoading
               ? "Loading analytics data..."
               : "Crunching detailed test performance..."
           }
@@ -170,7 +135,7 @@ function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
     return <RateLimitModal />;
   }
 
-  const testContext = findTestById(rawAnalytics, testId);
+  const testContext = findTestById(rawAnalytics ?? null, testId);
   const dateObj = testContext ? new Date(testContext.created_at) : new Date();
   const formattedDate = dateObj.toLocaleDateString("en-US", {
     month: "short",

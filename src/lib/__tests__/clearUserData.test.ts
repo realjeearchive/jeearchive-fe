@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { clearUserData } from "../clearUserData";
-import { useDashboardStore } from "@/store/useDashboardStore";
-import { useBookmarkStore } from "@/store/useBookmarkStore";
+import { queryClient } from "../queryClient";
 import { useUserStore } from "@/store/userStore";
 import { useTestEngineStore } from "@/features/tests/testEngineStore";
 
@@ -11,19 +10,15 @@ describe("clearUserData", () => {
     sessionStorage.clear();
   });
 
-  it("resets feature stores and the logged-in user", async () => {
-    useDashboardStore.getState().setDashboardData({
-      studentId: "s1",
-      generatedAt: "now",
-      totalUniqueMockTests: 3,
-    } as never);
-    useBookmarkStore.setState({ bookmarks: [{ id: "q1" } as never] });
+  it("clears the TanStack Query cache and resets the logged-in user", async () => {
+    queryClient.setQueryData(["dashboard"], { studentId: "s1" });
+    queryClient.setQueryData(["bookmarks"], [{ id: "q1" }]);
     useUserStore.getState().setProfile({ id: "u1", name: "Test" });
 
     await clearUserData();
 
-    expect(useDashboardStore.getState().rawReport).toBeNull();
-    expect(useBookmarkStore.getState().bookmarks).toEqual([]);
+    expect(queryClient.getQueryData(["dashboard"])).toBeUndefined();
+    expect(queryClient.getQueryData(["bookmarks"])).toBeUndefined();
     expect(useUserStore.getState().profile).toBeNull();
   });
 

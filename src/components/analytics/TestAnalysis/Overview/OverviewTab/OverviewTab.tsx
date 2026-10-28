@@ -10,14 +10,15 @@ import { ScoreDistribution } from "../ScoreDistribution/ScoreDistribution";
 import styles from "./OverviewTab.module.css";
 
 import { useSingleTestStore } from "@/store/useSingleTestStore";
-import { useAnalyticsStore, findTestById } from "@/store/useAnalyticsStore";
+import { findTestById } from "@/store/useAnalyticsStore";
+import { useAnalyticsQuery } from "@/features/analytics/useAnalyticsQuery";
 import { transformSingleTestData } from "@/features/analytics/singleTestTransformer";
 
 export const OverviewTab = () => {
   const data = useSingleTestStore((s) => s.data);
-  const rawAnalytics = useAnalyticsStore((s) => s.rawAnalytics);
+  const { data: rawAnalytics } = useAnalyticsQuery();
   const { testId } = useParams<{ testId: string }>();
-  const paperTotalMarks = findTestById(rawAnalytics, testId)?.paperMeta?.totalMarks;
+  const paperTotalMarks = findTestById(rawAnalytics ?? null, testId)?.paperMeta?.totalMarks;
   const uiData = transformSingleTestData(data, paperTotalMarks);
 
   if (!uiData) return null;

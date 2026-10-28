@@ -4,6 +4,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { ClarityScript } from "@/components/analytics/ClarityScript";
 import { OfflineBanner } from "@/components/ui/OfflineBanner/OfflineBanner";
 import { MotionProvider } from "@/components/providers/MotionProvider";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 
 import type { Metadata } from "next";
 
@@ -56,7 +57,9 @@ export default function RootLayout({
       >
         <OfflineBanner />
 
-        <MotionProvider>{children}</MotionProvider>
+        <QueryProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </QueryProvider>
 
         <Toaster
           position="top-center"

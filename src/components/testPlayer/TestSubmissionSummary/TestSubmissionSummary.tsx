@@ -2,7 +2,8 @@
 
 import { useTestEngineStore } from "@/features/tests/testEngineStore";
 import { useShallow } from "zustand/react/shallow";
-import { useDashboardStore } from "@/store/useDashboardStore";
+import { queryClient } from "@/lib/queryClient";
+import { DASHBOARD_QUERY_KEY } from "@/features/dashboard/useDashboardQuery";
 import { fetchDashboardData } from "@/features/dashboard/api";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -18,7 +19,6 @@ export function TestSubmissionSummary() {
       submitTest: s.submitTest,
     }))
   );
-  const { setDashboardData } = useDashboardStore();
   const router = useRouter();
   const auto = useSearchParams().get("auto") === "1";
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,7 +61,7 @@ export function TestSubmissionSummary() {
       try {
         const dashboardResponse = await fetchDashboardData();
         if (dashboardResponse.success && dashboardResponse.data) {
-          setDashboardData(dashboardResponse.data);
+          queryClient.setQueryData(DASHBOARD_QUERY_KEY, dashboardResponse.data);
         }
       } catch (dashboardError) {
         console.error(

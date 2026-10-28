@@ -5,7 +5,8 @@ import { useParams } from "next/navigation";
 import { Award, TrendingUp } from "lucide-react";
 import styles from "./PercentileCard.module.css";
 // 🔥 FIX: Imported AnalyticsDataPayload to replace the 'any' type
-import { useAnalyticsStore, AllTestDetail, AnalyticsDataPayload } from "@/store/useAnalyticsStore";
+import { AllTestDetail, AnalyticsDataPayload } from "@/store/useAnalyticsStore";
+import { useAnalyticsQuery } from "@/features/analytics/useAnalyticsQuery";
 import { useUserStore } from "@/store/userStore";
 
 interface Props {
@@ -43,7 +44,7 @@ export const PercentileCard = ({
   userCategory,
 }: Props) => {
   const params = useParams();
-  const { rawAnalytics } = useAnalyticsStore();
+  const { data: rawAnalytics } = useAnalyticsQuery();
   const profileCategory = useUserStore((s) => s.profile?.category);
 
   const [isLoading, setIsLoading] = useState(true);

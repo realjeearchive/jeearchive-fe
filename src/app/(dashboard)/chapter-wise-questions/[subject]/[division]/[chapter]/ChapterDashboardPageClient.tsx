@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import dynamic from "next/dynamic";
-import { fetchChapterInfo, ChapterInfoResponse } from "@/features/chapterWise/api";
+import { useChapterInfoQuery } from "@/features/chapterWise/useChapterInfoQuery";
 import { chapterConfig } from "@/features/chapterWise/config";
 import { Loader } from "@/components/ui/loader";
 
@@ -19,8 +19,6 @@ interface ChapterPageClientProps {
   chapter: string;
 }
 
-import { cacheGet, cacheSet } from "@/lib/cache";
-
 // 🔥 NEW: Utility to cleanly format slugs into Title Case just in case
 const formatSlugToTitle = (slug: string) => {
   return slug
@@ -36,72 +34,15 @@ export function ChapterDashboardPageClient({
 }: ChapterPageClientProps) {
   const { isRateLimited } = useRateLimitStore();
 
-  const [data, setData] = useState<ChapterInfoResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const { data, isPending: loading, isError } = useChapterInfoQuery(chapter);
 
   const divisionChapters = chapterConfig[division] || [];
-  
+
   // 🔥 FIX: Apply the formatter as the fallback instead of the raw slug
   const exactChapterName =
     divisionChapters.find((c) => c.id === chapter)?.title || formatSlugToTitle(chapter);
 
-  useEffect(() => {
-    let isMounted = true;
-    
-    const loadData = async () => {
-      let hasCachedData = false;
-      const cacheKey = `chapter_info_${chapter}`;
-      
-      try {
-        // 1. Try to load from IndexedDB first
-        const cachedData = await cacheGet<ChapterInfoResponse>(cacheKey);
-        if (cachedData && isMounted) {
-          hasCachedData = true;
-          setData(cachedData);
-          setLoading(false); // Hide loader if we have cache
-        }
-      } catch (e) {
-        console.error("IDB get error", e);
-      }
-
-      if (!hasCachedData && isMounted) {
-        setLoading(true);
-      }
-
-      // 2. Fetch fresh data from API
-      try {
-        const chapterData = await fetchChapterInfo(chapter);
-        
-        if (isMounted) {
-          setData(chapterData);
-          // Save fresh data to IndexedDB
-          try {
-            await cacheSet(cacheKey, chapterData);
-          } catch (e) {
-            console.error("IDB set error", e);
-          }
-        }
-      } catch (err: unknown) {
-        if (!isMounted) return;
-        console.error(err);
-        const errObj = err as { status?: number; message?: string };
-        if (errObj?.status === 429 || useRateLimitStore.getState().isRateLimited) {
-          // Let the Modal handle it
-        } else if (!hasCachedData) {
-          setError(true);
-        }
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
-    
-    loadData();
-    
-    return () => {
-      isMounted = false;
-    };
-  }, [chapter]);
+  const error = isError && !isRateLimited;
 
   if (loading && !isRateLimited) {
     return (
