@@ -4,7 +4,7 @@ import Styles from './VerifyEmail.module.css';
 import { useState, useRef, KeyboardEvent, ChangeEvent, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { MdClose } from 'react-icons/md';
+import { X } from "lucide-react";
 import { AuthButton } from '../AuthButton/AuthButton';
 import { FormError } from '../FormError/FormError';
 import { verifyOtpRequest, passwordEmailVerificationRequest, type VerifyOtpResponse } from '@/features/auth/api';
@@ -159,7 +159,7 @@ export function VerifyEmail() {
           className="w-[30px] h-[30px] rounded-full border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.03)] hover:bg-[rgba(255,255,255,0.08)] flex items-center justify-center text-[var(--text-secondary,theme(colors.gray.400))] hover:text-[var(--text-primary,theme(colors.white))] transition-colors cursor-pointer"
           aria-label="Go back"
         >
-          <MdClose size={16} />
+          <X size={16} />
         </Link>
         <h2 className={`${Styles.verifyEmailHeading} text-2xl sm:text-3xl`}>Verify your email</h2>
         <p className={Styles.verificationSubtext}>

@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
   compiler: { removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false },
   images: { formats: ["image/avif", "image/webp"] },
   experimental: {
-    optimizePackageImports: ["@nivo/core", "@nivo/bar", "@nivo/line", "@nivo/pie", "@nivo/radar", "@nivo/scatterplot", "react-icons", "lucide-react"],
+    optimizePackageImports: ["@nivo/core", "@nivo/bar", "@nivo/line", "@nivo/pie", "@nivo/radar", "@nivo/scatterplot", "lucide-react"],
   },
   async headers() { return [{ source: "/:path*", headers: securityHeaders }]; },
 };

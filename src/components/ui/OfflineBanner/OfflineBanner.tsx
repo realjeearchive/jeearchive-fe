@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { FiWifiOff } from "react-icons/fi";
+import { WifiOff } from "lucide-react";
 import styles from "./OfflineBanner.module.css";
 
 export const OfflineBanner = () => {
@@ -28,7 +28,7 @@ export const OfflineBanner = () => {
 
   return (
     <div className={styles.banner} role="status">
-      <FiWifiOff size={14} aria-hidden="true" />
+      <WifiOff size={14} aria-hidden="true" />
       <span>You&apos;re offline. Some features may not work until you reconnect.</span>
     </div>
   );

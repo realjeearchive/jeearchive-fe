@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import styles from "./PyqProgressCard.module.css";
-import { FiArrowRight } from "react-icons/fi";
+import { ArrowRight } from "lucide-react";
 
 interface Props {
   label: "Physics" | "Chemistry" | "Mathematics";
@@ -68,7 +68,7 @@ export default function PyqProgressCard({ label, solved, total }: Props) {
                 style={{ textDecoration: "none", cursor: "pointer" }}
                 aria-label={`Start ${label} practice`}
               >
-                Start <FiArrowRight size={10} aria-hidden="true" />
+                Start <ArrowRight size={10} aria-hidden="true" />
               </Link>
             ) : (
               <div className={styles.solvedLabel}>Solved</div>

@@ -2,7 +2,7 @@
 
 import React from "react";
 import styles from "./WelcomeBanner.module.css";
-import { FiPlay, FiBookOpen, FiTarget } from "react-icons/fi";
+import { BookOpen, Play, Target } from "lucide-react";
 import Link from "next/link";
 
 const WelcomeBanner = () => {
@@ -23,7 +23,7 @@ const WelcomeBanner = () => {
               className={styles.primaryBtn}
               aria-label="Practice chapter-wise questions"
             >
-              <FiBookOpen size={16} aria-hidden="true" />
+              <BookOpen size={16} aria-hidden="true" />
               <span>Practice Chapters</span>
             </Link>
             <Link
@@ -31,7 +31,7 @@ const WelcomeBanner = () => {
               className={styles.secondaryBtn}
               aria-label="Take your first mock test"
             >
-              <FiPlay size={16} aria-hidden="true" />
+              <Play size={16} aria-hidden="true" />
               <span>Take Mock Test</span>
             </Link>
           </div>
@@ -41,7 +41,7 @@ const WelcomeBanner = () => {
           <div className={styles.simpleGraphic}>
             <div className={styles.gridGraphic}></div>
             <div className={styles.circleGraphic}>
-              <FiTarget size={32} className={styles.centerIcon} />
+              <Target size={32} className={styles.centerIcon} />
             </div>
           </div>
         </div>

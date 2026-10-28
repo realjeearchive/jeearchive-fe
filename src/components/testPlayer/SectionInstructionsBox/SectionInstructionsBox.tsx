@@ -1,10 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  MdOutlineKeyboardArrowUp,
-  MdOutlineKeyboardArrowDown,
-} from "react-icons/md";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import styles from "./SectionInstructionsBox.module.css";
 import { numberToWords } from "@/utils/numberToWords";
 
@@ -104,9 +101,9 @@ export function SectionInstructionsBox({
 
         <span className={styles.icon} aria-hidden="true">
           {open ? (
-            <MdOutlineKeyboardArrowUp size={22} />
+            <ChevronUp size={22} />
           ) : (
-            <MdOutlineKeyboardArrowDown size={22} />
+            <ChevronDown size={22} />
           )}
         </span>
       </button>

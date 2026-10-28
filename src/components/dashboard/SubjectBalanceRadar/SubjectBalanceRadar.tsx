@@ -4,7 +4,7 @@ import React from "react";
 import { ResponsiveBar } from "@nivo/bar";
 import { dashboardNivoTheme } from "@/theme/nivoTheme";
 import styles from "./SubjectBalanceRadar.module.css";
-import { FiCrosshair } from "react-icons/fi";
+import { Crosshair } from "lucide-react";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface SubjectBalanceBarProps {
@@ -109,7 +109,7 @@ const SubjectBalanceBar: React.FC<SubjectBalanceBarProps> = ({ data }) => {
             </div>
             <div className={styles.emptyOverlay}>
               <div className={styles.emptyIconBox} aria-hidden="true">
-                <FiCrosshair size={24} />
+                <Crosshair size={24} />
               </div>
               <p className={styles.emptyText}>Unlock Subject Balance</p>
               <span className={styles.emptySubText}>

@@ -2,14 +2,14 @@
 
 import React from "react";
 import styles from "./PerformanceTab.module.css";
-import { FiLayers } from "react-icons/fi";
+import { Layers } from "lucide-react";
 
 export const PerformanceTab = () => {
   return (
     <section className={styles.container} aria-label="Performance analysis">
       <div className={styles.placeholderCard}>
         <div className={styles.iconWrapper} aria-hidden="true">
-          <FiLayers size={32} />
+          <Layers size={32} />
         </div>
         <h3 className={styles.title}>Performance Analysis Coming Soon</h3>
         <p className={styles.subtitle}>

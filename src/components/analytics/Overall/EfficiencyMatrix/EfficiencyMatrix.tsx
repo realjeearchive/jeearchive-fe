@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import { ResponsivePie } from "@nivo/pie";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
-import { FiLock } from "react-icons/fi";
+import { Lock } from "lucide-react";
 import styles from "./EfficiencyMatrix.module.css";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
@@ -99,7 +99,7 @@ export const EfficiencyMatrix: React.FC<EfficiencyMatrixProps> = ({ data }) => {
         {!hasData && (
           <div className={styles.emptyOverlay}>
             <div className={styles.emptyIconBox} aria-hidden="true">
-              <FiLock size={22} />
+              <Lock size={22} />
             </div>
             <span className={styles.emptyTitle}>Efficiency Locked</span>
             <span className={styles.emptySub}>Solve questions to view format efficiency</span>

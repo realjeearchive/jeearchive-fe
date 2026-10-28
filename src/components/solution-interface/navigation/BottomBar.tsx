@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./BottomBar.module.css";
-import { FiChevronLeft, FiChevronRight, FiEye } from "react-icons/fi";
+import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 
 interface BottomBarProps {
   onNext: () => void;
@@ -32,7 +32,7 @@ export const BottomBar = ({
           title="Previous Question"
           aria-label="Go to previous question"
         >
-          <FiChevronLeft size={18} aria-hidden="true" />
+          <ChevronLeft size={18} aria-hidden="true" />
           <span className={styles.btnText}>Previous</span>
         </button>
 
@@ -41,7 +41,7 @@ export const BottomBar = ({
           onClick={handleViewSolution}
           aria-label="Scroll to solution"
         >
-          <FiEye size={16} aria-hidden="true" />
+          <Eye size={16} aria-hidden="true" />
           <span>View Solution</span>
         </button>
 
@@ -53,7 +53,7 @@ export const BottomBar = ({
           aria-label="Go to next question"
         >
           <span className={styles.btnText}>Next</span>
-          <FiChevronRight size={18} aria-hidden="true" />
+          <ChevronRight size={18} aria-hidden="true" />
         </button>
       </div>
     </nav>

@@ -1,10 +1,7 @@
 "use client";
 
 import styles from "./AccessibilityPopup.module.css";
-import { IoSunnyOutline, IoMoonOutline } from "react-icons/io5";
-import { FiMousePointer } from "react-icons/fi";
-import { GiArrowCursor } from "react-icons/gi";
-import { GrCursor } from "react-icons/gr";
+import { Moon, MousePointer2, Sun } from "lucide-react";
 import { useTestPlayerTheme } from "@/features/tests/useTestPlayerTheme";
 import { useTestPlayerAccessibility } from "@/features/tests/useTestPlayerAccessibility";
 import { Dialog, DialogContent } from "@/components/ui/Dialog";
@@ -43,7 +40,7 @@ export default function AccessibilityPopup({ open, onClose }: Props) {
             <p className={styles.cardTitle}>Switch to Dark Mode</p>
 
             <div className={styles.row}>
-              <IoSunnyOutline size={20} aria-hidden="true" />
+              <Sun size={20} aria-hidden="true" />
 
               <div
                 role="switch"
@@ -56,7 +53,7 @@ export default function AccessibilityPopup({ open, onClose }: Props) {
                 onKeyDown={(e) => handleToggleKeyDown(e, toggleTheme)}
               />
 
-              <IoMoonOutline size={20} aria-hidden="true" />
+              <Moon size={20} aria-hidden="true" />
             </div>
           </div>
 
@@ -98,7 +95,7 @@ export default function AccessibilityPopup({ open, onClose }: Props) {
           <div className={styles.card}>
             <p className={styles.cardTitle}>Enable Cursor Trail</p>
             <div className={styles.row}>
-              <FiMousePointer size={22} aria-hidden="true" />
+              <MousePointer2 size={22} aria-hidden="true" />
 
               <div
                 role="switch"
@@ -124,7 +121,7 @@ export default function AccessibilityPopup({ open, onClose }: Props) {
                 aria-label="Small cursor size"
                 aria-pressed={cursorSize === "small"}
               >
-                <FiMousePointer aria-hidden="true" />
+                <MousePointer2 aria-hidden="true" />
               </button>
 
               <button
@@ -133,7 +130,7 @@ export default function AccessibilityPopup({ open, onClose }: Props) {
                 aria-label="Medium cursor size"
                 aria-pressed={cursorSize === "medium"}
               >
-                <GrCursor aria-hidden="true" />
+                <MousePointer2 aria-hidden="true" />
               </button>
 
               <button
@@ -142,7 +139,7 @@ export default function AccessibilityPopup({ open, onClose }: Props) {
                 aria-label="Large cursor size"
                 aria-pressed={cursorSize === "large"}
               >
-                <GiArrowCursor aria-hidden="true" />
+                <MousePointer2 aria-hidden="true" />
               </button>
             </div>
           </div>

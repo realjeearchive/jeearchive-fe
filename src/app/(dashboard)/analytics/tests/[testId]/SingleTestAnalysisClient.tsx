@@ -6,7 +6,7 @@ import styles from "./analysis.module.css";
 import dynamic from "next/dynamic";
 
 const AnalysisLayout = dynamic(() => import("@/components/analytics/TestAnalysis/AnalysisLayout").then(mod => mod.AnalysisLayout));
-import { FiBookOpen, FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
+import { AlertTriangle, BookOpen, RefreshCw } from "lucide-react";
 import { Loader } from "@/components/ui/loader";
 
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
@@ -139,7 +139,7 @@ function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
   if ((error || localError) && !isRateLimited) {
     return (
       <section className={styles.errorContainer} aria-label="Analysis error">
-        <FiAlertTriangle size={32} className={styles.errorIcon} aria-hidden="true" />
+        <AlertTriangle size={32} className={styles.errorIcon} aria-hidden="true" />
         <div className={styles.errorTitle} role="alert">
           {error || localError}
         </div>
@@ -159,7 +159,7 @@ function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
             className={styles.errorRefreshButton}
             aria-label="Refresh page"
           >
-            <FiRefreshCw size={14} aria-hidden="true" /> Refresh
+            <RefreshCw size={14} aria-hidden="true" /> Refresh
           </button>
         </div>
       </section>
@@ -223,7 +223,7 @@ function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
             onClick={() => router.push(`/solutions/${testId}`)}
             aria-label="View solutions for this test"
           >
-            <FiBookOpen size={14} aria-hidden="true" /> View Solutions
+            <BookOpen size={14} aria-hidden="true" /> View Solutions
           </button>
         </div>
       </section>

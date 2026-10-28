@@ -36,7 +36,7 @@ import { Loader } from "@/components/ui/loader";
 
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
-import { FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 
 import { useDashboardStore } from "@/store/useDashboardStore";
 import { fetchDashboardData } from "@/features/dashboard/api";
@@ -145,7 +145,7 @@ export default function DashboardPage() {
         }}
         aria-label="Dashboard error"
       >
-        <FiAlertTriangle size={32} color="#ef4444" aria-hidden="true" />
+        <AlertTriangle size={32} color="#ef4444" aria-hidden="true" />
         <div
           style={{
             color: "var(--text-primary)",
@@ -172,7 +172,7 @@ export default function DashboardPage() {
           }}
           aria-label="Refresh dashboard"
         >
-          <FiRefreshCw size={14} aria-hidden="true" /> Try Again
+          <RefreshCw size={14} aria-hidden="true" /> Try Again
         </button>
       </section>
     );

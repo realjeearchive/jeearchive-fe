@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import styles from "./SolutionSidebar.module.css";
-import { FiMenu } from "react-icons/fi";
+import { Menu } from "lucide-react";
 
 export interface SidebarQuestion {
   id: string;
@@ -110,7 +110,7 @@ export const SolutionSidebar = ({
           All {subjectName} Questions
         </span>
         <button className={styles.hideBtn} onClick={onClose} aria-label="Hide sidebar">
-          HIDE <FiMenu aria-hidden="true" />
+          HIDE <Menu aria-hidden="true" />
         </button>
       </div>
 

@@ -21,7 +21,7 @@ import { Loader } from "@/components/ui/loader";
 
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
-import { FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 
 import { useAnalyticsStore, AnalyticsDataPayload } from "@/store/useAnalyticsStore";
 import { fetchAnalyticsData } from "@/features/analytics/api";
@@ -157,7 +157,7 @@ export function AnalyticsPageClient() {
   if (error && !isRateLimited) {
     return (
       <section className={styles.errorContainer} aria-label="Analytics error">
-        <FiAlertTriangle size={32} className={styles.errorIcon} aria-hidden="true" />
+        <AlertTriangle size={32} className={styles.errorIcon} aria-hidden="true" />
         <div className={styles.errorMessage} role="alert">
           {error}
         </div>
@@ -166,7 +166,7 @@ export function AnalyticsPageClient() {
           className={styles.retryButton}
           aria-label="Refresh analytics"
         >
-          <FiRefreshCw size={14} aria-hidden="true" /> Try Again
+          <RefreshCw size={14} aria-hidden="true" /> Try Again
         </button>
       </section>
     );

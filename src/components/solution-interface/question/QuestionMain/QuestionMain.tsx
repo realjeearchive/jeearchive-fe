@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./QuestionMain.module.css";
-import { FiAlertCircle } from "react-icons/fi";
+import { AlertCircle } from "lucide-react";
 import { QuestionStatus } from "@/features/solutions/solutionsTransformer";
 
 interface QuestionMainProps {
@@ -13,7 +13,7 @@ export const QuestionMain = ({ children, status }: QuestionMainProps) => {
     <article className={styles.container} aria-label="Question content">
       {status === "unattempted" && (
         <div className={styles.banner}>
-          <FiAlertCircle size={16} aria-hidden="true" />
+          <AlertCircle size={16} aria-hidden="true" />
           You did not attempt this question
         </div>
       )}

@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import styles from "./OptionsList.module.css";
-import { FiCheck } from "react-icons/fi";
+import { Check } from "lucide-react";
 import parse, { DOMNode, Element, HTMLReactParserOptions } from "html-react-parser";
 import Latex from "@/components/testPlayer/Latex/Latex";
 import { sanitizeHtml } from "@/features/questions/sanitize";
@@ -125,7 +125,7 @@ export const OptionsList = React.memo(({
               <div className={styles.correctBadge}>
                 Correct
                 <span className={styles.tickCircle} aria-hidden="true">
-                  <FiCheck size={10} strokeWidth={4} />
+                  <Check size={10} strokeWidth={4} />
                 </span>
               </div>
             )}

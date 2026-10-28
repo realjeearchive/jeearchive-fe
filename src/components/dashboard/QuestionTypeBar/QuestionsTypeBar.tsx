@@ -4,7 +4,7 @@ import React from "react";
 import { ResponsiveBar } from "@nivo/bar";
 import { dashboardNivoTheme } from "@/theme/nivoTheme";
 import styles from "./QuestionsTypeBar.module.css";
-import { FiPieChart } from "react-icons/fi";
+import { PieChart } from "lucide-react";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface QuestionTypeBarProps {
@@ -107,7 +107,7 @@ const QuestionTypeBar: React.FC<QuestionTypeBarProps> = ({ data }) => {
             </div>
             <div className={styles.emptyOverlay}>
               <div className={styles.emptyIconBox} aria-hidden="true">
-                <FiPieChart size={24} />
+                <PieChart size={24} />
               </div>
               <p className={styles.emptyText}>Unlock Format Analysis</p>
               <span className={styles.emptySubText}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { IoClose } from "react-icons/io5";
+import { X } from "lucide-react";
 import styles from "./ScreenMagnifier.module.css";
 import { useScreenMagnifier } from "@/features/tests/useScreenMagnifier";
 
@@ -92,7 +92,7 @@ export default function ScreenMagnifier() {
         }}
         aria-label="Close magnifier"
       >
-        <IoClose size={16} aria-hidden="true" />
+        <X size={16} aria-hidden="true" />
       </button>
 
       <div

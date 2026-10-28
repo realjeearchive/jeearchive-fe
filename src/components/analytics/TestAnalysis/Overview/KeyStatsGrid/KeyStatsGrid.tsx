@@ -2,14 +2,7 @@
 
 import React from "react";
 import { TransformedSingleTestUI } from "@/features/analytics/singleTestTransformer";
-import {
-  FiClock,
-  FiTarget,
-  FiXCircle,
-  FiCheckCircle,
-  FiPlusCircle,
-  FiCheckSquare,
-} from "react-icons/fi";
+import { CheckCircle2, CheckSquare, Clock, PlusCircle, XCircle, Target } from "lucide-react";
 import styles from "./KeyStatsGrid.module.css";
 
 interface StatBoxProps {
@@ -60,7 +53,7 @@ export const KeyStatsGrid = ({ meta, stats }: Props) => {
           label="Correct Answers"
           value={stats.correct}
           subValue={`/ ${stats.attempted}`}
-          icon={FiCheckSquare}
+          icon={CheckSquare}
           color="#10B981"
         />
       </div>
@@ -70,7 +63,7 @@ export const KeyStatsGrid = ({ meta, stats }: Props) => {
           label="Questions"
           value={`${stats.attempted}/${stats.totalQs}`}
           subValue="Attempted"
-          icon={FiTarget}
+          icon={Target}
           color="#85DBFB"
         />
       </div>
@@ -79,7 +72,7 @@ export const KeyStatsGrid = ({ meta, stats }: Props) => {
         <StatBox
           label="Accuracy"
           value={`${meta.accuracy}%`}
-          icon={FiCheckCircle}
+          icon={CheckCircle2}
           color={
             meta.accuracy >= 80
               ? "#22C55E"
@@ -94,7 +87,7 @@ export const KeyStatsGrid = ({ meta, stats }: Props) => {
         <StatBox
           label="Positive"
           value={`+${stats.positiveScore}`}
-          icon={FiPlusCircle}
+          icon={PlusCircle}
           color="#22C55E"
         />
       </div>
@@ -103,7 +96,7 @@ export const KeyStatsGrid = ({ meta, stats }: Props) => {
         <StatBox
           label="Negative"
           value={`${stats.negativeScore}`}
-          icon={FiXCircle}
+          icon={XCircle}
           color="#EF4444"
         />
       </div>
@@ -112,7 +105,7 @@ export const KeyStatsGrid = ({ meta, stats }: Props) => {
         <StatBox
           label="Time Taken"
           value={`${Math.floor(meta.timeTaken / 60)}h ${meta.timeTaken % 60}m`}
-          icon={FiClock}
+          icon={Clock}
           color="#A855F7"
         />
       </div>

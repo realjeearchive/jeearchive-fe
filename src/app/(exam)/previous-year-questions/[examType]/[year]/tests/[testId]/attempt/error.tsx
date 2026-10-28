@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 
 export default function AttemptError({
   error,
@@ -27,7 +27,7 @@ export default function AttemptError({
       }}
       aria-label="Something went wrong"
     >
-      <FiAlertTriangle size={32} color="var(--color-error-main)" aria-hidden="true" />
+      <AlertTriangle size={32} color="var(--color-error-main)" aria-hidden="true" />
       <div style={{ color: "var(--text-primary)", fontSize: "18px", fontWeight: 600 }} role="alert">
         Something went wrong
       </div>
@@ -49,7 +49,7 @@ export default function AttemptError({
           fontWeight: 600,
         }}
       >
-        <FiRefreshCw size={14} aria-hidden="true" /> Reload
+        <RefreshCw size={14} aria-hidden="true" /> Reload
       </button>
     </section>
   );

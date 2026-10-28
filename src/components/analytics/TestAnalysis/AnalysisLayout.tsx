@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { FiGrid, FiLayers, FiClock, FiList } from "react-icons/fi";
+import { Clock, Grid3x3, Layers, List } from "lucide-react";
 import dynamic from "next/dynamic";
 
 const OverviewTab = dynamic(() => import("./Overview/OverviewTab/OverviewTab").then(mod => mod.OverviewTab));
@@ -11,10 +11,10 @@ const QuestionWiseTab = dynamic(() => import("./QuestionWise/QuestionWiseTab").t
 import styles from "./AnalysisLayout.module.css";
 
 const MENU_ITEMS = [
-  { id: "overview", label: "Overview", icon: FiGrid },
-  { id: "performance", label: "Performance", icon: FiLayers },
-  { id: "time_behavior", label: "Time Analysis", icon: FiClock },
-  { id: "questions", label: "Question Wise", icon: FiList },
+  { id: "overview", label: "Overview", icon: Grid3x3 },
+  { id: "performance", label: "Performance", icon: Layers },
+  { id: "time_behavior", label: "Time Analysis", icon: Clock },
+  { id: "questions", label: "Question Wise", icon: List },
 ];
 
 export const AnalysisLayout = () => {

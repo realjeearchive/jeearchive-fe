@@ -1,6 +1,6 @@
 "use client";
 
-import { IoIosPaper } from "react-icons/io";
+import { FileText } from "lucide-react";
 import styles from "./StatusIcon.module.css";
 import type { QuestionStatus } from "@/features/tests/playertypes";
 
@@ -84,7 +84,7 @@ export default function StatusIcon({
 
       {isAnsweredMarked && (
         <span className={styles.answeredMarkedInner} aria-hidden="true">
-          <IoIosPaper />
+          <FileText />
         </span>
       )}
     </div>

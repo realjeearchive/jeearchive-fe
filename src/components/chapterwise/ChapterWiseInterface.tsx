@@ -16,7 +16,7 @@ import { QuestionText } from "./question/QuestionText/QuestionText";
 import { OptionsList } from "./question/OptionsList/OptionsList";
 import { QuestionMeta } from "./question/QuestionMeta/QuestionMeta";
 import { SolutionContent } from "./question/SolutionContent/SolutionContent";
-import { FiCheck, FiX } from "react-icons/fi";
+import { Check, X } from "lucide-react";
 import { NumericalInput } from "./question/NumericalInput/NumericalInput";
 
 export type Subject = "Physics" | "Chemistry" | "Mathematics";
@@ -667,9 +667,9 @@ export const ChapterWiseInterface = ({
                     }}
                   >
                     {isDisplayCorrect ? (
-                      <FiCheck size={18} strokeWidth={3} color="var(--color-success-main)" aria-hidden="true" />
+                      <Check size={18} strokeWidth={3} color="var(--color-success-main)" aria-hidden="true" />
                     ) : (
-                      <FiX size={18} strokeWidth={3} color="var(--color-error-main)" aria-hidden="true" />
+                      <X size={18} strokeWidth={3} color="var(--color-error-main)" aria-hidden="true" />
                     )}
                     <span style={{ color: "var(--text-primary)" }}>
                       {isNumericalType
@@ -702,7 +702,7 @@ export const ChapterWiseInterface = ({
                       fontSize: "var(--text-base)",
                     }}
                   >
-                    <FiCheck size={18} strokeWidth={3} color="var(--color-success-main)" aria-hidden="true" />
+                    <Check size={18} strokeWidth={3} color="var(--color-success-main)" aria-hidden="true" />
                     <span style={{ color: "var(--text-primary)" }}>
                       {isNumericalType
                         ? actualCorrectAnswer

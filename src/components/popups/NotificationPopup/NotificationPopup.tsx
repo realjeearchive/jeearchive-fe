@@ -3,7 +3,7 @@
 import React from "react";
 import * as Popover from "@radix-ui/react-popover";
 import styles from "./NotificationPopup.module.css";
-import { FiBell } from "react-icons/fi";
+import { Bell } from "lucide-react";
 
 export interface NotificationItem {
   id: string;
@@ -49,7 +49,7 @@ export const NotificationPopup: React.FC<NotificationPopupProps> = ({
           <div className={styles.listContainer}>
             {notifications.length === 0 ? (
               <div className={styles.emptyState}>
-                <FiBell size={24} className={styles.emptyIcon} />
+                <Bell size={24} className={styles.emptyIcon} />
                 <p>No new notifications</p>
               </div>
             ) : (

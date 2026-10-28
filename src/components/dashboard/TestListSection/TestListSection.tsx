@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import styles from "./TestListSection.module.css";
-import { FiChevronRight, FiInbox } from "react-icons/fi";
+import { ChevronRight, Inbox } from "lucide-react";
 
 export interface TestListItem {
   id: string;
@@ -46,14 +46,14 @@ const TestListSection: React.FC<TestListSectionProps> = ({ heading, items }) => 
                     </div>
                   </div>
 
-                  <FiChevronRight className={styles.chevron} aria-hidden="true" />
+                  <ChevronRight className={styles.chevron} aria-hidden="true" />
                 </div>
               </Link>
             ))}
           </div>
         ) : (
           <div className={styles.emptyState}>
-            <FiInbox className={styles.emptyIcon} aria-hidden="true" />
+            <Inbox className={styles.emptyIcon} aria-hidden="true" />
             <span className={styles.emptyText}>No items available yet</span>
           </div>
         )}

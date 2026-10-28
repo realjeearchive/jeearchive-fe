@@ -5,7 +5,7 @@ import { useBookmarkStore } from "@/store/useBookmarkStore";
 import { ChapterWiseInterface, QuestionData } from "@/components/chapterwise/ChapterWiseInterface";
 import { Loader } from "@/components/ui/loader";
 import { useRouter } from "next/navigation";
-import { FiBookmark } from "react-icons/fi";
+import { Bookmark } from "lucide-react";
 import Styles from "./bookmarkPractice.module.css";
 import { practiceSection, buildOptions, firstImage, normalizeQuestionType } from "@/features/questions/normalize";
 
@@ -109,7 +109,7 @@ export default function BookmarkPracticeContent() {
   if (hasInitialized && sessionQuestions.length === 0) {
     return (
       <section className={Styles.emptyState} aria-label="No bookmarks to practice">
-        <FiBookmark size={32} color="#36312F" aria-hidden="true" />
+        <Bookmark size={32} color="#36312F" aria-hidden="true" />
         <p className={Styles.emptyText}>No bookmarks found to practice.</p>
         <button
           onClick={() => router.push("/dashboard")}

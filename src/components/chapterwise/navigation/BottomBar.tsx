@@ -2,13 +2,7 @@
 
 import React from "react";
 import styles from "./BottomBar.module.css";
-import {
-  FiChevronLeft,
-  FiChevronRight,
-  FiCheckCircle,
-  FiArrowLeft,
-  FiAlertCircle,
-} from "react-icons/fi";
+import { AlertCircle, ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface BottomBarProps {
   onNext: () => void;
@@ -41,7 +35,7 @@ export const BottomBar = ({
           title="Previous Question"
           aria-label="Go to previous question"
         >
-          <FiChevronLeft size={18} aria-hidden="true" />
+          <ChevronLeft size={18} aria-hidden="true" />
           <span className={styles.btnText}>Previous</span>
         </button>
 
@@ -50,7 +44,7 @@ export const BottomBar = ({
           {/* The Tooltip */}
           {warningMessage && (
             <div className={styles.warningTooltip} role="alert">
-              <FiAlertCircle size={14} aria-hidden="true" />
+              <AlertCircle size={14} aria-hidden="true" />
               {warningMessage}
             </div>
           )}
@@ -61,9 +55,9 @@ export const BottomBar = ({
             aria-label={mainActionText}
           >
             {mainActionText.includes("Back") ? (
-              <FiArrowLeft size={16} aria-hidden="true" />
+              <ArrowLeft size={16} aria-hidden="true" />
             ) : (
-              <FiCheckCircle size={16} aria-hidden="true" />
+              <CheckCircle2 size={16} aria-hidden="true" />
             )}
             <span>{mainActionText}</span>
           </button>
@@ -77,7 +71,7 @@ export const BottomBar = ({
           aria-label="Go to next question"
         >
           <span className={styles.btnText}>Next</span>
-          <FiChevronRight size={18} aria-hidden="true" />
+          <ChevronRight size={18} aria-hidden="true" />
         </button>
       </div>
     </nav>

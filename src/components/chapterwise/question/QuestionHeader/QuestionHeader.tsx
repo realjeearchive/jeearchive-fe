@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./QuestionHeader.module.css";
-import { FiCheckCircle } from "react-icons/fi";
+import { CheckCircle2 } from "lucide-react";
 
 interface QuestionHeaderProps {
   qNumber: number;
@@ -21,7 +21,7 @@ export const QuestionHeader = ({ qNumber, type, isSolved }: QuestionHeaderProps)
       {isSolved && (
         <div className={styles.solvedBadge} role="status" aria-label="Question solved">
           <span>Solved</span>
-          <FiCheckCircle className={styles.solvedIcon} aria-hidden="true" />
+          <CheckCircle2 className={styles.solvedIcon} aria-hidden="true" />
         </div>
       )}
     </div>

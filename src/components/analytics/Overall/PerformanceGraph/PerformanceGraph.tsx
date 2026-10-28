@@ -5,7 +5,7 @@ import { ResponsiveLine } from "@nivo/line";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
 import styles from "./PerformanceGraph.module.css";
-import { FiLock } from "react-icons/fi";
+import { Lock } from "lucide-react";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface GraphPoint {
@@ -142,7 +142,7 @@ export const PerformanceGraph: React.FC<PerformanceGraphProps> = ({ data }) => {
         {!hasData && (
           <div className={styles.emptyOverlay}>
             <div className={styles.emptyIconBox} aria-hidden="true">
-              <FiLock size={22} />
+              <Lock size={22} />
             </div>
             <span className={styles.emptyTitle}>Performance Trend Locked</span>
             <span className={styles.emptySub}>Complete your first mock test to generate your growth analytics</span>

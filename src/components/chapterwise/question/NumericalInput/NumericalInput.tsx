@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef } from "react";
 import styles from "./NumericalInput.module.css";
-import { FiDelete } from "react-icons/fi";
+import { Delete } from "lucide-react";
 
 interface NumericalInputProps {
   value: string;
@@ -143,7 +143,7 @@ export const NumericalInput = ({
           disabled={isSubmitted}
           aria-label="Backspace"
         >
-          <FiDelete size={20} aria-hidden="true" />
+          <Delete size={20} aria-hidden="true" />
         </button>
 
         <button

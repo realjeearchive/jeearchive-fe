@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTestEngineStore } from "@/features/tests/testEngineStore";
 import styles from "./SectionTabsBar.module.css";
-import { BsInfoCircleFill } from "react-icons/bs";
+import { Info } from "lucide-react";
 import { SectionStatusPopup } from "../SectionStatusPopup/SectionStatusPopup";
 
 import { useShallow } from "zustand/react/shallow";
@@ -62,7 +62,7 @@ export function SectionTabsBar() {
               aria-expanded={isStatusOpen}
               aria-describedby={isStatusOpen ? statusId : undefined}
             >
-              <BsInfoCircleFill size={16} aria-hidden="true" />
+              <Info size={16} aria-hidden="true" />
             </button>
           </div>
         );
