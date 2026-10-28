@@ -30,7 +30,7 @@
   padding: var(--space-xs);
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   .contentScrollArea {
     padding: 0;
   }

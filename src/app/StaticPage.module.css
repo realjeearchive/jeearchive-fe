@@ -427,7 +427,7 @@
 
 /* ─── Responsive ──────────────────────────────────────────────────── */
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .contentWrapper {
     padding: 36px 20px 72px;
   }

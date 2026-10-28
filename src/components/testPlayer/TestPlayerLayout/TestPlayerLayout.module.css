@@ -51,7 +51,7 @@
   gap: var(--space-sm);
 }
 
-@media (max-width: 615px) {
+@media (max-width: 640px) {
   .bottomBar {
     flex-direction: column;
     justify-content: start;
@@ -97,7 +97,7 @@
 }
 
 /* ================= MOBILE ONLY ================= */
-@media (max-width: 899px) {
+@media (max-width: 900px) {
   .mainGrid { grid-template-columns: 1fr; }
 
   .sidebar {
@@ -162,7 +162,7 @@
   .QuestionScrollArea main{ padding-bottom: 160px; }
 }
 
-@media (max-width: 615px) {
+@media (max-width: 640px) {
   .questionArea{ padding: 3px 10px; }
 }
 

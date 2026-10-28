@@ -53,7 +53,7 @@
 .instructions { background-color: var(--test-player-i-icon-color); }
 .questionPaper { background-color: var(--test-player-top-strip-question-icon-bg-color); }
 
-@media (max-width: 615px) {
+@media (max-width: 640px) {
   .root {
     overflow-x: auto;
     scrollbar-width: none;

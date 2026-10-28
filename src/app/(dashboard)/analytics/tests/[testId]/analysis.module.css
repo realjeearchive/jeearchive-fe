@@ -8,7 +8,7 @@
   gap: var(--space-md);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .pageContainer {
     padding-left: 0;
   }

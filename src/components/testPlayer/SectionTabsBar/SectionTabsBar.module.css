@@ -58,7 +58,7 @@
 .infoIcon:hover,
 .infoIcon:focus-visible { opacity: 1; }
 
-@media (max-width: 615px) {
+@media (max-width: 640px) {
   .root {
     padding: var(--space-xs) 10px; 
     gap: var(--space-xs); 

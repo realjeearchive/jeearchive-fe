@@ -98,7 +98,7 @@
   border-color: var(--color-error-border);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .card { padding: 14px var(--space-md); }
   .value { font-size: var(--text-2xl); }
   .iconBox { width: 28px; height: 28px; }

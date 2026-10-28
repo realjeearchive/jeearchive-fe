@@ -104,7 +104,7 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .container {
     grid-template-columns: repeat(2, 1fr); 
     gap: var(--space-xs);
