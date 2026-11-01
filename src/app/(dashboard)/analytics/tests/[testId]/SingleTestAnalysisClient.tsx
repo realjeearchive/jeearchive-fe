@@ -11,6 +11,7 @@ import { Loader } from "@/components/ui/loader";
 
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
+import { useShallow } from "zustand/react/shallow";
 
 import { findTestById } from "@/store/useAnalyticsStore";
 import { useAnalyticsQuery } from "@/features/analytics/useAnalyticsQuery";
@@ -27,10 +28,12 @@ function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
   const createdAtParam = searchParams.get("t");
 
   const { data: rawAnalytics, isLoading: isAnalyticsLoading, isError: isAnalyticsError } = useAnalyticsQuery();
-  const { data, isLoading: isTestLoading, error, fetchData, clearData } = useSingleTestStore();
+  const { data, isLoading: isTestLoading, error, fetchData, clearData } = useSingleTestStore(
+    useShallow((s) => ({ data: s.data, isLoading: s.isLoading, error: s.error, fetchData: s.fetchData, clearData: s.clearData }))
+  );
   const [localError, setLocalError] = useState<string | null>(null);
 
-  const { isRateLimited } = useRateLimitStore();
+  const isRateLimited = useRateLimitStore((s) => s.isRateLimited);
 
   // Fast path: createdAt came in on the link, so fetch the single test
   // immediately without waiting on the analytics window.

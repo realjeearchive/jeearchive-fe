@@ -32,7 +32,7 @@ export function ChapterDashboardPageClient({
   division,
   chapter,
 }: ChapterPageClientProps) {
-  const { isRateLimited } = useRateLimitStore();
+  const isRateLimited = useRateLimitStore((s) => s.isRateLimited);
 
   const { data, isPending: loading, isError } = useChapterInfoQuery(chapter);
 

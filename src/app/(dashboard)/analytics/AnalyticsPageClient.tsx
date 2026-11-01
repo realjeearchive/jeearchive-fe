@@ -47,7 +47,7 @@ export function AnalyticsPageClient() {
   const [examType, setExamType] = useState<ExamTypeUI>("Overall");
 
   const { data: rawAnalytics, isPending, isError } = useAnalyticsQuery();
-  const { isRateLimited } = useRateLimitStore();
+  const isRateLimited = useRateLimitStore((s) => s.isRateLimited);
 
   if (isPending && !isRateLimited) {
     return (

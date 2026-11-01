@@ -45,7 +45,7 @@ export default function DashboardPage() {
   const [examFilter, setExamFilter] = useState<ExamFilter>("overall");
 
   const { data: rawReport, isPending, isError } = useDashboardQuery();
-  const { isRateLimited } = useRateLimitStore();
+  const isRateLimited = useRateLimitStore((s) => s.isRateLimited);
 
   if (isPending && !isRateLimited) {
     return (

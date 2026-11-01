@@ -27,7 +27,7 @@ import { MAIN_YEARS, ADV_YEARS } from "@/config/pyq";
 
 export function PreviousYearQuestionsClient() {
   const router = useRouter();
-  const { isRateLimited } = useRateLimitStore();
+  const isRateLimited = useRateLimitStore((s) => s.isRateLimited);
 
   const [examType, setExamType] = useState<"MAIN" | "ADVANCED">("MAIN");
   const [selectedYear, setSelectedYear] = useState<string>("2026");

@@ -64,7 +64,7 @@ export const transformDashboardData = (data: DashboardDataPayload | null, examFi
   // 🚨 NEW: Calculate our own overall stats!
   const computedPracticeOverall = calculatePracticeOverall(practiceCategory?.subjects);
 
-  // 🚨 FIX: Changed ?? to || so that a backend value of 0 triggers the 1200 fallback
+  // A missing or 0 total stays 0 (no invented fallback); PyqProgressCard shows "—" for it (BUG-013).
   const progress = {
     phy: {
       solved: uniqueQuestionsAttempted?.subjectWise?.Physics?.uniqueAttempted || 0,

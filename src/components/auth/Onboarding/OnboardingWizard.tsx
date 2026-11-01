@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import styles from "./OnboardingWizard.module.css";
 
 import { useUserStore } from "@/store/userStore";
+import { useShallow } from "zustand/react/shallow";
 import {
   submitStage1Request,
   submitStage2Request,
@@ -74,7 +75,9 @@ export default function OnboardingWizard() {
   const searchParams = useSearchParams();
   const redirectTo = safeRedirect(searchParams.get("redirectTo"));
 
-  const { stageNumber, setStageNumber, fetchProfile } = useUserStore();
+  const { stageNumber, setStageNumber, fetchProfile } = useUserStore(
+    useShallow((s) => ({ stageNumber: s.stageNumber, setStageNumber: s.setStageNumber, fetchProfile: s.fetchProfile }))
+  );
 
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
