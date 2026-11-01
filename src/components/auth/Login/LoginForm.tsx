@@ -62,7 +62,13 @@ export function LoginForm() {
     try {
       console.info("[Auth: LoginForm] Attempting login");
       const data: LoginResponse = await loginRequest(rawData);
-      setAccessToken(data.data.accessToken);
+      const accessToken = data?.data?.accessToken;
+      // An undecryptable (still-encrypted) response has no readable token;
+      // fail loudly instead of reporting success and staying on /login.
+      if (typeof accessToken !== "string" || !accessToken) {
+        throw new Error("Login response could not be read. Please try again.");
+      }
+      setAccessToken(accessToken);
       
       console.info("[Auth: LoginForm] Login successful");
       toast.success('Logged in successfully.');

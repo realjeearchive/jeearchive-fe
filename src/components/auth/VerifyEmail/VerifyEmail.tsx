@@ -107,9 +107,15 @@ export function VerifyEmail() {
         otp: otpValue,
       });
 
+      const accessToken = data?.data?.accessToken;
+      // Same guard as LoginForm: don't report success without a readable token.
+      if (typeof accessToken !== "string" || !accessToken) {
+        throw new Error("Verification response could not be read. Please try again.");
+      }
+
       setStageNumber(1);
-      
-      setAccessToken(data.data.accessToken);
+
+      setAccessToken(accessToken);
       
       syncStageNumber();
 
