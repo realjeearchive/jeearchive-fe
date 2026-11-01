@@ -4,7 +4,7 @@ import React from "react";
 import { ResponsiveLine } from "@nivo/line";
 import { dashboardNivoTheme } from "@/theme/nivoTheme";
 import styles from "./ScoreGrowthChart.module.css";
-import { Lock } from "lucide-react";
+import { FiLock } from "react-icons/fi";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface ScoreGrowthChartProps {
@@ -90,7 +90,7 @@ const ScoreGrowthChart: React.FC<ScoreGrowthChartProps> = ({ data }) => {
           {!hasData && (
             <div className={styles.emptyOverlay}>
               <div className={styles.emptyIconBox} aria-hidden="true">
-                <Lock size={20} />
+                <FiLock size={20} />
               </div>
               <p className={styles.emptyText}>Performance Trend Locked</p>
               <span className={styles.emptySubText}>

@@ -30,7 +30,7 @@
   padding: var(--space-xs);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 700px) {
   .contentScrollArea { padding: 0; }
 }
 .contentScrollArea::-webkit-scrollbar { display: none; }

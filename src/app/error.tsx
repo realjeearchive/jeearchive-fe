@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
 
 export default function RootError({
   error,
@@ -29,7 +29,7 @@ export default function RootError({
       }}
       aria-label="Something went wrong"
     >
-      <AlertTriangle size={32} color="var(--color-error-main)" aria-hidden="true" />
+      <FiAlertTriangle size={32} color="var(--color-error-main)" aria-hidden="true" />
       <div style={{ color: "var(--text-primary)", fontSize: "18px", fontWeight: 600 }}>
         Something went wrong
       </div>
@@ -52,7 +52,7 @@ export default function RootError({
             fontWeight: 600,
           }}
         >
-          <RefreshCw size={14} aria-hidden="true" /> Try again
+          <FiRefreshCw size={14} aria-hidden="true" /> Try again
         </button>
         <Link
           href="/dashboard"

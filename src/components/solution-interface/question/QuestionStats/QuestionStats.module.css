@@ -144,7 +144,7 @@
 }
 
 /* --- RESPONSIVE UPDATES --- */
-@media (max-width: 768px) {
+@media (max-width: 700px) {
   .statBlock {
     padding: var(--space-md) 10px; 
     gap: var(--space-sm);

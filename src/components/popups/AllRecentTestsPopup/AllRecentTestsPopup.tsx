@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { Activity, BarChart2, BookOpen, X } from "lucide-react";
+import { FiX, FiBarChart2, FiBookOpen, FiActivity } from "react-icons/fi";
 import { Dialog, DialogContent, DialogClose } from "@/components/ui/Dialog";
 import styles from "./AllRecentTestsPopup.module.css";
 
@@ -36,7 +36,7 @@ export default function AllRecentTestsPopup({ isOpen, onClose, data }: Props) {
         <div className={styles.header}>
           <div className={styles.headerLeft}>
             <div className={styles.iconWrapper}>
-              <Activity />
+              <FiActivity />
             </div>
             <h3 className={styles.title}>All Recent Activity</h3>
           </div>
@@ -45,7 +45,7 @@ export default function AllRecentTestsPopup({ isOpen, onClose, data }: Props) {
               className={styles.closeIconBtn}
               aria-label="Close"
             >
-              <X />
+              <FiX />
             </button>
           </DialogClose>
         </div>
@@ -70,7 +70,7 @@ export default function AllRecentTestsPopup({ isOpen, onClose, data }: Props) {
                     title="View Analytics"
                     aria-label={`View analytics for ${test.title}`}
                   >
-                    <BarChart2 size={14} aria-hidden="true" />
+                    <FiBarChart2 size={14} aria-hidden="true" />
                     <span className={styles.btnText}>Analytics</span>
                   </button>
 
@@ -80,7 +80,7 @@ export default function AllRecentTestsPopup({ isOpen, onClose, data }: Props) {
                     title="View Solutions"
                     aria-label={`View solutions for ${test.title}`}
                   >
-                    <BookOpen size={14} aria-hidden="true" />
+                    <FiBookOpen size={14} aria-hidden="true" />
                     <span className={styles.btnText}>Solutions</span>
                   </button>
                 </div>

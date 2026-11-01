@@ -68,7 +68,7 @@
   opacity: 0.8;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 700px) {
   .container { padding: 0 12px; height: 64px; }
   .navGroup { width: 100%; justify-content: space-between; gap: var(--space-xs); }
   .navButton { padding: 10px 14px; font-size: 13px; }

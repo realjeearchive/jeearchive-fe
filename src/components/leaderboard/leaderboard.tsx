@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import styles from "./leaderboard.module.css";
-import { ChevronLeft, ChevronRight, Lock } from "lucide-react";
+import { FiChevronLeft, FiChevronRight, FiLock } from "react-icons/fi";
 
 // --- Types ---
 interface User {
@@ -160,7 +160,7 @@ const Leaderboard: React.FC = () => {
         <div className={styles.comingSoonOverlay}>
           <div className={styles.comingSoonCard}>
             <div className={styles.lockIcon} aria-hidden="true">
-              <Lock size={24} />
+              <FiLock size={24} />
             </div>
             <h2 className={styles.comingSoonTitle}>Leaderboard Coming Soon</h2>
             <p className={styles.comingSoonText}>
@@ -221,7 +221,7 @@ const Leaderboard: React.FC = () => {
                 disabled={isLocked || currentPage === 1}
                 aria-label="Previous page"
               >
-                <ChevronLeft size={16} aria-hidden="true" />
+                <FiChevronLeft size={16} aria-hidden="true" />
                 <span>Previous</span>
               </button>
               <div className={styles.pageInfo} aria-live="polite">
@@ -234,7 +234,7 @@ const Leaderboard: React.FC = () => {
                 aria-label="Next page"
               >
                 <span>Next</span>
-                <ChevronRight size={16} aria-hidden="true" />
+                <FiChevronRight size={16} aria-hidden="true" />
               </button>
             </nav>
           </div>

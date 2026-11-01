@@ -32,7 +32,7 @@
 
 .imageWrapper { margin-top: var(--space-md); display: inline-block; }
 
-@media (max-width: 768px) {
+@media (max-width: 700px) {
   .container { padding: var(--space-md) 10px; font-size: 15px; line-height: 1.5; }
 }
 

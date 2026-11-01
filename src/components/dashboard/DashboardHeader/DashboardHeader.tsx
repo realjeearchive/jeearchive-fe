@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ChevronDown } from "lucide-react";
+import { FiChevronDown } from "react-icons/fi";
 import { Select, SelectTrigger, SelectValue, SelectIcon, SelectContent, SelectItem } from "@/components/ui/Select";
 import styles from "./DashboardHeader.module.css";
 
@@ -43,7 +43,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             <SelectValue />
           </span>
           <SelectIcon>
-            <ChevronDown className={styles.chevron} aria-hidden="true" />
+            <FiChevronDown className={styles.chevron} aria-hidden="true" />
           </SelectIcon>
         </SelectTrigger>
         <SelectContent className={styles.dropdownMenu} align="start" sideOffset={6}>
@@ -61,7 +61,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             <SelectValue />
           </span>
           <SelectIcon>
-            <ChevronDown className={styles.chevron} aria-hidden="true" />
+            <FiChevronDown className={styles.chevron} aria-hidden="true" />
           </SelectIcon>
         </SelectTrigger>
         <SelectContent className={styles.dropdownMenu} align="start" sideOffset={6}>

@@ -2,8 +2,10 @@
 
 import React, { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import styles from "./header.module.css";
-import { Bell, Calendar, ChevronLeft, ChevronRight, Clock, Flame, PanelLeft, Target } from "lucide-react";
-import { DiscordIcon } from "@/components/icons/DiscordIcon";
+// 🔥 Added PiFire (outline) alongside PiFireFill for that true "unfilled" look
+import { PiSidebar, PiDiscordLogo, PiFireFill, PiFire } from "react-icons/pi";
+import { IoChevronBack, IoChevronForward, IoCalendarOutline, IoTimeOutline } from "react-icons/io5";
+import { FiBell, FiTarget } from "react-icons/fi";
 import { useRouter, usePathname } from "next/navigation";
 import { useShallow } from "zustand/react/shallow";
 import { useUserStore } from "@/store";
@@ -139,7 +141,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
           aria-label="Toggle sidebar"
           data-title="Toggle sidebar"
         >
-          <PanelLeft size={18} />
+          <PiSidebar size={18} />
         </button>
 
         <div className={styles.navArrows}>
@@ -151,7 +153,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
             data-title="Go back (Alt + ←)"
             aria-label="Go back"
           >
-            <ChevronLeft size={16} aria-hidden="true" />
+            <IoChevronBack size={16} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -160,7 +162,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
             data-title="Go forward (Alt + →)"
             aria-label="Go forward"
           >
-            <ChevronRight size={16} aria-hidden="true" />
+            <IoChevronForward size={16} aria-hidden="true" />
           </button>
         </div>
 
@@ -179,11 +181,11 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
           aria-label={`Current streak ${currentStreak} days, best ${streak?.maxStreak || 0}`}
         >
           <span className={styles.streakText}>{currentStreak}</span>
-          {/* Swaps between a solid icon and an outline icon based on today's status */}
+          {/* 🔥 Swaps between a solid icon and an outline icon based on today's status */}
           {hasCompletedToday ? (
-            <Flame size={18} fill="currentColor" className={styles.streakIcon} aria-hidden="true" />
+            <PiFireFill size={18} className={styles.streakIcon} aria-hidden="true" />
           ) : (
-            <Flame size={18} className={styles.streakIcon} aria-hidden="true" />
+            <PiFire size={18} className={styles.streakIcon} aria-hidden="true" />
           )}
         </button>
 
@@ -198,7 +200,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
               data-title="Daily Goals"
               aria-label="Daily goals"
             >
-              <Target size={16} aria-hidden="true" />
+              <FiTarget size={16} aria-hidden="true" />
             </button>
           }
         />
@@ -211,7 +213,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
           data-title="Join Discord"
           aria-label="Join our Discord (opens in a new tab)"
         >
-          <DiscordIcon size={18} aria-hidden="true" />
+          <PiDiscordLogo size={18} aria-hidden="true" />
         </a>
 
         <a
@@ -222,7 +224,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
           data-title="Timer App"
           aria-label="Open timer app (opens in a new tab)"
         >
-          <Clock size={18} aria-hidden="true" />
+          <IoTimeOutline size={18} aria-hidden="true" />
         </a>
 
         <button
@@ -233,7 +235,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
           aria-label="Calendar (coming soon)"
           aria-disabled="true"
         >
-          <Calendar size={16} aria-hidden="true" />
+          <IoCalendarOutline size={16} aria-hidden="true" />
         </button>
 
         <NotificationPopup
@@ -249,7 +251,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
               data-title="Notifications"
               aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
             >
-              <Bell size={16} aria-hidden="true" />
+              <FiBell size={16} aria-hidden="true" />
               {unreadCount > 0 && (
                 <span className={styles.unreadBadge}>{unreadCount}</span>
               )}

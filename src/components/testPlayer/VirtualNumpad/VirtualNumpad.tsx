@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import styles from "./VirtualNumpad.module.css";
-import { Delete } from "lucide-react";
+import { FiDelete } from "react-icons/fi";
 
 interface Props {
   initialValue: string;
@@ -76,7 +76,7 @@ export default function VirtualNumpad({ initialValue, onChange }: Props) {
         <button className={styles.key} onClick={() => handlePress("-")} aria-label="Toggle negative">+/-</button>
 
         <button className={`${styles.key} ${styles.backspace}`} onClick={() => handlePress("BACKSPACE")} aria-label="Backspace">
-          <Delete aria-hidden="true" />
+          <FiDelete aria-hidden="true" />
         </button>
       </div>
     </div>

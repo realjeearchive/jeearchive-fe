@@ -19,7 +19,7 @@
   gap: 6px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 615px) {
   .root {
     padding-left: 10px;
     padding-right: 10px;

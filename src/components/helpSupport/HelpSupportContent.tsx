@@ -2,7 +2,13 @@
 
 import React, { useState } from "react";
 import styles from "./HelpSupportContent.module.css";
-import { ChevronDown, ExternalLink, Mail, MessageCircle, Send } from "lucide-react";
+import {
+  FiMail,
+  FiMessageCircle,
+  FiChevronDown,
+  FiSend,
+  FiExternalLink,
+} from "react-icons/fi";
 import { useHelpSupport } from "@/features/helpSupport/useHelpSupport";
 import { SUPPORT_EMAIL, DISCORD_URL } from "@/config/contact";
 import { Select, SelectTrigger, SelectValue, SelectIcon, SelectContent, SelectItem } from "@/components/ui/Select";
@@ -65,13 +71,13 @@ export default function HelpSupportContent() {
             aria-label={`Send email to ${SUPPORT_EMAIL}`}
           >
             <div className={styles.contactIconWrap}>
-              <Mail size={18} aria-hidden="true" />
+              <FiMail size={18} aria-hidden="true" />
             </div>
             <div className={styles.contactBody}>
               <span className={styles.contactLabel}>Official Support Email</span>
               <span className={styles.contactValue}>{SUPPORT_EMAIL}</span>
             </div>
-            <ExternalLink size={14} className={styles.contactArrow} aria-hidden="true" />
+            <FiExternalLink size={14} className={styles.contactArrow} aria-hidden="true" />
           </button>
 
           <button
@@ -80,13 +86,13 @@ export default function HelpSupportContent() {
             aria-label="Join Discord community"
           >
             <div className={styles.contactIconWrap}>
-              <MessageCircle size={18} aria-hidden="true" />
+              <FiMessageCircle size={18} aria-hidden="true" />
             </div>
             <div className={styles.contactBody}>
               <span className={styles.contactLabel}>Community Support</span>
               <span className={styles.contactValue}>Discord Community</span>
             </div>
-            <ExternalLink size={14} className={styles.contactArrow} aria-hidden="true" />
+            <FiExternalLink size={14} className={styles.contactArrow} aria-hidden="true" />
           </button>
         </div>
       </section>
@@ -111,7 +117,7 @@ export default function HelpSupportContent() {
                   <span className={styles.qBadge} aria-hidden="true">Q</span>
                   <span className={styles.faqQuestion}>{faq.q}</span>
                 </div>
-                <ChevronDown
+                <FiChevronDown
                   className={`${styles.chevron} ${activeFaq === index ? styles.chevronOpen : ""}`}
                   aria-hidden="true"
                 />
@@ -152,7 +158,7 @@ export default function HelpSupportContent() {
                   {reportType === "TechnicalGlitch" ? "Technical Glitch" : "Review / Feedback"}
                 </SelectValue>
                 <SelectIcon>
-                  <ChevronDown className={styles.chevron} aria-hidden="true" />
+                  <FiChevronDown className={styles.chevron} aria-hidden="true" />
                 </SelectIcon>
               </SelectTrigger>
               <SelectContent className={styles.dropdownMenu} align="end" sideOffset={8}>
@@ -193,7 +199,7 @@ export default function HelpSupportContent() {
             disabled={isSubmitting || !bugDescription.trim()}
             aria-label={isSubmitting ? "Submitting report" : "Submit report"}
           >
-            <Send size={13} aria-hidden="true" />
+            <FiSend size={13} aria-hidden="true" />
             {isSubmitting ? "Submitting..." : "Submit Report"}
           </button>
         </div>

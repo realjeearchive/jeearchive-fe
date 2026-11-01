@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Award, CheckSquare, Clock, Crosshair, Target } from "lucide-react";
+import { FiAward, FiClock, FiTarget, FiCheckSquare, FiActivity, FiCrosshair } from 'react-icons/fi';
 import { DashboardDataPayload, DashboardTestAttempt, SubjectPractice, QuestionTypeStat } from '@/store/useDashboardStore';
 import { ExamFilter } from '@/components/dashboard/DashboardHeader/DashboardHeader';
 import { formatDate } from '@/lib/formatDate';
@@ -100,10 +100,10 @@ export const transformDashboardData = (data: DashboardDataPayload | null, examFi
   }
 
   const testKpis = [
-    { label: "Mock Accuracy", value: `${avgTestAcc.toFixed(1)}%`, sub: "Avg in recent tests", icon: React.createElement(Target, { size: 16 }) },
-    { label: "Avg Score", value: Math.round(avgTestScore).toString(), sub: "Per Test Average", icon: React.createElement(Activity, { size: 16 }) },
-    { label: "Strongest Subject", value: strongestSubject, sub: strongestSubtext, icon: React.createElement(Award, { size: 16 }) },
-    { label: "Mocks Attempted", value: totalMocks.toString(), sub: "Total tests recorded", icon: React.createElement(CheckSquare, { size: 16 }) },
+    { label: "Mock Accuracy", value: `${avgTestAcc.toFixed(1)}%`, sub: "Avg in recent tests", icon: React.createElement(FiTarget, { size: 16 }) },
+    { label: "Avg Score", value: Math.round(avgTestScore).toString(), sub: "Per Test Average", icon: React.createElement(FiActivity, { size: 16 }) },
+    { label: "Strongest Subject", value: strongestSubject, sub: strongestSubtext, icon: React.createElement(FiAward, { size: 16 }) },
+    { label: "Mocks Attempted", value: totalMocks.toString(), sub: "Total tests recorded", icon: React.createElement(FiCheckSquare, { size: 16 }) },
   ];
 
   // 🚨 NEW: Bind calculated stats to Chapter KPIs
@@ -112,25 +112,25 @@ export const transformDashboardData = (data: DashboardDataPayload | null, examFi
       label: "Practice Accuracy", 
       value: computedPracticeOverall?.hasActivity ? `${computedPracticeOverall.accuracy.toFixed(1)}%` : "--", 
       sub: "Overall chapter accuracy", 
-      icon: React.createElement(Crosshair, { size: 16 }) 
+      icon: React.createElement(FiCrosshair, { size: 16 }) 
     },
     { 
       label: "Avg Time", 
       value: computedPracticeOverall?.hasActivity ? `${Math.round(computedPracticeOverall.avgTimePerQuestion)}s` : "--", 
       sub: "Per question", 
-      icon: React.createElement(Clock, { size: 16 }) 
+      icon: React.createElement(FiClock, { size: 16 }) 
     },
     { 
       label: "Total Marks", 
       value: computedPracticeOverall?.totalMarksEarned.toString() ?? "0", 
       sub: "Earned in practice", 
-      icon: React.createElement(Award, { size: 16 }) 
+      icon: React.createElement(FiAward, { size: 16 }) 
     },
     { 
       label: "Questions Solved", 
       value: computedPracticeOverall?.totalAttempts.toString() ?? "0", 
       sub: "Total attempts made", 
-      icon: React.createElement(CheckSquare, { size: 16 }) 
+      icon: React.createElement(FiCheckSquare, { size: 16 }) 
     },
   ];
 

@@ -7,7 +7,7 @@ import { useAuthStore, useUserStore } from "@/store";
 import { toast } from "sonner";
 import { LogoutConfirmModal } from "../layout/LogoutConfirmPopup/LogoutConfirmModal";
 import { updateProfileRequest } from "@/features/users/api";
-import { ChevronDown, SquarePen } from "lucide-react";
+import { FiEdit2, FiChevronDown } from "react-icons/fi";
 import { Select, SelectTrigger, SelectValue, SelectIcon, SelectContent, SelectItem } from "@/components/ui/Select";
 
 export default function ProfileContent() {
@@ -132,7 +132,7 @@ export default function ProfileContent() {
               
               {editingField !== "name" && (
                 <button className={styles.floatingEditBtn} onClick={() => startEditing("name")} aria-label="Edit name">
-                  <SquarePen className={styles.editIcon} aria-hidden="true" />
+                  <FiEdit2 className={styles.editIcon} aria-hidden="true" />
                 </button>
               )}
               
@@ -197,7 +197,7 @@ export default function ProfileContent() {
 
               {editingField !== "className" && (
                 <button className={styles.floatingEditBtn} onClick={() => startEditing("className")} aria-label="Edit class">
-                  <SquarePen className={styles.editIcon} aria-hidden="true" />
+                  <FiEdit2 className={styles.editIcon} aria-hidden="true" />
                 </button>
               )}
               
@@ -217,7 +217,7 @@ export default function ProfileContent() {
                           </SelectValue>
                         </span>
                         <SelectIcon>
-                          <ChevronDown className={styles.chevron} />
+                          <FiChevronDown className={styles.chevron} />
                         </SelectIcon>
                       </SelectTrigger>
                       <SelectContent

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useTestEngineStore } from "@/features/tests/testEngineStore";
 import styles from "./TopStrip.module.css";
-import { Accessibility, ZoomIn } from "lucide-react";
+import { IoAccessibility } from "react-icons/io5";
+import { HiOutlineMagnifyingGlassPlus } from "react-icons/hi2";
 import AccessibilityPopup from "../AccessibilityPopup/AccessibilityPopup";
 import { useScreenMagnifier } from "@/features/tests/useScreenMagnifier";
 
@@ -28,7 +29,7 @@ export function TopStrip() {
             aria-label="Open accessibility settings"
           >
             <span className={`${styles.icon} ${styles.accessibility}`} aria-hidden="true">
-              <Accessibility />
+              <IoAccessibility />
             </span>
             Accessibility
           </button>
@@ -40,7 +41,7 @@ export function TopStrip() {
             aria-label="Toggle screen magnifier"
           >
             <span className={`${styles.icon} ${styles.magnifier}`} aria-hidden="true">
-              <ZoomIn />
+              <HiOutlineMagnifyingGlassPlus />
             </span>
             Screen Magnifier
           </button>

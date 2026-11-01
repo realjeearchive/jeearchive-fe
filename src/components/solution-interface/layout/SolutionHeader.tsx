@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import styles from "./SolutionHeader.module.css";
-import { ArrowLeft, Maximize2, Menu, Minimize2, Atom, FlaskConical, Sigma } from "lucide-react";
+import { FiArrowLeft, FiMenu, FiMaximize2, FiMinimize2 } from "react-icons/fi";
+import { TbMathFunction, TbAtom, TbFlask } from "react-icons/tb";
 import { Subject } from "@/features/solutions/solutionsTransformer";
 
 interface SolutionHeaderProps {
@@ -63,7 +64,7 @@ export const SolutionHeader = ({
       <div className={styles.topRow}>
         <div className={styles.leftSection}>
           <button onClick={onBack} className={styles.backBtn} aria-label="Go back">
-            <ArrowLeft size={20} aria-hidden="true" />
+            <FiArrowLeft size={20} aria-hidden="true" />
           </button>
           <div className={styles.titleBlock}>
             <h1 className={styles.mainTitle}>Solutions</h1>
@@ -80,9 +81,9 @@ export const SolutionHeader = ({
             title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
           >
             {isFullscreen ? (
-              <Minimize2 size={14} aria-hidden="true" />
+              <FiMinimize2 size={14} aria-hidden="true" />
             ) : (
-              <Maximize2 size={14} aria-hidden="true" />
+              <FiMaximize2 size={14} aria-hidden="true" />
             )}
             <span>{isFullscreen ? "Exit" : "Fullscreen"}</span>
           </button>
@@ -93,7 +94,7 @@ export const SolutionHeader = ({
               onClick={onToggleSidebar}
               aria-label="Open question panel"
             >
-              <Menu size={14} aria-hidden="true" /> <span>Question Panel</span>
+              <FiMenu size={14} aria-hidden="true" /> <span>Question Panel</span>
             </button>
           )}
         </div>
@@ -106,7 +107,7 @@ export const SolutionHeader = ({
           role="tab"
           aria-selected={activeSubject === "Mathematics"}
         >
-          <Sigma className={styles.tabIcon} aria-hidden="true" />
+          <TbMathFunction className={styles.tabIcon} aria-hidden="true" />
           <span>Mathematics</span>
         </button>
 
@@ -116,7 +117,7 @@ export const SolutionHeader = ({
           role="tab"
           aria-selected={activeSubject === "Physics"}
         >
-          <Atom className={styles.tabIcon} aria-hidden="true" />
+          <TbAtom className={styles.tabIcon} aria-hidden="true" />
           <span>Physics</span>
         </button>
 
@@ -126,7 +127,7 @@ export const SolutionHeader = ({
           role="tab"
           aria-selected={activeSubject === "Chemistry"}
         >
-          <FlaskConical className={styles.tabIcon} aria-hidden="true" />
+          <TbFlask className={styles.tabIcon} aria-hidden="true" />
           <span>Chemistry</span>
         </button>
       </nav>

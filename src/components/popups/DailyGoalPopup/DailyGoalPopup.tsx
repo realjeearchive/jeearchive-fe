@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import styles from "./DailyGoalPopup.module.css";
-import { ArrowUp, Check, Plus, Target, Trash2 } from "lucide-react";
+import { FiPlus, FiCheck, FiTrash2, FiTarget, FiArrowUp } from "react-icons/fi";
 
 interface Todo {
   id: string;
@@ -79,7 +79,7 @@ export const DailyGoalPopup: React.FC<DailyGoalPopupProps> = ({ isOpen, onOpenCh
           <div className={styles.header}>
             <div className={styles.headerLeft}>
               <div className={styles.headerIcon} aria-hidden="true">
-                <Target size={13} />
+                <FiTarget size={13} />
               </div>
               <h3 className={styles.title}>Daily Goals</h3>
             </div>
@@ -90,7 +90,7 @@ export const DailyGoalPopup: React.FC<DailyGoalPopupProps> = ({ isOpen, onOpenCh
 
           {/* ── Input ── */}
           <form className={styles.inputRow} onSubmit={handleAddTodo}>
-            <Plus size={15} className={styles.inputIcon} aria-hidden="true" />
+            <FiPlus size={15} className={styles.inputIcon} aria-hidden="true" />
             <input
               ref={inputRef}
               type="text"
@@ -106,7 +106,7 @@ export const DailyGoalPopup: React.FC<DailyGoalPopupProps> = ({ isOpen, onOpenCh
               disabled={!inputValue.trim()}
               aria-label="Add goal"
             >
-              <ArrowUp size={14} />
+              <FiArrowUp size={14} />
             </button>
           </form>
 
@@ -127,7 +127,7 @@ export const DailyGoalPopup: React.FC<DailyGoalPopupProps> = ({ isOpen, onOpenCh
                     onClick={() => toggleTodo(todo.id)}
                     aria-label={todo.completed ? "Mark incomplete" : "Mark complete"}
                   >
-                    {todo.completed && <Check size={10} strokeWidth={3} />}
+                    {todo.completed && <FiCheck size={10} strokeWidth={3} />}
                   </button>
 
                   <span
@@ -143,7 +143,7 @@ export const DailyGoalPopup: React.FC<DailyGoalPopupProps> = ({ isOpen, onOpenCh
                     onClick={() => deleteTodo(todo.id)}
                     aria-label="Delete goal"
                   >
-                    <Trash2 size={13} />
+                    <FiTrash2 size={13} />
                   </button>
                 </div>
               ))

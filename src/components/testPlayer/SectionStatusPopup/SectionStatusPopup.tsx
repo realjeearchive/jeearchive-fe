@@ -7,7 +7,7 @@ import StatusIcon from "../StatusIcon/StatusIcon";
 import { useTestEngineStore } from "@/features/tests/testEngineStore";
 
 interface Props {
-  id: string;
+  id?: string;
   anchorRect: DOMRect;
   targetSectionId: string;
   onClose: () => void;

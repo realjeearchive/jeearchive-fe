@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
-import { BarChart2, BookOpen, ChevronDown, Lock } from "lucide-react";
+import { FiBarChart2, FiBookOpen, FiLock, FiChevronDown } from "react-icons/fi";
 import AllRecentTestsPopup from "@/components/popups/AllRecentTestsPopup/AllRecentTestsPopup";
 import styles from "./RecentTestsList.module.css";
 
@@ -62,7 +62,7 @@ export const RecentTestsList: React.FC<RecentTestsListProps> = ({ data, isEmpty 
                   aria-label={`View analytics for ${test.title}`}
                   disabled={!hasData}
                 >
-                  <BarChart2 size={14} aria-hidden="true" />
+                  <FiBarChart2 size={14} aria-hidden="true" />
                   <span className={styles.btnText}>Analytics</span>
                 </button>
 
@@ -73,7 +73,7 @@ export const RecentTestsList: React.FC<RecentTestsListProps> = ({ data, isEmpty 
                   aria-label={`View solutions for ${test.title}`}
                   disabled={!hasData}
                 >
-                  <BookOpen size={14} aria-hidden="true" />
+                  <FiBookOpen size={14} aria-hidden="true" />
                   <span className={styles.btnText}>Solutions</span>
                 </button>
               </div>
@@ -83,7 +83,7 @@ export const RecentTestsList: React.FC<RecentTestsListProps> = ({ data, isEmpty 
         {!hasData && (
           <div className={styles.emptyOverlay}>
             <div className={styles.emptyIconBox} aria-hidden="true">
-              <Lock size={22} />
+              <FiLock size={22} />
             </div>
             <span className={styles.emptyTitle}>Activity Locked</span>
             <span className={styles.emptySub}>Take tests to populate your history</span>
@@ -93,7 +93,7 @@ export const RecentTestsList: React.FC<RecentTestsListProps> = ({ data, isEmpty 
         {showSeeMore && (
           <div className={styles.seeMoreContainer}>
             <button className={styles.seeMoreBtn} onClick={() => setIsPopupOpen(true)}>
-              View Complete History <ChevronDown size={14} />
+              View Complete History <FiChevronDown size={14} />
             </button>
           </div>
         )}

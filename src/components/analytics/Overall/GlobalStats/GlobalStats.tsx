@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Activity, CheckCircle2, Clock, Target } from "lucide-react";
+import { FiActivity, FiTarget, FiCheckCircle, FiClock } from "react-icons/fi";
 import styles from "./GlobalStats.module.css";
 
 interface StatItemProps {
@@ -88,7 +88,7 @@ export const GlobalStats: React.FC<GlobalStatsProps> = ({ data }) => {
     {
       label: "Tests Taken",
       value: data.testsTaken,
-      icon: Activity,
+      icon: FiActivity,
       accent: "#F59E0B",
       subtitle: isZero ? "No tests yet" : `${data.testsTaken} total`,
       ringPercent: testsRingPercent,
@@ -96,7 +96,7 @@ export const GlobalStats: React.FC<GlobalStatsProps> = ({ data }) => {
     {
       label: "Avg Score",
       value: isZero ? 0 : data.avgScore,
-      icon: Target,
+      icon: FiTarget,
       accent: "#3B82F6",
       // No single "out of" maximum applies across mixed JEE Main (300) and
       // Advanced (180) tests, so this is left blank rather than wrong.
@@ -106,7 +106,7 @@ export const GlobalStats: React.FC<GlobalStatsProps> = ({ data }) => {
     {
       label: "Accuracy",
       value: isZero ? "0%" : `${data.accuracy}%`,
-      icon: CheckCircle2,
+      icon: FiCheckCircle,
       accent: "#10b981",
       subtitle: isZero ? "0% accuracy" : data.accuracy > 70 ? "Above average" : "Needs attention",
       ringPercent: accuracyRingPercent,
@@ -114,7 +114,7 @@ export const GlobalStats: React.FC<GlobalStatsProps> = ({ data }) => {
     {
       label: "Avg Time/Q",
       value: isZero ? 0 : `${data.avgTime}s`,
-      icon: Clock,
+      icon: FiClock,
       accent: "#8b5cf6",
       subtitle: isZero ? "0s" : "Per question speed",
       ringPercent: timeRingPercent,

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowLeft } from "lucide-react";
+import { MdArrowBack } from 'react-icons/md';
 import styles from '../StaticPage.module.css';
 import { SUPPORT_EMAIL } from '@/config/contact';
 
@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
     <main className={styles.pageContainer}>
       <div className={styles.contentWrapper}>
         <Link href="/login" className={styles.backLink}>
-          <ArrowLeft className={styles.backIcon} />
+          <MdArrowBack className={styles.backIcon} />
           <span>Back to Login</span>
         </Link>
 

@@ -6,7 +6,18 @@ import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import styles from "./Sidebar.module.css";
 
-import { Award, BarChart2, BookOpen, Bookmark, HelpCircle, Home, LogOut, User, Layers, PanelLeft } from "lucide-react";
+import { PiSidebar } from "react-icons/pi";
+import {
+  FiHome,
+  FiBookOpen,
+  FiLayers,
+  FiBarChart2,
+  FiAward,
+  FiUser,
+  FiHelpCircle,
+  FiLogOut,
+  FiBookmark,
+} from "react-icons/fi";
 
 import { useAuthStore, useUserStore } from "@/store";
 import { toast } from "sonner";
@@ -40,37 +51,37 @@ const Sidebar: FC<SidebarProps> = ({ toggleSidebar }) => {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const mainLinks: NavItem[] = [
-    { id: "dashboard", label: "Dashboard", href: "/dashboard", icon: <Home size={16} /> },
+    { id: "dashboard", label: "Dashboard", href: "/dashboard", icon: <FiHome size={16} /> },
     {
       id: "pyq",
       label: "Previous Year Questions",
       href: "/previous-year-questions",
-      icon: <BookOpen size={16} />,
+      icon: <FiBookOpen size={16} />,
     },
     {
       id: "chapter",
       label: "Chapter wise Questions",
       href: "/chapter-wise-questions",
-      icon: <Layers size={16} />,
+      icon: <FiLayers size={16} />,
     },
-    { id: "analytics", label: "Analytics", href: "/analytics", icon: <BarChart2 size={16} /> },
+    { id: "analytics", label: "Analytics", href: "/analytics", icon: <FiBarChart2 size={16} /> },
     {
       id: "leaderboard",
       label: "Leaderboards",
       href: "/leaderboards",
-      icon: <Award size={16} />,
+      icon: <FiAward size={16} />,
     },
     {
       id: "bookmarks",
       label: "Bookmarks",
       href: "/bookmarks",
-      icon: <Bookmark />,
+      icon: <FiBookmark />,
     },
   ];
 
   const secondaryLinks: NavItem[] = [
-    { id: "profile", label: "Profile", href: "/profile", icon: <User size={16} /> },
-    { id: "help", label: "Help & Support", href: "/help-&-support", icon: <HelpCircle size={16} /> },
+    { id: "profile", label: "Profile", href: "/profile", icon: <FiUser size={16} /> },
+    { id: "help", label: "Help & Support", href: "/help-&-support", icon: <FiHelpCircle size={16} /> },
   ];
 
   const isActive = (href: string) => {
@@ -115,7 +126,7 @@ const Sidebar: FC<SidebarProps> = ({ toggleSidebar }) => {
           className={styles.sidebarIcon}
           aria-label="Toggle Sidebar"
         >
-          <PanelLeft size={18} />
+          <PiSidebar size={18} />
         </button>
 
         <div className={styles.sidebarInner}>
@@ -208,7 +219,7 @@ const Sidebar: FC<SidebarProps> = ({ toggleSidebar }) => {
               aria-label="Logout"
               onClick={openLogoutModal}
             >
-              <LogOut size={16} />
+              <FiLogOut size={16} />
             </button>
           </div>
         </div>

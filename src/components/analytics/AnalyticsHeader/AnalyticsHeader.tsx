@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ChevronDown } from "lucide-react";
+import { FiChevronDown } from "react-icons/fi";
 import { Select, SelectTrigger, SelectValue, SelectIcon, SelectContent, SelectItem } from "@/components/ui/Select";
 import styles from "./AnalyticsHeader.module.css";
 
@@ -31,7 +31,7 @@ const AnalyticsHeader: React.FC<AnalyticsHeaderProps> = ({
           <SelectTrigger className={styles.trigger} aria-label="Exam filter">
             <SelectValue />
             <SelectIcon>
-              <ChevronDown className={styles.chevron} aria-hidden="true" />
+              <FiChevronDown className={styles.chevron} aria-hidden="true" />
             </SelectIcon>
           </SelectTrigger>
           <SelectContent className={styles.menu} align="start" sideOffset={6}>
@@ -47,7 +47,7 @@ const AnalyticsHeader: React.FC<AnalyticsHeaderProps> = ({
           <SelectTrigger className={styles.trigger} aria-label="Time range">
             <SelectValue />
             <SelectIcon>
-              <ChevronDown className={styles.chevron} aria-hidden="true" />
+              <FiChevronDown className={styles.chevron} aria-hidden="true" />
             </SelectIcon>
           </SelectTrigger>
           <SelectContent className={styles.menu} align="start" sideOffset={6}>

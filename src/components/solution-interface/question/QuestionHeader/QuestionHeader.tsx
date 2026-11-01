@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./QuestionHeader.module.css";
-import { AlertTriangle, Bookmark } from "lucide-react";
+import { FiBookmark, FiAlertTriangle } from "react-icons/fi";
 
 interface QuestionHeaderProps {
   qNumber: number | string;
@@ -40,7 +40,7 @@ export const QuestionHeader = ({
           aria-label={isBookmarked ? "Remove bookmark" : "Bookmark this question"}
           aria-pressed={isBookmarked}
         >
-          <Bookmark
+          <FiBookmark
             size={13}
             fill={isBookmarked ? "currentColor" : "none"}
             aria-hidden="true"
@@ -53,7 +53,7 @@ export const QuestionHeader = ({
           title="Coming Soon"
           disabled
         >
-          <AlertTriangle size={13} aria-hidden="true" /> Report
+          <FiAlertTriangle size={13} aria-hidden="true" /> Report
         </button>
       </div>
     </div>

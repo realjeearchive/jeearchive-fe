@@ -102,7 +102,7 @@
   color: inherit;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 600px) {
   .heading {
     font-size: var(--text-xs);
     letter-spacing: 0.04em;

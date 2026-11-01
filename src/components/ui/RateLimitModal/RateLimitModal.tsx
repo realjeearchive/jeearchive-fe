@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Clock, RefreshCw } from "lucide-react";
+import { FiClock, FiRefreshCw } from "react-icons/fi";
 import styles from "./RateLimitModal.module.css";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
 import { Dialog, DialogContent } from "@/components/ui/Dialog";
@@ -29,14 +29,14 @@ export const RateLimitModal = () => {
         onInteractOutside={blockDismiss}
       >
         <div className={styles.iconWrapper}>
-          <Clock size={32} className={styles.icon} />
+          <FiClock size={32} className={styles.icon} />
         </div>
         <h2 className={styles.title}>Too many requests!</h2>
         <p className={styles.description}>
           Take a short break. Refresh in a few seconds.
         </p>
         <button className={styles.refreshBtn} onClick={handleRefresh}>
-          <RefreshCw size={16} className={styles.btnIcon} />
+          <FiRefreshCw size={16} className={styles.btnIcon} />
           Refresh Page
         </button>
       </DialogContent>

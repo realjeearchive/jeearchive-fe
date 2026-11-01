@@ -4,7 +4,7 @@ import React from "react";
 import { ResponsivePie } from "@nivo/pie";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
-import { CircleMinus, Clock, Lock, Target } from "lucide-react";
+import { FiTarget, FiMinusCircle, FiClock, FiLock } from "react-icons/fi";
 import styles from "./SubjectDeepDive.module.css";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
@@ -91,21 +91,21 @@ export const SubjectDeepDive: React.FC<SubjectDeepDiveProps> = ({ data = [] }) =
                 {/* Metrics */}
                 <div className={styles.metricsRow}>
                   <div className={styles.metric}>
-                    <Target size={13} aria-hidden="true" />
+                    <FiTarget size={13} aria-hidden="true" />
                     <span className={styles.metricLabel}>Accuracy</span>
                     <span className={styles.metricValue} style={{ color }}>
                       {sub.accuracy}%
                     </span>
                   </div>
                   <div className={styles.metric}>
-                    <CircleMinus size={13} aria-hidden="true" />
+                    <FiMinusCircle size={13} aria-hidden="true" />
                     <span className={styles.metricLabel}>Negatives</span>
                     <span className={styles.metricValue} style={{ color: "var(--color-error-main)" }}>
                       -{sub.negatives}
                     </span>
                   </div>
                   <div className={styles.metric}>
-                    <Clock size={13} aria-hidden="true" />
+                    <FiClock size={13} aria-hidden="true" />
                     <span className={styles.metricLabel}>Avg Time</span>
                     <span className={styles.metricValue}>
                       {sub.avgTime}s
@@ -119,7 +119,7 @@ export const SubjectDeepDive: React.FC<SubjectDeepDiveProps> = ({ data = [] }) =
         {isEmpty && (
           <div className={styles.emptyOverlay}>
             <div className={styles.emptyIconBox} aria-hidden="true">
-              <Lock size={22} />
+              <FiLock size={22} />
             </div>
             <span className={styles.emptyTitle}>Subject Breakdown Locked</span>
             <span className={styles.emptySub}>Take a test to see subject analytics</span>

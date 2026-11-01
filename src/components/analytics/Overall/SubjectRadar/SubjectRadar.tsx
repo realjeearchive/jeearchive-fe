@@ -6,7 +6,7 @@ import type { RadarSliceTooltipProps } from "@nivo/radar";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
 import styles from "./SubjectRadar.module.css";
-import { Lock } from "lucide-react";
+import { FiLock } from "react-icons/fi";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface RadarDataPoint {
@@ -104,7 +104,7 @@ export const SubjectRadar: React.FC<SubjectRadarProps> = ({ data }) => {
             {!hasData && (
               <div className={styles.emptyOverlay}>
                 <div className={styles.emptyIconBox} aria-hidden="true">
-                  <Lock size={22} />
+                  <FiLock size={22} />
                 </div>
                 <span className={styles.emptyTitle}>Subject Balance Locked</span>
                 <span className={styles.emptySub}>Take a test to view your balance</span>

@@ -15,7 +15,7 @@ import { useAuthStore } from '@/store';
 import { GoogleAuthButton } from '../GoogleAuthButton/GoogleAuthButton';
 import { toast } from 'sonner';
 import { useSearchParams } from 'next/navigation';
-import { Mail, X } from "lucide-react";
+import { MdEmail, MdClose } from 'react-icons/md';
 
 export function LoginForm() {
   const searchParams = useSearchParams();
@@ -95,7 +95,7 @@ export function LoginForm() {
             className="w-[30px] h-[30px] rounded-full border border-[rgba(255,255,255,0.1)] bg-[rgba(255,255,255,0.03)] hover:bg-[rgba(255,255,255,0.08)] flex items-center justify-center text-[var(--text-secondary,theme(colors.gray.400))] hover:text-[var(--text-primary,theme(colors.white))] transition-colors cursor-pointer"
             aria-label="Go back"
           >
-            <X size={16} />
+            <MdClose size={16} />
           </button>
         )}
         <h2 className={`${Styles.loginHeading} ${!showEmailForm ? 'text-4xl sm:text-[40px]' : 'text-3xl sm:text-[36px]'}`}>{!showEmailForm ? "Let's get started" : "Welcome back"}</h2>
@@ -114,7 +114,7 @@ export function LoginForm() {
             <GoogleAuthButton />
             <AuthButton type="button" variant="secondary" onClick={() => setShowEmailForm(true)}>
               <div className="flex items-center justify-center gap-2 font-medium">
-                <Mail size={20} />
+                <MdEmail size={20} />
                 <span>Continue with email</span>
               </div>
             </AuthButton>

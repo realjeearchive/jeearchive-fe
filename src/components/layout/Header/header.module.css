@@ -39,17 +39,15 @@
   color: var(--icon-active);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 901px) {
   /* Desktop: Default open (no toggle) -> Hide button */
   .sidebarToggle {
-    display: none;
+    display: none !important;
   }
-
-  /* Desktop: When toggled (sidebar closed) -> Show button. The compound
-     .sidebarToggle.toggled selector already outranks the plain
-     .sidebarToggle rule above by specificity, so no !important needed. */
+  
+  /* Desktop: When toggled (sidebar closed) -> Show button */
   .sidebarToggle.toggled {
-    display: flex;
+    display: flex !important;
   }
 }
 
@@ -59,10 +57,9 @@
     display: flex;
   }
 
-  /* Mobile: When toggled (sidebar open) -> Hide button (same specificity
-     argument as the desktop block above). */
+  /* Mobile: When toggled (sidebar open) -> Hide button */
   .sidebarToggle.toggled {
-    display: none;
+    display: none !important;
   }
 }
 
@@ -157,16 +154,14 @@
 }
 
 @media (max-width: 768px) {
-  /* This compound selector already outranks the plain .iconButton rule
-     by specificity, so no !important needed. */
   .rightSection .iconButton[data-title="Discord"],
   .rightSection .iconButton[data-title="Activity"],
   .rightSection .iconButton[data-title="Planner"] {
-    display: none;
+    display: none !important;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 600px) {
   .header {
     margin: 0;
     padding: 0;
@@ -174,12 +169,10 @@
 }
 
 @media (hover: none) and (pointer: coarse) {
-  /* Same selector as the base .iconButton::after rule above, just later
-     in the file, so it already wins the cascade without !important. */
   .iconButton::after {
-    display: none;
-    opacity: 0;
-    visibility: hidden;
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
   }
 }
 
@@ -277,16 +270,9 @@
 
 .comingSoon {
   opacity: 0.4;
-  /* .comingSoon comes later in the file than .iconButton's plain
-     cursor: pointer (same specificity), so it already wins without
-     !important. */
-  cursor: not-allowed;
+  cursor: not-allowed !important;
 }
 
-/* !important kept deliberately: .iconButton:hover:not(:disabled) (a class
-   plus two pseudo-classes) outranks plain .comingSoon:hover by specificity
-   even though this rule comes later in the file - nothing else makes this
-   disabled-looking button stop reacting to hover otherwise. */
 .comingSoon:hover {
   background: transparent !important;
   color: var(--icon-idle) !important;

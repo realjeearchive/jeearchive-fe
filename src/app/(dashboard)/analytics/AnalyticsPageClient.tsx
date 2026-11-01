@@ -20,7 +20,7 @@ import { Loader } from "@/components/ui/loader";
 
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
 
 import { useAnalyticsQuery, isNewAnalyticsUser } from "@/features/analytics/useAnalyticsQuery";
 import {
@@ -60,7 +60,7 @@ export function AnalyticsPageClient() {
   if (isError && !isRateLimited) {
     return (
       <section className={styles.errorContainer} aria-label="Analytics error">
-        <AlertTriangle size={32} className={styles.errorIcon} aria-hidden="true" />
+        <FiAlertTriangle size={32} className={styles.errorIcon} aria-hidden="true" />
         <div className={styles.errorMessage} role="alert">
           Connection drop. Please refresh.
         </div>
@@ -69,7 +69,7 @@ export function AnalyticsPageClient() {
           className={styles.retryButton}
           aria-label="Refresh analytics"
         >
-          <RefreshCw size={14} aria-hidden="true" /> Try Again
+          <FiRefreshCw size={14} aria-hidden="true" /> Try Again
         </button>
       </section>
     );

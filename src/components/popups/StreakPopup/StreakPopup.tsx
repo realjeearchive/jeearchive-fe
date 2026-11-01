@@ -2,7 +2,8 @@
 
 import React, { useEffect } from "react";
 import styles from "./StreakPopup.module.css";
-import { Flame, X } from "lucide-react";
+import { PiFireFill } from "react-icons/pi";
+import { IoClose } from "react-icons/io5";
 import { Dialog, DialogContent, DialogClose } from "@/components/ui/Dialog";
 
 interface StreakPopupProps {
@@ -29,13 +30,13 @@ export const StreakPopup: React.FC<StreakPopupProps> = ({ isOpen, onClose, strea
       >
         <DialogClose asChild>
           <button className={styles.closeBtn} aria-label="Close">
-            <X size={18} />
+            <IoClose size={18} />
           </button>
         </DialogClose>
 
         <div className={styles.header}>
           <div className={styles.iconRing}>
-            <Flame fill="currentColor" className={styles.fireIcon} />
+            <PiFireFill className={styles.fireIcon} />
           </div>
           <h2 className={styles.title}>Streak Maintained!</h2>
         </div>

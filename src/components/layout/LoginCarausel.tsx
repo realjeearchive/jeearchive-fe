@@ -23,9 +23,7 @@ import {
   Activity,
   Filter,
   Play,
-  Pause,
 } from "lucide-react"
-import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion"
 
 // --- Slide Data ---
 const onboardingSlides = [
@@ -53,25 +51,6 @@ export function OnboardingCarousel() {
   const [plugin] = React.useState(() =>
     Autoplay({ delay: 5000, stopOnInteraction: false })
   )
-  const reducedMotion = usePrefersReducedMotion()
-  const [isPlaying, setIsPlaying] = React.useState(true)
-
-  React.useEffect(() => {
-    if (reducedMotion) {
-      plugin.stop()
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- stops the plugin (an external system) and syncs the button's label to that same reduced-motion change; not derivable at render time.
-      setIsPlaying(false)
-    }
-  }, [reducedMotion, plugin])
-
-  const togglePlay = () => {
-    if (isPlaying) {
-      plugin.stop()
-    } else {
-      plugin.play()
-    }
-    setIsPlaying((prev) => !prev)
-  }
 
   return (
     <LazyMotion features={domAnimation}>
@@ -79,20 +58,7 @@ export function OnboardingCarousel() {
         plugins={[plugin]}
         className="w-[71%] max-lg:w-full h-full"
         opts={{ align: "start", loop: true }}
-        onMouseEnter={() => plugin.stop()}
-        onMouseLeave={() => {
-          if (isPlaying && !reducedMotion) plugin.play()
-        }}
-        onFocusCapture={() => plugin.stop()}
       >
-        <button
-          type="button"
-          onClick={togglePlay}
-          className="absolute top-4 right-4 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm transition hover:bg-black/50"
-          aria-label={isPlaying ? "Pause slide rotation" : "Resume slide rotation"}
-        >
-          {isPlaying ? <Pause size={14} /> : <Play size={14} />}
-        </button>
         <CarouselContent className="h-full">
         {onboardingSlides.map((slide) => (
           <CarouselItem key={slide.id} className="basis-full h-full">
@@ -252,7 +218,7 @@ function CardOnePYQ({ isFirst = false }: { isFirst?: boolean }) {
               initial={isFirst ? false : { opacity: 0 }}
               whileInView={{ opacity: 1 }}
               transition={{ delay: 0.35 }}
-              className="text-[11px] text-slate-600 font-medium mt-0.5"
+              className="text-[10.5px] text-slate-400 font-medium mt-0.5"
             >
               JEE Archive · {totalQ} Questions
             </motion.p>
@@ -265,7 +231,7 @@ function CardOnePYQ({ isFirst = false }: { isFirst?: boolean }) {
             initial={isFirst ? false : { opacity: 0, y: 6 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.38, type: "spring" }}
-            className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-emerald-500 text-white shadow-sm shadow-emerald-200"
+            className="flex items-center gap-1.5 text-[10px] font-bold px-3 py-1.5 rounded-full bg-emerald-500 text-white shadow-sm shadow-emerald-200"
           >
             <CheckCircle2 size={9} strokeWidth={3} /> JEE Main
           </motion.span>
@@ -273,7 +239,7 @@ function CardOnePYQ({ isFirst = false }: { isFirst?: boolean }) {
             initial={isFirst ? false : { opacity: 0, y: 6 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.46, type: "spring" }}
-            className="flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full border-2 border-orange-400 text-orange-600 bg-orange-50"
+            className="flex items-center gap-1.5 text-[10px] font-bold px-3 py-1.5 rounded-full border-2 border-orange-400 text-orange-500 bg-orange-50"
           >
             <CheckCircle2 size={9} strokeWidth={3} /> JEE Advanced
           </motion.span>
@@ -303,9 +269,9 @@ function CardOnePYQ({ isFirst = false }: { isFirst?: boolean }) {
           className="relative group"
         >
           <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-            <Search size={12} className="text-slate-600 group-hover:text-orange-600 transition-colors duration-200" />
+            <Search size={12} className="text-slate-400 group-hover:text-orange-400 transition-colors duration-200" />
           </div>
-          <div className="w-full bg-white rounded-xl py-2 pl-8 pr-3 border border-slate-200/80 text-[11px] text-slate-600 font-medium shadow-[0_1px_4px_rgba(0,0,0,0.04)] hover:border-orange-200 hover:shadow-[0_2px_8px_rgba(249,79,57,0.08)] transition-all duration-200">
+          <div className="w-full bg-white rounded-xl py-2 pl-8 pr-3 border border-slate-200/80 text-[11px] text-slate-400 font-medium shadow-[0_1px_4px_rgba(0,0,0,0.04)] hover:border-orange-200 hover:shadow-[0_2px_8px_rgba(249,79,57,0.08)] transition-all duration-200">
             Search questions...
           </div>
         </motion.div>
@@ -313,7 +279,7 @@ function CardOnePYQ({ isFirst = false }: { isFirst?: boolean }) {
 
       {/* ── Progress ── */}
       <div className="px-4 pb-2.5 shrink-0">
-        <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Progress</p>
+        <p className="text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Progress</p>
         <motion.div
           initial={isFirst ? false : { opacity: 0, y: 8 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -344,7 +310,7 @@ function CardOnePYQ({ isFirst = false }: { isFirst?: boolean }) {
               >
                 {solved}
               </motion.span>
-              <span className="text-[11px] text-slate-600 font-medium leading-none mt-0.5">/{totalQ}</span>
+              <span className="text-[8.5px] text-slate-400 font-medium leading-none mt-0.5">/{totalQ}</span>
               <span className="text-[7.5px] text-emerald-500 font-bold mt-1 leading-none">✓ Solved</span>
             </div>
           </div>
@@ -357,7 +323,7 @@ function CardOnePYQ({ isFirst = false }: { isFirst?: boolean }) {
               transition={{ delay: 0.72 }}
               className="bg-blue-50/80 rounded-xl px-2.5 py-2 border border-blue-100/60"
             >
-              <p className="text-[11px] font-bold text-blue-600 mb-0.5">Mains</p>
+              <p className="text-[9.5px] font-bold text-blue-500 mb-0.5">Mains</p>
               <p className="text-[13px] font-bold text-slate-700 leading-none">0/{mainsTotal}</p>
             </motion.div>
             <motion.div
@@ -366,7 +332,7 @@ function CardOnePYQ({ isFirst = false }: { isFirst?: boolean }) {
               transition={{ delay: 0.8 }}
               className="bg-orange-50/80 rounded-xl px-2.5 py-2 border border-orange-100/60"
             >
-              <p className="text-[11px] font-bold text-orange-600 mb-0.5">Advanced</p>
+              <p className="text-[9.5px] font-bold text-orange-500 mb-0.5">Advanced</p>
               <p className="text-[13px] font-bold text-slate-700 leading-none">{advSolved}/{advTotal}</p>
             </motion.div>
           </div>
@@ -392,12 +358,12 @@ function CardOnePYQ({ isFirst = false }: { isFirst?: boolean }) {
             className="flex bg-white border border-slate-200 rounded-xl overflow-hidden shadow-[0_1px_3px_rgba(0,0,0,0.05)]"
           >
             <span
-              className="px-3 py-1.5 text-[11px] font-bold text-white"
+              className="px-3 py-1.5 text-[10px] font-bold text-white"
               style={{ background: "linear-gradient(135deg, #FF6B4A, #F94F39)" }}
             >
               JEE Main
             </span>
-            <span className="px-3 py-1.5 text-[11px] font-bold text-slate-600">JEE Advanced</span>
+            <span className="px-3 py-1.5 text-[10px] font-bold text-slate-400">JEE Advanced</span>
           </motion.div>
         </div>
 
@@ -413,12 +379,12 @@ function CardOnePYQ({ isFirst = false }: { isFirst?: boolean }) {
               className="flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-slate-100 shadow-[0_1px_3px_rgba(0,0,0,0.03)] cursor-default transition-colors duration-150"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="shrink-0 text-[11px] font-bold text-slate-600">{q.id}.</span>
-                <span className="text-[11px] text-slate-700 font-medium truncate">{q.text}</span>
+                <span className="shrink-0 text-[9.5px] font-bold text-slate-300">{q.id}.</span>
+                <span className="text-[10.5px] text-slate-700 font-medium truncate">{q.text}</span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded-md">{q.year}</span>
-                <span className="text-[11px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md border border-blue-100/80">{q.type}</span>
+                <span className="text-[9px] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-md">{q.year}</span>
+                <span className="text-[9px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md border border-blue-100/80">{q.type}</span>
               </div>
             </motion.div>
           ))}
@@ -445,7 +411,7 @@ function CardTwoBackHeatmap() {
         <span className="font-bold text-slate-600 text-xs">Chapter Heatmap</span>
       </div>
       <div className="p-4 flex-1">
-        <p className="text-[11px] text-slate-600 font-bold mb-3 uppercase tracking-wider">Weakness Detection</p>
+        <p className="text-[9px] text-slate-400 font-bold mb-3 uppercase tracking-wider">Weakness Detection</p>
         <div className="grid grid-cols-6 gap-1.5">
           {grid.map((status, i) => {
             let color = "bg-emerald-200"
@@ -464,7 +430,7 @@ function CardTwoBackHeatmap() {
         </div>
         <div className="mt-4 flex gap-3">
           {[["bg-emerald-300", "Strong"], ["bg-amber-200", "Review"], ["bg-rose-300", "Weak"]].map(([c, l]) => (
-            <span key={l} className="flex items-center gap-1 text-[11px] text-slate-500 font-semibold">
+            <span key={l} className="flex items-center gap-1 text-[9px] text-slate-500 font-semibold">
               <span className={`h-2 w-2 rounded-sm ${c} inline-block`} />{l}
             </span>
           ))}
@@ -506,7 +472,7 @@ function CardTwoFrontDNA() {
             >
               Performance
             </motion.h3>
-            <p className="text-[11px] text-slate-600 mt-0.5">Last 5 Tests · Overall</p>
+            <p className="text-[10px] text-slate-400 mt-0.5">Last 5 Tests · Overall</p>
           </div>
           <motion.div
             initial={{ opacity: 0, scale: 0.85 }}
@@ -515,7 +481,7 @@ function CardTwoFrontDNA() {
             className="flex items-center gap-1.5 bg-blue-50 border border-blue-100 rounded-xl px-2.5 py-1.5"
           >
             <BarChart3 size={11} className="text-blue-500" />
-            <span className="text-[11px] font-bold text-blue-600">Analytics</span>
+            <span className="text-[9.5px] font-bold text-blue-600">Analytics</span>
           </motion.div>
         </div>
       </div>
@@ -552,7 +518,7 @@ function CardTwoFrontDNA() {
                   />
                 </svg>
               </div>
-              <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wide leading-none">{m.label}</p>
+              <p className="text-[9px] font-bold text-slate-400 uppercase tracking-wide leading-none">{m.label}</p>
               <motion.p
                 className="text-[17px] font-bold leading-tight mt-0.5"
                 style={{ color: m.color }}
@@ -562,7 +528,7 @@ function CardTwoFrontDNA() {
               >
                 {m.value}
               </motion.p>
-              <p className="text-[11px] text-slate-600 leading-none mt-0.5">{m.sub}</p>
+              <p className="text-[9px] text-slate-400 leading-none mt-0.5">{m.sub}</p>
             </motion.div>
           )
         })}
@@ -573,15 +539,15 @@ function CardTwoFrontDNA() {
         <div className="bg-slate-50/80 rounded-2xl p-3 border border-slate-100 h-full flex flex-col">
           <div className="flex items-center justify-between mb-1.5 shrink-0">
             <div>
-              <p className="text-[11px] font-bold text-slate-700 uppercase tracking-wide">Performance Trend</p>
+              <p className="text-[10px] font-bold text-slate-700 uppercase tracking-wide">Performance Trend</p>
               <div className="flex items-center gap-1 mt-0.5">
                 <TrendingDown size={9} className="text-rose-500" />
-                <span className="text-[11px] text-rose-500 font-semibold">121 pts decline</span>
+                <span className="text-[9.5px] text-rose-500 font-semibold">121 pts decline</span>
               </div>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="h-1.5 w-4 rounded-full bg-gradient-to-r from-orange-400 to-rose-500" />
-              <span className="text-[11px] text-slate-600 font-medium">Score</span>
+              <span className="text-[9px] text-slate-400 font-medium">Score</span>
             </div>
           </div>
 
@@ -736,7 +702,7 @@ function CardThreeExamImage() {
             <span className="animate-ping absolute inline-flex h-full w-full bg-green-400 opacity-75 rounded-full" />
             <span className="relative inline-flex h-2.5 w-2.5 bg-green-500 rounded-full" />
           </div>
-          <span className="text-[11px] font-extrabold text-slate-800 uppercase tracking-widest whitespace-nowrap">
+          <span className="text-[10px] font-extrabold text-slate-800 uppercase tracking-widest whitespace-nowrap">
             Live Preview
           </span>
         </motion.div>

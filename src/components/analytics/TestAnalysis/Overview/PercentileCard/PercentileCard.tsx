@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useParams } from "next/navigation";
-import { Award, TrendingUp } from "lucide-react";
+import { FiTrendingUp, FiAward } from "react-icons/fi";
 import styles from "./PercentileCard.module.css";
 // 🔥 FIX: Imported AnalyticsDataPayload to replace the 'any' type
 import { AllTestDetail, AnalyticsDataPayload } from "@/store/useAnalyticsStore";
@@ -123,7 +123,7 @@ useEffect(() => {
       <div className={styles.content}>
         <div className={styles.header}>
           <div className={styles.iconBox} aria-hidden="true">
-            {isAdvanced ? <Award size={16} /> : <TrendingUp size={16} />}
+            {isAdvanced ? <FiAward size={16} /> : <FiTrendingUp size={16} />}
           </div>
           <span className={styles.headerTitle}>
             {isAdvanced ? "Predicted Rank" : "Predicted Percentile"}

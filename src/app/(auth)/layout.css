@@ -53,7 +53,7 @@
 }
 
 /* 📱 MOBILE FIX: Dark background to block bright carousel colors */
-@media (max-width: 900px) {
+@media (max-width: 899px) {
   .maintenance-banner {
     /* Solid dark background ensures text contrast against bright slides */
     background: rgba(18, 18, 22, 0.95); 
@@ -62,7 +62,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 600px) {
   .maintenance-banner {
     top: 16px;
     right: 16px;
@@ -138,7 +138,7 @@
 /* =========================================
    🔥 MOBILE STYLES
    ========================================= */
-@media (max-width: 900px) {
+@media (max-width: 899px) {
   .onboarding {
     height: 100vh;
     width: 100vw;
@@ -277,7 +277,7 @@
   }
 }
 
-@media (min-width: 640px) and (max-width: 900px) {
+@media (min-width: 600px) and (max-width: 899px) {
   .form-section.expanded {
     width: 100vw;
     max-width: none;
@@ -398,7 +398,7 @@
   margin: 0;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 600px) {
   .auth-footer-links {
     font-size: 10px;
   }

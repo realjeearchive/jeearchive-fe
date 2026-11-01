@@ -1,7 +1,7 @@
 "use client";
 
 import styles from "./QuestionMetaBar.module.css";
-import { ArrowDown } from "lucide-react";
+import { FaArrowDownLong } from "react-icons/fa6";
 
 interface QuestionMetaBarProps {
   questionNumber: number;
@@ -36,7 +36,7 @@ export function QuestionMetaBar({
         title="Scroll to bottom"
         aria-label="Scroll to bottom of question"
       >
-        <ArrowDown aria-hidden="true" />
+        <FaArrowDownLong aria-hidden="true" />
       </button>
     </div>
   );

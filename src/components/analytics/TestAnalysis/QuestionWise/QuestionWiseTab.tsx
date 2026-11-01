@@ -2,14 +2,14 @@
 
 import React from "react";
 import styles from "./QuestionWiseTab.module.css";
-import { List } from "lucide-react";
+import { FiList } from "react-icons/fi";
 
 export const QuestionWiseTab = () => {
   return (
     <section className={styles.container} aria-label="Question wise analysis">
       <div className={styles.placeholderCard}>
         <div className={styles.iconWrapper} aria-hidden="true">
-          <List size={32} />
+          <FiList size={32} />
         </div>
         <h3 className={styles.title}>Question Wise Analysis Coming Soon</h3>
         <p className={styles.subtitle}>

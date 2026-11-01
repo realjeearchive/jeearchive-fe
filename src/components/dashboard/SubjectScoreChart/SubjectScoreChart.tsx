@@ -4,7 +4,7 @@ import React from "react";
 import { ResponsiveBar } from "@nivo/bar";
 import { dashboardNivoTheme } from "@/theme/nivoTheme";
 import styles from "./SubjectScoreChart.module.css";
-import { TrendingUp } from "lucide-react";
+import { FiTrendingUp } from "react-icons/fi";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface SubjectScoreChartProps {
@@ -131,7 +131,7 @@ const SubjectScoreChart: React.FC<SubjectScoreChartProps> = ({ data }) => {
             </div>
             <div className={styles.emptyOverlay}>
               <div className={styles.emptyIconBox} aria-hidden="true">
-                <TrendingUp size={24} />
+                <FiTrendingUp size={24} />
               </div>
               <p className={styles.emptyText}>Unlock Score Breakdown</p>
               <span className={styles.emptySubText}>

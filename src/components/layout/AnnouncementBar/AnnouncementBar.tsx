@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X } from "lucide-react";
+import { FiX } from "react-icons/fi";
 import styles from "./AnnouncementBar.module.css";
 import { useBannerQuery } from "@/features/announcement/useBannerQuery";
 
@@ -113,7 +113,7 @@ export default function AnnouncementBar() {
         className={styles.closeBtn}
         aria-label="Dismiss announcement"
       >
-        <X size={14} strokeWidth={2} />
+        <FiX size={14} strokeWidth={2} />
       </button>
     </div>
   );

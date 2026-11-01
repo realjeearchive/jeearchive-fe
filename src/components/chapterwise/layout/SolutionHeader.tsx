@@ -2,7 +2,19 @@
 
 import React, { useState, useEffect } from "react";
 import styles from "./SolutionHeader.module.css";
-import { AlertTriangle, ArrowLeft, Atom, Bookmark, Clock, PauseCircle, PlayCircle, FileText, FlaskConical, Maximize2, Menu, Minimize2, Sigma } from "lucide-react";
+import {
+  FiArrowLeft,
+  FiMenu,
+  FiPlayCircle,
+  FiPauseCircle,
+  FiBookmark,
+  FiAlertTriangle,
+  FiClock,
+  FiMaximize2,
+  FiMinimize2,
+} from "react-icons/fi";
+import { TbMathFunction, TbAtom, TbFlask } from "react-icons/tb";
+import { FileText } from "lucide-react";
 
 interface SolutionHeaderProps {
   testName: string;
@@ -106,7 +118,7 @@ export const SolutionHeader = ({
       <div className={styles.topRow}>
         <div className={styles.leftSection}>
           <button onClick={onBack} className={styles.backBtn} aria-label="Go back">
-            <ArrowLeft size={20} aria-hidden="true" />
+            <FiArrowLeft size={20} aria-hidden="true" />
           </button>
           <div className={styles.titleBlock}>
             <h1 className={styles.mainTitle}>
@@ -125,9 +137,9 @@ export const SolutionHeader = ({
             title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
           >
             {isFullscreen ? (
-              <Minimize2 size={14} aria-hidden="true" />
+              <FiMinimize2 size={14} aria-hidden="true" />
             ) : (
-              <Maximize2 size={14} aria-hidden="true" />
+              <FiMaximize2 size={14} aria-hidden="true" />
             )}
           </button>
 
@@ -137,16 +149,16 @@ export const SolutionHeader = ({
               onClick={onToggleSidebar}
               aria-label="Open question panel"
             >
-              <Menu size={14} aria-hidden="true" /> <span>Question Panel</span>
+              <FiMenu size={14} aria-hidden="true" /> <span>Question Panel</span>
             </button>
           )}
         </div>
       </div>
 
       <nav className={getTabsRowClass()} aria-label="Subject and solution tabs">
-        {renderSubjectTab("Mathematics", Sigma)}
-        {renderSubjectTab("Physics", Atom)}
-        {renderSubjectTab("Chemistry", FlaskConical)}
+        {renderSubjectTab("Mathematics", TbMathFunction)}
+        {renderSubjectTab("Physics", TbAtom)}
+        {renderSubjectTab("Chemistry", TbFlask)}
 
         {isCurrentQuestionSubmitted && (
           <>
@@ -164,7 +176,7 @@ export const SolutionHeader = ({
               onClick={() => onTabChange("history")}
               aria-pressed={activeTab === "history"}
             >
-              <Clock className={styles.tabIcon} size={16} strokeWidth={2} aria-hidden="true" />
+              <FiClock className={styles.tabIcon} size={16} strokeWidth={2} aria-hidden="true" />
               <span>History</span>
             </button>
           </>
@@ -180,7 +192,7 @@ export const SolutionHeader = ({
                 aria-label={`${isTimerRunning ? "Pause" : "Start"} timer`}
               >
                 <span>{timerSlot ?? "00:00"}</span>
-                {isTimerRunning ? <PauseCircle size={16} aria-hidden="true" /> : <PlayCircle size={16} aria-hidden="true" />}
+                {isTimerRunning ? <FiPauseCircle size={16} aria-hidden="true" /> : <FiPlayCircle size={16} aria-hidden="true" />}
               </button>
 
               {showTimerPrompt && !isTimerRunning && (
@@ -202,7 +214,7 @@ export const SolutionHeader = ({
               aria-label={isBookmarked ? "Remove bookmark" : "Bookmark this question"}
               aria-pressed={isBookmarked}
             >
-              <Bookmark size={13} fill={isBookmarked ? "currentColor" : "none"} aria-hidden="true" />
+              <FiBookmark size={13} fill={isBookmarked ? "currentColor" : "none"} aria-hidden="true" />
               <span className={styles.btnText}>{isBookmarked ? "Bookmarked" : "Bookmark"}</span>
             </button>
 
@@ -213,7 +225,7 @@ export const SolutionHeader = ({
               disabled
               style={{ opacity: 0.5, cursor: "not-allowed" }}
             >
-              <AlertTriangle size={13} aria-hidden="true" />{" "}
+              <FiAlertTriangle size={13} aria-hidden="true" />{" "}
               <span className={styles.btnText}>Report (Soon)</span>
             </button>
           </div>

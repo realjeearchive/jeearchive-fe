@@ -1,6 +1,6 @@
 import React from "react";
 import styles from "./QuestionStats.module.css";
-import { Clock, Target } from "lucide-react";
+import { FiClock, FiTarget } from "react-icons/fi";
 
 interface QuestionStatsProps {
   userTime: string;
@@ -28,7 +28,7 @@ export const QuestionStats = ({
     <section className={styles.container} aria-label="Question statistics">
       <div className={styles.statBlock}>
         <div className={`${styles.iconWrapper} ${styles.iconTime}`} aria-hidden="true">
-          <Clock size={18} />
+          <FiClock size={18} />
         </div>
 
         <div className={styles.content}>
@@ -47,7 +47,7 @@ export const QuestionStats = ({
 
       <div className={styles.statBlock}>
         <div className={`${styles.iconWrapper} ${styles.iconAcc}`} aria-hidden="true">
-          <Target size={18} />
+          <FiTarget size={18} />
         </div>
 
         <div className={styles.content}>

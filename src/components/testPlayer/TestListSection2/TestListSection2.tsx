@@ -1,7 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertTriangle, BarChart2, BookOpen, Clock, FileText, Moon, Sun, Play, RefreshCw } from "lucide-react";
+import {
+  FiPlay,
+  FiBarChart2,
+  FiBookOpen,
+  FiRefreshCw,
+  FiAlertTriangle,
+  FiSun,
+  FiMoon,
+  FiClock,
+  FiFileText,
+} from "react-icons/fi";
 import styles from "./TestListSection2.module.css";
 import { Dialog, DialogContent } from "@/components/ui/Dialog";
 
@@ -86,7 +96,7 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
               onClick={() => item.sessionId && onViewAnalytics(item.sessionId, item.createdAt)}
               aria-label={`View analytics for ${item.title}`}
             >
-              <BarChart2 size={14} aria-hidden="true" />
+              <FiBarChart2 size={14} aria-hidden="true" />
               Analytics
             </button>
             <button
@@ -94,7 +104,7 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
               onClick={() => item.sessionId && onViewSolutions(item.sessionId)}
               aria-label={`View solutions for ${item.title}`}
             >
-              <BookOpen size={14} aria-hidden="true" />
+              <FiBookOpen size={14} aria-hidden="true" />
               Solutions
             </button>
           </div>
@@ -104,7 +114,7 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
               onClick={() => handleRestartClick(item.id)}
               aria-label={`Restart ${item.title}`}
             >
-              <RefreshCw size={12} aria-hidden="true" />
+              <FiRefreshCw size={12} aria-hidden="true" />
               Restart Test
             </button>
           )}
@@ -123,7 +133,7 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
             onClick={() => onResume(item.id, item.sessionId!)}
             aria-label={`Resume ${item.title}`}
           >
-            <Play size={14} aria-hidden="true" style={{ fill: "currentColor" }} />
+            <FiPlay size={14} aria-hidden="true" style={{ fill: "currentColor" }} />
             Resume Test
           </button>
           {!hideRestart && (
@@ -132,7 +142,7 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
               onClick={() => handleRestartClick(item.id)}
               aria-label={`Restart ${item.title}`}
             >
-              <RefreshCw size={12} aria-hidden="true" />
+              <FiRefreshCw size={12} aria-hidden="true" />
               Restart
             </button>
           )}
@@ -148,7 +158,7 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
           onClick={() => onStart(item.id)}
           aria-label={`Start ${item.title}`}
         >
-          <Play size={14} aria-hidden="true" />
+          <FiPlay size={14} aria-hidden="true" />
           Take Test
         </button>
       </div>
@@ -202,11 +212,11 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
                       aria-hidden="true"
                     >
                       {slot.isMorning === true ? (
-                        <Sun size={16} />
+                        <FiSun size={16} />
                       ) : slot.isMorning === false ? (
-                        <Moon size={16} />
+                        <FiMoon size={16} />
                       ) : (
-                        <FileText size={16} />
+                        <FiFileText size={16} />
                       )}
                     </div>
                   </div>
@@ -239,7 +249,7 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
                     </span>
                   )}
                   <div className={styles.metaRow}>
-                    <Clock size={11} aria-hidden="true" />
+                    <FiClock size={11} aria-hidden="true" />
                     <span>{item.meta}</span>
                   </div>
                 </div>
@@ -264,7 +274,7 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
           className={styles.modalContent}
         >
           <div className={styles.modalIconWrapper} aria-hidden="true">
-            <AlertTriangle size={20} className={styles.modalIcon} />
+            <FiAlertTriangle size={20} className={styles.modalIcon} />
           </div>
           <h3 className={styles.modalTitle}>
             Restart Test?
