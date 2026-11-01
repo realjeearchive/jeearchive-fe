@@ -24,7 +24,15 @@ interface HeaderProps {
   toggleSidebar: () => void;
 }
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// The parts of the (not yet in TS's DOM lib everywhere) Navigation API we use.
+interface NavigationLike {
+  canGoBack: boolean;
+  canGoForward: boolean;
+  addEventListener(type: "currententrychange", listener: () => void): void;
+  removeEventListener(type: "currententrychange", listener: () => void): void;
+}
+
+const UUID_PATTERN =/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const formatSegment = (segment: string): string => {
   return segment
@@ -75,6 +83,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const [canGoBack, setCanGoBack] = useState(false);
+  const [canGoForward, setCanGoForward] = useState(false);
   const [isGoalOpen, setIsGoalOpen] = useState(false);
   const prevQuestionsToday = useRef<number | null>(null);
 
@@ -106,9 +115,19 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
     router.forward();
   }, [router]);
 
+  // Enable/disable the arrows like the original in-app history stack did: the
+  // Navigation API knows whether there's an in-site entry behind/ahead of us.
+  // Browsers without it fall back to history.length and an always-enabled
+  // forward arrow (router.forward() is a harmless no-op with nothing ahead).
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- window.history.length isn't available at render/SSR time, and it can change across client-side navigations.
-    setCanGoBack(typeof window !== "undefined" && window.history.length > 1);
+    const nav = (window as unknown as { navigation?: NavigationLike }).navigation;
+    const update = () => {
+      setCanGoBack(nav ? nav.canGoBack : window.history.length > 1);
+      setCanGoForward(nav ? nav.canGoForward : true);
+    };
+    update();
+    nav?.addEventListener("currententrychange", update);
+    return () => nav?.removeEventListener("currententrychange", update);
   }, [pathname]);
 
   useEffect(() => {
@@ -157,8 +176,9 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
           </button>
           <button
             type="button"
-            className={`${styles.iconButton} ${styles.iconButtonActive}`}
+            className={`${styles.iconButton} ${canGoForward ? styles.iconButtonActive : styles.iconButtonDisabled}`}
             onClick={handleForward}
+            disabled={!canGoForward}
             data-title="Go forward (Alt + →)"
             aria-label="Go forward"
           >
