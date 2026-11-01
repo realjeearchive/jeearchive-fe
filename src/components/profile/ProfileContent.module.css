@@ -146,10 +146,6 @@
   font-family: inherit;
 }
 
-.editInput:focus-visible {
-  box-shadow: 0 2px 0 0 var(--color-brand-primary);
-}
-
 .editInput::placeholder {
   color: var(--text-secondary);
   opacity: 0.6;

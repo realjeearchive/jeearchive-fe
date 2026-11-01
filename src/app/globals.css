@@ -75,7 +75,10 @@ body {
   font-family: 'jeearchive-login-font', sans-serif;
 }
 
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+/* Keyboard focus ring for interactive controls. Text fields are left out on
+   purpose: browsers treat them as :focus-visible on mouse click too, which
+   would add a ring the design does not have. */
+:where(a, button, summary, [tabindex]:not(input):not(textarea)):focus-visible {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
 }

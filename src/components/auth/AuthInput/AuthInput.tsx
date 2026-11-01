@@ -32,9 +32,6 @@ export function AuthInput({
 
   return (
     <div className={Styles.inputWrapper}>
-      <label htmlFor={id} className={Styles.label}>
-        {label}
-      </label>
       <div className={Styles.inputInner}>
         <input
           id={id}
@@ -42,6 +39,7 @@ export function AuthInput({
           type={inputType}
           required={required}
           placeholder={resolvedPlaceholder}
+          aria-label={label} // No visible <label>: the design uses placeholders only.
           autoComplete={autoComplete}
           aria-invalid={!!error}
           className={`${Styles.onboardingInput} ${

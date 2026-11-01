@@ -309,10 +309,6 @@
   line-height: 1.6;
 }
 
-.textarea:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--color-brand-border-40);
-}
-
 .textarea::placeholder {
   color: var(--text-secondary);
   opacity: 0.4;

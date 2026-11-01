@@ -9,7 +9,10 @@ export default function CursorTrail() {
   const { cursorSize } = useTestPlayerAccessibility();
 
   useEffect(() => {
-    const MAX_NODES = 20;
+    // At one node per animation frame (~60/s) with a 0.7s fade, ~42 are alive
+    // at once - the original trail length. Cap just above that so the trail
+    // looks the same while still bounding DOM growth on high-refresh screens.
+    const MAX_NODES = 48;
     const nodes: HTMLDivElement[] = [];
 
     let frame = 0;
