@@ -345,7 +345,7 @@ export default function OnboardingWizard() {
                             <ChevronDown size={20} className={styles.chevron} aria-hidden="true" />
                           </SelectIcon>
                         </SelectTrigger>
-                        <SelectContent className={styles.dropdownMenu}>
+                        <SelectContent className={styles.dropdownMenu} align="start" sideOffset={8}>
                           {CATEGORIES.map((cat) => (
                             <SelectItem
                               key={cat}

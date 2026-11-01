@@ -39,16 +39,23 @@ export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps
     ref
   ) => (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className={overlayClassName} />
-      <DialogPrimitive.Content ref={ref} className={className} {...props}>
-        <DialogPrimitive.Title className={visuallyHideTitle ? "sr-only" : undefined}>
-          {title}
-        </DialogPrimitive.Title>
-        {description && (
-          <DialogPrimitive.Description className="sr-only">{description}</DialogPrimitive.Description>
-        )}
-        {children}
-      </DialogPrimitive.Content>
+      {/* Content is nested inside the Overlay (a pattern Radix supports) to
+          keep the original <div class="overlay"><div class="modal"> structure:
+          every popup's CSS centres and stacks the modal via its overlay
+          (fixed + flex + z-index), and the modal box has no positioning of
+          its own. As siblings, the modal rendered off-centre behind its
+          overlay. Clicking the overlay still counts as "outside". */}
+      <DialogPrimitive.Overlay className={overlayClassName}>
+        <DialogPrimitive.Content ref={ref} className={className} {...props}>
+          <DialogPrimitive.Title className={visuallyHideTitle ? "sr-only" : undefined}>
+            {title}
+          </DialogPrimitive.Title>
+          {description && (
+            <DialogPrimitive.Description className="sr-only">{description}</DialogPrimitive.Description>
+          )}
+          {children}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Overlay>
     </DialogPrimitive.Portal>
   )
 );

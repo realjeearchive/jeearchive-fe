@@ -68,7 +68,9 @@ export const DailyGoalPopup: React.FC<DailyGoalPopupProps> = ({ isOpen, onOpenCh
         <Popover.Content
           className={styles.popupContainer}
           align="end"
-          sideOffset={8}
+          // Matches the original absolute placement: top: calc(100% + 12px), right: -8px.
+          sideOffset={12}
+          alignOffset={-8}
           aria-label="Daily goals"
           onOpenAutoFocus={(e) => {
             e.preventDefault();
