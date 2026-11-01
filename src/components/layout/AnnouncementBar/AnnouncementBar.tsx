@@ -2,21 +2,13 @@
 
 import React, { useState, useEffect } from "react";
 import { X } from "lucide-react";
-import { useShallow } from "zustand/react/shallow";
 import styles from "./AnnouncementBar.module.css";
-import { useAnnouncementStore } from "@/store/useAnnouncementStore";
+import { useBannerQuery } from "@/features/announcement/useBannerQuery";
 
 export default function AnnouncementBar() {
-  const { banner, fetchBanner } = useAnnouncementStore(
-    useShallow((s) => ({ banner: s.banner, fetchBanner: s.fetchBanner }))
-  );
+  const { data: banner } = useBannerQuery();
   const [isVisible, setIsVisible] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
-
-  // Fetch the data from the backend when the layout mounts
-  useEffect(() => {
-    fetchBanner();
-  }, [fetchBanner]);
 
   useEffect(() => {
     if (!banner) return;

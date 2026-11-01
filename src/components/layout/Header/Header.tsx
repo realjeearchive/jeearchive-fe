@@ -10,7 +10,9 @@ import { useUserStore } from "@/store";
 import { useStreakStore } from "@/store/useStreakStore";
 
 import { useNotificationStore } from "@/store/useNotificationStore";
-import { NotificationPopup } from "@/components/popups/NotificationPopup/NotificationPopup";
+import { NotificationPopup, type NotificationItem } from "@/components/popups/NotificationPopup/NotificationPopup";
+import { useStreakQuery } from "@/features/streak/useStreakQuery";
+import { useNotificationsQuery } from "@/features/notification/useNotificationsQuery";
 import { StreakPopup } from "@/components/popups/StreakPopup/StreakPopup";
 import { DailyGoalPopup } from "@/components/popups/DailyGoalPopup/DailyGoalPopup";
 import { DISCORD_URL } from "@/config/contact";
@@ -44,24 +46,31 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
   const pathname = usePathname();
   const profile = useUserStore((s) => s.profile);
   
-  const { streak, loadStreak, isPopupOpen, setPopupOpen } = useStreakStore(
+  const { data: streak } = useStreakQuery();
+  const { isPopupOpen, setPopupOpen } = useStreakStore(
     useShallow((s) => ({
-      streak: s.streak,
-      loadStreak: s.loadStreak,
       isPopupOpen: s.isPopupOpen,
       setPopupOpen: s.setPopupOpen,
     }))
   );
 
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
-  const { notifications, unreadCount, loadNotifications, markAsRead } = useNotificationStore(
-    useShallow((s) => ({
-      notifications: s.notifications,
-      unreadCount: s.unreadCount,
-      loadNotifications: s.loadNotifications,
-      markAsRead: s.markAsRead,
-    }))
+  const { data: rawNotifications } = useNotificationsQuery();
+  const { readIds, markAsRead } = useNotificationStore(
+    useShallow((s) => ({ readIds: s.readIds, markAsRead: s.markAsRead }))
   );
+  const notifications = useMemo<NotificationItem[]>(
+    () =>
+      (rawNotifications ?? []).map((raw) => ({
+        id: raw.id,
+        subject: raw.subject,
+        content: raw.content,
+        createdAt: raw.created_at,
+        isRead: readIds.has(raw.id),
+      })),
+    [rawNotifications, readIds]
+  );
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const [canGoBack, setCanGoBack] = useState(false);
   const [isGoalOpen, setIsGoalOpen] = useState(false);
@@ -84,11 +93,6 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
       prevQuestionsToday.current = currQuestions;
     }
   }, [streak, profile?.id, setPopupOpen]);
-
-  useEffect(() => {
-    loadStreak();
-    loadNotifications();
-  }, [loadStreak, loadNotifications]);
 
   const pageTitle = useMemo(() => getPageTitle(pathname), [pathname]);
 
