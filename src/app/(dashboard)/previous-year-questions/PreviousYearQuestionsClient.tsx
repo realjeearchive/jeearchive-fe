@@ -15,11 +15,11 @@ const TestListSection2 = dynamic(
     loading: () => <Loader label="Loading papers..." />
   }
 );
-import {
-  fetchPaperAttemptsDetails,
-  createTestSession,
-  PaperAttemptDetail,
-} from "@/features/tests/api";
+import { createTestSession, PaperAttemptDetail } from "@/features/tests/api";
+import { usePaperAttemptsQuery, PAPER_ATTEMPTS_QUERY_KEY } from "@/features/tests/usePaperAttemptsQuery";
+import { queryClient } from "@/lib/queryClient";
+
+const NO_PAPERS: PaperAttemptDetail[] = [];
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
 import Styles from "./previousYearQuestions.module.css";
@@ -31,8 +31,6 @@ export function PreviousYearQuestionsClient() {
 
   const [examType, setExamType] = useState<"MAIN" | "ADVANCED">("MAIN");
   const [selectedYear, setSelectedYear] = useState<string>("2026");
-  const [papersWithStatus, setPapersWithStatus] = useState<PaperAttemptDetail[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
 
   const isMains = examType === "MAIN";
   const apiExamType = isMains ? "JEE_MAIN" : "JEE_ADVANCED";
@@ -50,32 +48,11 @@ export function PreviousYearQuestionsClient() {
     }
   }
 
+  const { data: papersWithStatus = NO_PAPERS, isPending: isLoading, error } = usePaperAttemptsQuery(apiExamType, selectedYear);
+
   useEffect(() => {
-    async function loadData() {
-      if (!selectedYear) return;
-      setIsLoading(true);
-      try {
-        const res = await fetchPaperAttemptsDetails(apiExamType, selectedYear);
-        if (res.success && res.data) {
-          setPapersWithStatus(res.data);
-        } else {
-          if (!useRateLimitStore.getState().isRateLimited) {
-            toast.error("Couldn't load papers. Try refreshing.");
-          }
-          setPapersWithStatus([]);
-        }
-      } catch (err) {
-        console.error("Fetch failed", err);
-        if (!useRateLimitStore.getState().isRateLimited) {
-          toast.error("Network issue. Please check your connection.");
-        }
-        setPapersWithStatus([]);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    loadData();
-  }, [selectedYear, apiExamType]);
+    if (error && !useRateLimitStore.getState().isRateLimited) toast.error(error.message);
+  }, [error]);
 
   const formattedItems: TestCardItem[] = React.useMemo(() => {
     const sortedPapers = [...papersWithStatus].sort((a, b) => {
@@ -140,6 +117,7 @@ export function PreviousYearQuestionsClient() {
     try {
       const res = await createTestSession(paperId);
       if (res.success && res.data?.testId) {
+        void queryClient.invalidateQueries({ queryKey: PAPER_ATTEMPTS_QUERY_KEY });
         router.push(
           `/previous-year-questions/${examPath}/${selectedYear}/tests/${paperId}?sid=${res.data.testId}`
         );

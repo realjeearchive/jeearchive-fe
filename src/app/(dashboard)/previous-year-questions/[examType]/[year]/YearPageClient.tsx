@@ -1,7 +1,7 @@
 "use client";
 
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Styles from "./yearPage.module.css";
@@ -16,11 +16,12 @@ const TestListSection2 = dynamic(
     loading: () => <Loader label="Loading papers..." />
   }
 );
-import {
-  fetchPaperAttemptsDetails,
-  createTestSession,
-  PaperAttemptDetail,
-} from "@/features/tests/api";
+import { createTestSession, PaperAttemptDetail } from "@/features/tests/api";
+import { usePaperAttemptsQuery, PAPER_ATTEMPTS_QUERY_KEY } from "@/features/tests/usePaperAttemptsQuery";
+import { queryClient } from "@/lib/queryClient";
+import { useRateLimitStore } from "@/store/useRateLimitStore";
+
+const NO_PAPERS: PaperAttemptDetail[] = [];
 
 interface YearPageClientProps {
   examType: string;
@@ -30,33 +31,15 @@ interface YearPageClientProps {
 export function YearPageClient({ examType, year }: YearPageClientProps) {
   const router = useRouter();
 
-  const [papersWithStatus, setPapersWithStatus] = useState<PaperAttemptDetail[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
   const isMains = examType === "jee-mains";
   const apiExamType = isMains ? "JEE_MAIN" : "JEE_ADVANCED";
   const displayTitle = isMains ? "JEE Main" : "JEE Advanced";
 
+  const { data: papersWithStatus = NO_PAPERS, isPending: isLoading, error } = usePaperAttemptsQuery(apiExamType, year);
+
   useEffect(() => {
-    async function loadData() {
-      if (!year || !examType) return;
-      setIsLoading(true);
-      try {
-        const res = await fetchPaperAttemptsDetails(apiExamType, year);
-        if (res.success && res.data) {
-          setPapersWithStatus(res.data);
-        } else {
-          toast.error("Couldn't load papers. Try refreshing the page.");
-        }
-      } catch (e) {
-        console.error("Fetch failed", e);
-        toast.error("No internet? Check your connection and refresh.");
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    loadData();
-  }, [year, examType, apiExamType]);
+    if (error && !useRateLimitStore.getState().isRateLimited) toast.error(error.message);
+  }, [error]);
 
   const formattedItems: TestCardItem[] = papersWithStatus.map((paper) => {
     let status: TestCardItem["status"] = "NOT_ATTEMPTED";
@@ -91,6 +74,7 @@ export function YearPageClient({ examType, year }: YearPageClientProps) {
     try {
       const res = await createTestSession(paperId);
       if (res.success && res.data?.testId) {
+        void queryClient.invalidateQueries({ queryKey: PAPER_ATTEMPTS_QUERY_KEY });
         router.push(
           `/previous-year-questions/${examType}/${year}/tests/${paperId}?sid=${res.data.testId}`
         );
