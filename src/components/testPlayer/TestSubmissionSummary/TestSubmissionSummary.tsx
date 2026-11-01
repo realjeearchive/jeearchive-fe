@@ -3,6 +3,7 @@
 import { useTestEngineStore } from "@/features/tests/testEngineStore";
 import { useShallow } from "zustand/react/shallow";
 import { queryClient } from "@/lib/queryClient";
+import { markStaleAfterTestSubmit } from "@/lib/staleAfterSubmit";
 import { DASHBOARD_QUERY_KEY } from "@/features/dashboard/useDashboardQuery";
 import { fetchDashboardData } from "@/features/dashboard/api";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -57,6 +58,7 @@ export function TestSubmissionSummary() {
 
     try {
       await submitTest();
+      markStaleAfterTestSubmit();
 
       try {
         const dashboardResponse = await fetchDashboardData();

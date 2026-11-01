@@ -4,7 +4,9 @@ import React, { useMemo, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useShallow } from "zustand/react/shallow";
 import { useChapterPracticeStore } from "@/store/useChapterPracticeStore";
-import { fetchQuestionAttempts, ChapterAttempt, QuestionAttemptsResponse } from "@/features/chapterWise/api";
+import { ChapterAttempt, QuestionAttemptsResponse } from "@/features/chapterWise/api";
+import { useQuestionAttemptsQuery, questionAttemptsQueryKey } from "@/features/chapterWise/useQuestionAttemptsQuery";
+import { queryClient } from "@/lib/queryClient";
 
 import { SolutionLayout } from "./layout/SolutionLayout";
 import { SolutionHeader } from "./layout/SolutionHeader";
@@ -87,6 +89,9 @@ const PracticeTimer = ({ questionId }: { questionId: string }) => {
   return <>{formatTime(seconds)}</>;
 };
 
+// Only called from the check-answer click handler, never during render.
+const newLocalAttemptStamp = () => ({ id: `local-${Date.now()}`, created_at: new Date().toISOString() });
+
 export const ChapterWiseInterface = ({
   questions: rawQuestions,
   chapterName,
@@ -136,8 +141,6 @@ export const ChapterWiseInterface = ({
   const [sessionSolved, setSessionSolved] = useState<Record<string, boolean>>({});
   const [showTimerPrompt, setShowTimerPrompt] = useState(false);
 
-  const [historyData, setHistoryData] = useState<QuestionAttemptsResponse | null>(null);
-  const [isLoadingAttempt, setIsLoadingAttempt] = useState(false);
 
   useEffect(() => {
     if (questions && questions.length > 0) {
@@ -171,7 +174,6 @@ export const ChapterWiseInterface = ({
   if (activeQuestionId !== lastResetQuestionId) {
     setLastResetQuestionId(activeQuestionId);
     setActiveTab("question");
-    setHistoryData(null);
     setWarningMsg("");
   }
 
@@ -212,27 +214,10 @@ export const ChapterWiseInterface = ({
     }
   }
 
-  useEffect(() => {
-    if (
-      (activeTab === "solution" || activeTab === "history") &&
-      isSubmitted &&
-      !historyData &&
-      currentQuestion
-    ) {
-      const fetchAttempt = async () => {
-        setIsLoadingAttempt(true);
-        try {
-          const res = await fetchQuestionAttempts(currentQuestion.id);
-          setHistoryData(res);
-        } catch (error) {
-          console.error("Failed to load historical attempt", error);
-        } finally {
-          setIsLoadingAttempt(false);
-        }
-      };
-      fetchAttempt();
-    }
-  }, [activeTab, isSubmitted, historyData, currentQuestion]);
+  const { data: historyData = null, isLoading: isLoadingAttempt } = useQuestionAttemptsQuery(
+    currentQuestion?.id,
+    (activeTab === "solution" || activeTab === "history") && isSubmitted
+  );
 
   const formattedSubject =
     subject.charAt(0).toUpperCase() + subject.slice(1).toLowerCase();
@@ -336,8 +321,9 @@ export const ChapterWiseInterface = ({
     }
 
     if (historyData && currentQuestion) {
+      const stamp = newLocalAttemptStamp();
       const newAttempt = {
-        id: `local-${Date.now()}`, 
+        id: stamp.id,
         questionId: activeQuestionId,
         studentId: "local-user",
         questionStatus: "answered",
@@ -345,15 +331,15 @@ export const ChapterWiseInterface = ({
         marksObtained: isCorrect ? currentQuestion.meta.marksPos : -currentQuestion.meta.marksNeg,
         timeSpent: useChapterPracticeStore.getState().questionTimes[activeQuestionId] || 0,
         userAnswer: Array.isArray(localUserAnswer) ? localUserAnswer : [localUserAnswer as string],
-        created_at: new Date().toISOString(),
+        created_at: stamp.created_at,
         isAnalyzed: false,
         isPending: false
       };
 
-      setHistoryData(prev => ({
-        ...prev!,
-        chapterAttempts: [newAttempt, ...(prev?.chapterAttempts || [])]
-      }));
+      queryClient.setQueryData<QuestionAttemptsResponse>(
+        questionAttemptsQueryKey(currentQuestion.id),
+        (prev) => prev && { ...prev, chapterAttempts: [newAttempt, ...(prev.chapterAttempts || [])] }
+      );
     }
 
     await submitAnswer(activeQuestionId);

@@ -3,6 +3,7 @@ import { QuestionData } from "@/components/chapterwise/ChapterWiseInterface";
 import { api } from "@/lib/api/client";
 import { addBookmarkApi, removeBookmarkApi } from "@/features/bookmarks/api";
 import { toast } from "sonner";
+import { markStaleAfterPracticeAnswer } from "@/lib/staleAfterSubmit";
 
 interface ChapterPracticeState {
   questions: QuestionData[];
@@ -177,6 +178,7 @@ export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) =
       };
 
       await api.post(`/chapterWise/questions/${questionId}/submit`, payload);
+      markStaleAfterPracticeAnswer();
 
     } catch (err) {
       console.warn("[ChapterPractice] Submit error:", err);
