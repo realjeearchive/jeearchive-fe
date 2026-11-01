@@ -3,7 +3,6 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useShallow } from "zustand/react/shallow";
 
 import { SolutionLayout } from "@/components/solution-interface/layout/SolutionLayout";
 import { SolutionHeader } from "@/components/solution-interface/layout/SolutionHeader";
@@ -17,7 +16,7 @@ import { QuestionMeta } from "@/components/solution-interface/question/QuestionM
 import { Loader } from "@/components/ui/loader";
 import { BottomBar } from "@/components/solution-interface/navigation/BottomBar";
 
-import { useSolutionStore } from "@/store/useSolutionStore";
+import { useSolutionQuery } from "@/features/solutions/useSolutionQuery";
 import { useBookmarksQuery, useAddBookmark, useRemoveBookmark } from "@/features/bookmarks/useBookmarksQuery";
 import {
   transformSolutionData,
@@ -31,31 +30,19 @@ interface SolutionPageClientProps {
 export function SolutionPageClient({ testId }: SolutionPageClientProps) {
   const router = useRouter();
 
-  const { rawSolutionData, isLoading, error, fetchData, clearData } = useSolutionStore(
-    useShallow((s) => ({
-      rawSolutionData: s.rawSolutionData,
-      isLoading: s.isLoading,
-      error: s.error,
-      fetchData: s.fetchData,
-      clearData: s.clearData,
-    }))
-  );
+  const { data: rawSolutionData, isPending: isLoading, error: queryError } = useSolutionQuery(testId);
+  const error = queryError?.message ?? null;
   const { data: bookmarks = [] } = useBookmarksQuery();
   const { mutateAsync: addBookmark } = useAddBookmark();
   const { mutateAsync: removeBookmark } = useRemoveBookmark();
   const TEST_DATA = useMemo(
-    () => transformSolutionData(rawSolutionData),
+    () => transformSolutionData(rawSolutionData ?? null),
     [rawSolutionData]
   );
 
   const [activeSubject, setActiveSubject] = useState<Subject>("Physics");
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-
-  useEffect(() => {
-    if (testId) fetchData(testId);
-    return () => clearData();
-  }, [testId, fetchData, clearData]);
 
   // 🔥 FIX: Run width check ONCE on mount to prevent overriding manual toggle state on incidental resizes
   useEffect(() => {

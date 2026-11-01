@@ -1,7 +1,7 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import React, { Suspense } from "react";
+import { useRouter } from "next/navigation";
 import styles from "./analysis.module.css";
 import dynamic from "next/dynamic";
 
@@ -11,11 +11,10 @@ import { Loader } from "@/components/ui/loader";
 
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
-import { useShallow } from "zustand/react/shallow";
 
 import { findTestById } from "@/store/useAnalyticsStore";
 import { useAnalyticsQuery } from "@/features/analytics/useAnalyticsQuery";
-import { useSingleTestStore } from "@/store/useSingleTestStore";
+import { useSingleTestQuery } from "@/features/analytics/useSingleTestQuery";
 import { formatDate } from "@/lib/formatDate";
 
 interface SingleTestAnalysisClientProps {
@@ -24,79 +23,35 @@ interface SingleTestAnalysisClientProps {
 
 function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const createdAtParam = searchParams.get("t");
-
-  const { data: rawAnalytics, isLoading: isAnalyticsLoading, isError: isAnalyticsError } = useAnalyticsQuery();
-  const { data, isLoading: isTestLoading, error, fetchData, clearData } = useSingleTestStore(
-    useShallow((s) => ({ data: s.data, isLoading: s.isLoading, error: s.error, fetchData: s.fetchData, clearData: s.clearData }))
-  );
-  const [localError, setLocalError] = useState<string | null>(null);
+  const { data: rawAnalytics } = useAnalyticsQuery();
+  const {
+    data,
+    isPending,
+    error: testError,
+    createdAt,
+    isResolvingAttempt,
+    isAttemptNotFound,
+    isAnalyticsError,
+  } = useSingleTestQuery(testId);
 
   const isRateLimited = useRateLimitStore((s) => s.isRateLimited);
 
-  // Fast path: createdAt came in on the link, so fetch the single test
-  // immediately without waiting on the analytics window.
-  useEffect(() => {
-    if (!testId || !createdAtParam) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears a stale error right before kicking off a new async fetch; the fetch itself is the external side effect this syncs with.
-    setLocalError(null);
-    fetchData(testId, createdAtParam).catch((err: unknown) => {
-      console.error("[SingleTestAnalysis] Error:", err);
-      if (!useRateLimitStore.getState().isRateLimited) {
-        setLocalError("Connection drop. Please check your internet and refresh.");
-      }
-    });
-  }, [testId, createdAtParam, fetchData]);
-
-  // No ?t=: resolve the test's createdAt from the analytics window (shared
-  // with AnalyticsPageClient via TanStack Query, so this is usually already
-  // cached) before fetching the single test.
-  useEffect(() => {
-    if (!testId || createdAtParam) return;
-    if (!rawAnalytics) return;
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- clears a stale error right before resolving the test and kicking off a new async fetch.
-    setLocalError(null);
-    const testDetail = findTestById(rawAnalytics, testId);
-
-    if (!testDetail) {
-      setLocalError("Test not found. It may have been removed.");
-      return;
-    }
-
-    fetchData(testId, testDetail.created_at).catch((err: unknown) => {
-      console.error("[SingleTestAnalysis] Error:", err);
-      if (!useRateLimitStore.getState().isRateLimited) {
-        setLocalError("Connection drop. Please check your internet and refresh.");
-      }
-    });
-  }, [testId, createdAtParam, rawAnalytics, fetchData]);
-
-  useEffect(() => {
-    if (!testId || createdAtParam) return;
-    if (isAnalyticsError && !useRateLimitStore.getState().isRateLimited) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs local error state to the analytics query's own error status; not derivable at render time.
-      setLocalError("Failed to load analytics data. Please try again.");
-    }
-  }, [testId, createdAtParam, isAnalyticsError]);
-
-  useEffect(() => {
-    return () => clearData();
-  }, [testId, clearData]);
-
   // With ?t= present we don't wait on the (possibly slower) analytics
   // window to render - only on the single-test fetch.
-  const isLoading = createdAtParam
-    ? isTestLoading
-    : isAnalyticsLoading || isTestLoading;
+  const isLoading = isResolvingAttempt || (!!createdAt && isPending);
+
+  const errorMessage = isAttemptNotFound
+    ? "Test not found. It may have been removed."
+    : isAnalyticsError
+      ? "Failed to load analytics data. Please try again."
+      : testError?.message ?? null;
 
   if (isLoading && !isRateLimited) {
     return (
       <section className={styles.loaderContainer} aria-label="Loading test analysis">
         <Loader
           label={
-            !createdAtParam && isAnalyticsLoading
+            isResolvingAttempt
               ? "Loading analytics data..."
               : "Crunching detailed test performance..."
           }
@@ -105,12 +60,12 @@ function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
     );
   }
 
-  if ((error || localError) && !isRateLimited) {
+  if (errorMessage && !isRateLimited) {
     return (
       <section className={styles.errorContainer} aria-label="Analysis error">
         <AlertTriangle size={32} className={styles.errorIcon} aria-hidden="true" />
         <div className={styles.errorTitle} role="alert">
-          {error || localError}
+          {errorMessage}
         </div>
         <p className={styles.errorSubtext}>
           This could be due to network issues or missing data.

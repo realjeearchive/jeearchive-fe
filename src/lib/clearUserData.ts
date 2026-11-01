@@ -15,33 +15,25 @@ export async function clearUserData() {
     { useChapterPracticeStore },
     { useNotificationStore },
     { useStreakStore },
-    { useAnnouncementStore },
     { useHelpSupportStore },
-    { useSingleTestStore },
-    { useSolutionStore },
     { useTestEngineStore },
     { useUserStore },
   ] = await Promise.all([
     import("@/store/useChapterPracticeStore"),
     import("@/store/useNotificationStore"),
     import("@/store/useStreakStore"),
-    import("@/store/useAnnouncementStore"),
     import("@/store/useHelpSupportStore"),
-    import("@/store/useSingleTestStore"),
-    import("@/store/useSolutionStore"),
     import("@/features/tests/testEngineStore"),
     import("@/store/userStore"),
   ]);
 
-  // Dashboard, analytics and bookmarks data now live in TanStack Query's
+  // Server data (dashboard, analytics, bookmarks, solutions, single-test,
+  // streak, notifications, banner, papers, practice history) lives in TanStack Query's
   // cache, cleared below via queryClient.clear() instead of a store reset.
   useChapterPracticeStore.getState().reset();
   useNotificationStore.getState().reset();
   useStreakStore.getState().reset();
-  useAnnouncementStore.getState().reset();
   useHelpSupportStore.getState().reset();
-  useSingleTestStore.getState().clearData();
-  useSolutionStore.getState().clearData();
   useTestEngineStore.getState().reset();
   useUserStore.getState().clearUser();
 
