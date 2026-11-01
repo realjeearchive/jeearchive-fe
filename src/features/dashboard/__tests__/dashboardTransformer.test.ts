@@ -78,6 +78,25 @@ describe("transformDashboardData", () => {
     });
   });
 
+  it("falls back to the known PYQ totals when the backend sends no totalQuestions", () => {
+    const payload = {
+      ...basePayload,
+      uniqueQuestionsAttempted: {
+        total: 30,
+        subjectWise: {
+          Physics: { uniqueAttempted: 325 },
+          Chemistry: { uniqueAttempted: 237, totalQuestions: 0 },
+          Mathematics: { uniqueAttempted: 147 },
+        },
+      },
+    } as unknown as DashboardDataPayload;
+    expect(transformDashboardData(payload)?.progress).toEqual({
+      phy: { solved: 325, total: 5494 },
+      chem: { solved: 237, total: 5491 },
+      math: { solved: 147, total: 5499 },
+    });
+  });
+
   it("picks the highest-accuracy subject as strongest and capitalizes it", () => {
     const result = transformDashboardData(basePayload);
     const strongest = result?.testKpis.find((k) => k.label === "Strongest Subject");

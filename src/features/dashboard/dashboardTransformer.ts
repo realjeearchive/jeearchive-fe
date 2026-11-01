@@ -3,6 +3,7 @@ import { FiAward, FiClock, FiTarget, FiCheckSquare, FiActivity, FiCrosshair } fr
 import { DashboardDataPayload, DashboardTestAttempt, SubjectPractice, QuestionTypeStat } from '@/store/useDashboardStore';
 import { ExamFilter } from '@/components/dashboard/DashboardHeader/DashboardHeader';
 import { formatDate } from '@/lib/formatDate';
+import { PYQ_SUBJECT_TOTALS } from '@/config/pyq';
 
 const getSubjectName = (id: string, index: number): string => {
   const map: Record<string, string> = {
@@ -64,19 +65,19 @@ export const transformDashboardData = (data: DashboardDataPayload | null, examFi
   // 🚨 NEW: Calculate our own overall stats!
   const computedPracticeOverall = calculatePracticeOverall(practiceCategory?.subjects);
 
-  // A missing or 0 total stays 0 (no invented fallback); PyqProgressCard shows "—" for it (BUG-013).
+  // `||` (not `??`) so a backend total of 0 also falls back to the known PYQ totals.
   const progress = {
     phy: {
       solved: uniqueQuestionsAttempted?.subjectWise?.Physics?.uniqueAttempted || 0,
-      total: uniqueQuestionsAttempted?.subjectWise?.Physics?.totalQuestions || 0
+      total: uniqueQuestionsAttempted?.subjectWise?.Physics?.totalQuestions || PYQ_SUBJECT_TOTALS.Physics
     },
     chem: {
       solved: uniqueQuestionsAttempted?.subjectWise?.Chemistry?.uniqueAttempted || 0,
-      total: uniqueQuestionsAttempted?.subjectWise?.Chemistry?.totalQuestions || 0
+      total: uniqueQuestionsAttempted?.subjectWise?.Chemistry?.totalQuestions || PYQ_SUBJECT_TOTALS.Chemistry
     },
     math: {
       solved: uniqueQuestionsAttempted?.subjectWise?.Mathematics?.uniqueAttempted || 0,
-      total: uniqueQuestionsAttempted?.subjectWise?.Mathematics?.totalQuestions || 0
+      total: uniqueQuestionsAttempted?.subjectWise?.Mathematics?.totalQuestions || PYQ_SUBJECT_TOTALS.Mathematics
     },
   };
 
