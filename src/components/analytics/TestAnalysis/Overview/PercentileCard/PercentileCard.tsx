@@ -62,7 +62,6 @@ export const PercentileCard = ({
     return "MAIN";
   }, [explicitExamType, currentTest]);
 
-  const paperYear = currentTest?.paperMeta?.year;
   const effectiveCategory = userCategory || profileCategory || "General";
 
   const isAdvanced = currentExamType === "ADVANCED";
@@ -73,12 +72,13 @@ useEffect(() => {
         setIsLoading(true);
         setError("");
 
-        // Route ALL requests through our internal Next.js proxy
+        // Route ALL requests through our internal Next.js proxy. No year is
+        // sent: the upstream predictor only has 2025 data and rejects any
+        // other year, so the proxy's 2025 default must always apply.
         const query = new URLSearchParams({
           examType: currentExamType,
           score: String(myScore),
           category: effectiveCategory,
-          ...(paperYear ? { year: String(paperYear) } : {}),
         });
         const res = await fetch(`/api/percentile?${query}`);
 
@@ -113,7 +113,7 @@ useEffect(() => {
     };
 
     fetchPrediction();
-  }, [myScore, currentExamType, effectiveCategory, paperYear, isAdvanced]);
+  }, [myScore, currentExamType, effectiveCategory, isAdvanced]);
 
   return (
     <section className={styles.container} aria-label={isAdvanced ? "Predicted rank" : "Predicted percentile"}>
