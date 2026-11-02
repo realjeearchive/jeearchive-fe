@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import styles from "./VirtualNumpad.module.css";
-import { FiDelete } from "react-icons/fi";
+import { FiDelete, FiCheck } from "react-icons/fi";
 
 interface Props {
   initialValue: string;
@@ -77,6 +77,13 @@ export default function VirtualNumpad({ initialValue, onChange }: Props) {
 
         <button className={`${styles.key} ${styles.backspace}`} onClick={() => handlePress("BACKSPACE")} aria-label="Backspace">
           <FiDelete aria-hidden="true" />
+        </button>
+
+        {/* Kept for the familiar keypad layout. It used to blank the display
+            while the saved answer stayed, so now it just confirms: every key
+            press already reports the value through onChange. */}
+        <button className={`${styles.key} ${styles.enter}`} onClick={() => onChange(localValue)} aria-label="Confirm answer">
+          <FiCheck size={20} aria-hidden="true" />
         </button>
       </div>
     </div>
