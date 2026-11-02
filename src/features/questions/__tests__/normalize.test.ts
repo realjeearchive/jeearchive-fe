@@ -26,9 +26,10 @@ describe("practiceSection", () => {
 });
 
 describe("typeLabel", () => {
-  it("prefixes comprehension types", () => {
-    expect(typeLabel("SingleCorrect")).toBe("Single Correct");
-    expect(typeLabel("ComprehensionMultiCorrect")).toBe("Comprehension · Multiple Correct");
+  it("uses the site's original card wording", () => {
+    expect(typeLabel("SingleCorrect")).toBe("Single Choice");
+    expect(typeLabel("ComprehensionMultiCorrect")).toBe("Multiple Choice");
+    expect(typeLabel("Integer")).toBe("Numerical");
   });
 });
 

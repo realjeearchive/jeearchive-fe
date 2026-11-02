@@ -7,10 +7,10 @@ export function normalizeQuestionType(raw?: string | null): { kind: QuestionKind
   return { kind, isComprehension };
 }
 
+/** Tag shown on question cards (bookmarks, chapter list); keeps the site's original wording. */
 export function typeLabel(raw?: string | null): string {
-  const { kind, isComprehension } = normalizeQuestionType(raw);
-  const base = kind === "multi" ? "Multiple Correct" : kind === "numerical" ? "Numerical" : "Single Correct";
-  return isComprehension ? `Comprehension · ${base}` : base;
+  const { kind } = normalizeQuestionType(raw);
+  return kind === "multi" ? "Multiple Choice" : kind === "numerical" ? "Numerical" : "Single Choice";
 }
 
 /** Section string understood by ChapterWiseInterface (it checks includes("multi"|"numerical"|"single")). */
