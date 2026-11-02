@@ -3,6 +3,7 @@ import { DASHBOARD_QUERY_KEY } from "@/features/dashboard/useDashboardQuery";
 import { ANALYTICS_QUERY_KEY } from "@/features/analytics/useAnalyticsQuery";
 import { STREAK_QUERY_KEY } from "@/features/streak/useStreakQuery";
 import { PAPER_ATTEMPTS_QUERY_KEY } from "@/features/tests/usePaperAttemptsQuery";
+import { BOOKMARKS_QUERY_KEY } from "@/features/bookmarks/useBookmarksQuery";
 import type { StreakData } from "@/features/streak/api";
 
 // These only mark caches stale (refetchType "none"), so nothing is refetched
@@ -23,6 +24,12 @@ export function markStaleAfterPracticeAnswer() {
     queryKey: STREAK_QUERY_KEY,
     refetchType: !streak || (streak.questionsToday || 0) === 0 ? "active" : "none",
   });
+}
+
+/** After a bookmark is added/removed from a practice screen (outside the bookmark mutations). */
+export function markStaleAfterBookmarkChange() {
+  void queryClient.invalidateQueries({ queryKey: BOOKMARKS_QUERY_KEY, refetchType: "none" });
+  void queryClient.invalidateQueries({ queryKey: ["chapter"], refetchType: "none" });
 }
 
 /** After a full test is submitted (the dashboard is refreshed separately). */

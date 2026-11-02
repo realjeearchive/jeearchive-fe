@@ -3,7 +3,7 @@ import { QuestionData } from "@/components/chapterwise/ChapterWiseInterface";
 import { api } from "@/lib/api/client";
 import { addBookmarkApi, removeBookmarkApi } from "@/features/bookmarks/api";
 import { toast } from "sonner";
-import { markStaleAfterPracticeAnswer } from "@/lib/staleAfterSubmit";
+import { markStaleAfterPracticeAnswer, markStaleAfterBookmarkChange } from "@/lib/staleAfterSubmit";
 
 interface ChapterPracticeState {
   questions: QuestionData[];
@@ -150,6 +150,7 @@ export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) =
       } else {
         await removeBookmarkApi(questionId);
       }
+      markStaleAfterBookmarkChange();
     } catch (err) {
       console.warn("[ChapterPractice] Bookmark sync error:", err);
       toast.error("Bookmark not saved. Check your connection.");      
