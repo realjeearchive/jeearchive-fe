@@ -46,6 +46,9 @@ export const useAuthStore = create<AuthState>()(
 
       if (!token) return;
 
+      // A fresh login ends the "deliberately logged out" state.
+      if (get().hasLoggedOut) set({ hasLoggedOut: false });
+
       setSessionHint(true);
 
       try {
