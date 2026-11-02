@@ -34,7 +34,14 @@ export default function AccessibilityPopup({ open, onClose }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose(); }}>
-      <DialogContent title="Accessibility settings" overlayClassName={styles.backdrop} className={styles.popup}>
+      <DialogContent
+        title="Accessibility settings"
+        overlayClassName={styles.backdrop}
+        className={styles.popup}
+        // Render inside the player root (as the original inline popup did) so
+        // its "dark" class themes the popup too.
+        container={typeof document !== "undefined" ? document.getElementById("test-player-root") : undefined}
+      >
         <h2 className={styles.title}>Accessibility Adjustments</h2>
 
         <div className={styles.grid}>

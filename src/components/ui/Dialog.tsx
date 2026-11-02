@@ -23,6 +23,8 @@ interface DialogContentProps
    */
   visuallyHideTitle?: boolean;
   overlayClassName?: string;
+  /** Element to portal into instead of <body>, e.g. to stay inside a themed root. */
+  container?: HTMLElement | null;
 }
 
 export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
@@ -32,13 +34,14 @@ export const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps
       description,
       visuallyHideTitle = true,
       overlayClassName,
+      container,
       className,
       children,
       ...props
     },
     ref
   ) => (
-    <DialogPrimitive.Portal>
+    <DialogPrimitive.Portal container={container}>
       {/* Content is nested inside the Overlay (a pattern Radix supports) to
           keep the original <div class="overlay"><div class="modal"> structure:
           every popup's CSS centres and stacks the modal via its overlay
