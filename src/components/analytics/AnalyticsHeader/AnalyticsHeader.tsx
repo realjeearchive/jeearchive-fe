@@ -34,7 +34,7 @@ const AnalyticsHeader: React.FC<AnalyticsHeaderProps> = ({
               <FiChevronDown className={styles.chevron} aria-hidden="true" />
             </SelectIcon>
           </SelectTrigger>
-          <SelectContent className={styles.menu} align="start" sideOffset={6}>
+          <SelectContent className={`${styles.menu} app-portal`} align="start" sideOffset={6}>
             {EXAM_OPTIONS.map((option) => (
               <SelectItem key={option} value={option} className={styles.menuItem}>
                 {option}
@@ -50,7 +50,7 @@ const AnalyticsHeader: React.FC<AnalyticsHeaderProps> = ({
               <FiChevronDown className={styles.chevron} aria-hidden="true" />
             </SelectIcon>
           </SelectTrigger>
-          <SelectContent className={styles.menu} align="start" sideOffset={6}>
+          <SelectContent className={`${styles.menu} app-portal`} align="start" sideOffset={6}>
             {TIME_OPTIONS.map((option) => (
               <SelectItem key={option} value={option} className={styles.menuItem}>
                 {option}

@@ -32,7 +32,7 @@ export const NotificationPopup: React.FC<NotificationPopupProps> = ({
     <Popover.Root open={isOpen} onOpenChange={onOpenChange}>
       <Popover.Trigger asChild>{trigger}</Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content className={styles.popupContainer} align="end" sideOffset={12} aria-label="Notifications">
+        <Popover.Content className={`${styles.popupContainer} app-portal`} align="end" sideOffset={12} aria-label="Notifications">
           <div className={styles.header}>
             <h3 className={styles.title}>Notifications</h3>
             {notifications.some(n => !n.isRead) && (

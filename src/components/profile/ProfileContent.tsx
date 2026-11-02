@@ -221,7 +221,7 @@ export default function ProfileContent() {
                         </SelectIcon>
                       </SelectTrigger>
                       <SelectContent
-                        className={styles.dropdownMenu}
+                        className={`${styles.dropdownMenu} app-portal`}
                         align="start"
                         alignOffset={-16}
                         sideOffset={14}

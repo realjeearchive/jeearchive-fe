@@ -66,7 +66,7 @@ export const DailyGoalPopup: React.FC<DailyGoalPopupProps> = ({ isOpen, onOpenCh
       <Popover.Trigger asChild>{trigger}</Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
-          className={styles.popupContainer}
+          className={`${styles.popupContainer} app-portal`}
           align="end"
           // Matches the original absolute placement: top: calc(100% + 12px), right: -8px.
           sideOffset={12}

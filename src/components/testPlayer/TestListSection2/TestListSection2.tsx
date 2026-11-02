@@ -270,7 +270,7 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
         <DialogContent
           title="Restart Test?"
           description="This will clear your previous progress and cannot be undone."
-          overlayClassName={styles.modalOverlay}
+          overlayClassName={`${styles.modalOverlay} app-portal`}
           className={styles.modalContent}
         >
           <div className={styles.modalIconWrapper} aria-hidden="true">

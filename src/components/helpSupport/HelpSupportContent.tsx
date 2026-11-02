@@ -161,7 +161,7 @@ export default function HelpSupportContent() {
                   <FiChevronDown className={styles.chevron} aria-hidden="true" />
                 </SelectIcon>
               </SelectTrigger>
-              <SelectContent className={styles.dropdownMenu} align="end" sideOffset={8}>
+              <SelectContent className={`${styles.dropdownMenu} app-portal`} align="end" sideOffset={8}>
                 <SelectItem value="TechnicalGlitch" className={styles.dropdownItem}>
                   Technical Glitch
                 </SelectItem>

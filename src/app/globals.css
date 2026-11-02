@@ -75,6 +75,14 @@ body {
   font-family: 'jeearchive-login-font', sans-serif;
 }
 
+/* Popups/dropdowns that Radix portals to <body> lose the dashboard's
+   appWrap font and text colour they had when rendered inline. Zero
+   specificity so each component's own rules still win. */
+:where(.app-portal) {
+  font-family: Inter, sans-serif;
+  color: var(--text-primary);
+}
+
 /* Keyboard focus ring for interactive controls. Text fields are left out on
    purpose: browsers treat them as :focus-visible on mouse click too, which
    would add a ring the design does not have. */

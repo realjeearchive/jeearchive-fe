@@ -46,7 +46,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             <FiChevronDown className={styles.chevron} aria-hidden="true" />
           </SelectIcon>
         </SelectTrigger>
-        <SelectContent className={styles.dropdownMenu} align="start" sideOffset={6}>
+        <SelectContent className={`${styles.dropdownMenu} app-portal`} align="start" sideOffset={6}>
           {examOptions.map((option) => (
             <SelectItem key={option} value={option} className={styles.menuItem}>
               {EXAM_LABELS[option]}
@@ -64,7 +64,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             <FiChevronDown className={styles.chevron} aria-hidden="true" />
           </SelectIcon>
         </SelectTrigger>
-        <SelectContent className={styles.dropdownMenu} align="start" sideOffset={6}>
+        <SelectContent className={`${styles.dropdownMenu} app-portal`} align="start" sideOffset={6}>
           {viewOptions.map((option) => (
             <SelectItem key={option} value={option} className={styles.menuItem}>
               {VIEW_LABELS[option]}
