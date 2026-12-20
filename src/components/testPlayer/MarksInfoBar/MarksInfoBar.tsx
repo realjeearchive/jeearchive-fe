@@ -1,7 +1,16 @@
 "use client";
 
 import { useTestEngineStore } from "@/features/tests/testEngineStore";
+import type { TestQuestion } from "@/features/tests/types";
 import styles from "./MarksInfoBar.module.css";
+
+// "comprehension" is a single-answer question with a passage; multi and
+// numerical comprehension questions already map to "multi" / "numerical".
+function questionTypeLabel(kind: TestQuestion["kind"]) {
+  if (kind === "numerical") return "Numerical Value";
+  if (kind === "multi") return "Multiple Correct";
+  return "Multiple Choice";
+}
 
 export function MarksInfoBar() {
   // Get both the section ID and the active question ID
@@ -23,7 +32,7 @@ export function MarksInfoBar() {
   return (
     <div className={styles.root}>
       <span className={styles.left}>
-        Question Type: <strong>{displayQuestion.kind === 'single' ? 'Multiple Choice' : 'Numerical Value'}</strong>
+        Question Type: <strong>{questionTypeLabel(displayQuestion.kind)}</strong>
       </span>
 
       <span className={styles.right}>

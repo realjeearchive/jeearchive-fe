@@ -305,7 +305,7 @@ export const ChapterWiseInterface = ({
 
       setSessionSolved((prev) => ({ ...prev, [activeQuestionId]: isCorrect }));
 
-      const marksText = isCorrect ? `+${currentQuestion.meta.marksPos}` : `-${currentQuestion.meta.marksNeg}`;
+      const marksText = isCorrect ? `+${currentQuestion.meta.marksPos}` : currentQuestion.meta.marksNeg ? `-${currentQuestion.meta.marksNeg}` : "0";
       const marksColor = isCorrect ? "var(--color-success-main)" : "var(--color-error-main)";
 
       setScorePopup({ text: marksText, color: marksColor });

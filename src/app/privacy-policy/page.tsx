@@ -23,7 +23,8 @@ export default function PrivacyPolicyPage() {
             Your data helps us improve your preparation. We do not sell it. Here is exactly what we collect and why.
           </p>
           <span className={styles.pageMeta}>
-            Last updated {new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+            {/* Fixed date: change it when this page's text changes (it used to print today's date). */}
+            Last updated 21 June 2026
           </span>
         </div>
 

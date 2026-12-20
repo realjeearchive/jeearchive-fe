@@ -32,7 +32,7 @@ export const QuestionHeader = ({
         <div className={styles.marksBlock}>
           <span className={styles.posMark}>+{marksPos}</span>
           <span> / </span>
-          <span className={styles.negMark}>-{marksNeg}</span>
+          <span className={styles.negMark}>{marksNeg ? `-${marksNeg}` : "0"}</span>
         </div>
         <button
           className={`${styles.actionBtn} ${isBookmarked ? styles.activeBookmark : ""}`}

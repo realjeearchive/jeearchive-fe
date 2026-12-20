@@ -1,4 +1,5 @@
 import { QuestionListItem } from "./api";
+import { chapterConfig } from "./config";
 
 /**
  * Sorts questions based on Year (descending), Session, Month, Date, Shift, and finally questionNumber.
@@ -38,4 +39,23 @@ export function sortQuestions(questions: QuestionListItem[]): QuestionListItem[]
 
     return (a.questionNumber || 0) - (b.questionNumber || 0);
   });
+}
+
+/**
+ * Display name for a chapter. The backend stores chapter names as slugs
+ * ("laws-of-motion"); pages that showed them raw now show "Laws of Motion".
+ */
+export function chapterTitle(name: string | null | undefined): string {
+  if (!name) return "";
+  const slug = name.trim();
+  for (const chapters of Object.values(chapterConfig)) {
+    const hit = chapters.find((c) => c.id.toLowerCase() === slug.toLowerCase());
+    if (hit) return hit.title;
+  }
+  if (!slug.includes("-")) return slug;
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
 }

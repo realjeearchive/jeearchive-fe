@@ -90,7 +90,7 @@ export const GlobalStats: React.FC<GlobalStatsProps> = ({ data }) => {
       value: data.testsTaken,
       icon: FiActivity,
       accent: "#F59E0B",
-      subtitle: isZero ? "No tests yet" : "+2 this month",
+      subtitle: isZero ? "No tests yet" : "Full tests submitted",
       ringPercent: testsRingPercent,
     },
     {
@@ -98,7 +98,8 @@ export const GlobalStats: React.FC<GlobalStatsProps> = ({ data }) => {
       value: isZero ? 0 : data.avgScore,
       icon: FiTarget,
       accent: "#3B82F6",
-      subtitle: isZero ? "out of 300" : "out of 300",
+      // Papers have different totals, so an average has no single "out of".
+      subtitle: "Average per test",
       ringPercent: scoreRingPercent,
     },
     {

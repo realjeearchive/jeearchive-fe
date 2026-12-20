@@ -207,6 +207,12 @@
   border-radius: var(--shape-radius-xs);
 }
 
+/* Without this the passage inherited the app's pale body text colour and
+   was barely readable on the light test-player background. */
+.comprehensionText {
+  color: var(--test-player-text-color);
+}
+
 .sectionLabel {
   font-weight: 700;
   color: var(--color-focus-ring);

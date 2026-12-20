@@ -54,6 +54,7 @@
 }
 
 .content {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
@@ -68,7 +69,9 @@
 }
 
 .value {
-  font-size: var(--text-3xl);
+  /* Shrinks only when the card is narrow, so long values like "Mathematics"
+     no longer get cut off ("Mathemat"). */
+  font-size: min(var(--text-3xl), 15cqi);
   font-weight: 700;
   line-height: 1.1;
   color: var(--text-primary);

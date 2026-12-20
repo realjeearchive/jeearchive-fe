@@ -349,7 +349,8 @@ export const useTestEngineStore = create<TestEngineState>()(
         isInitialized: true,
         testId: session.testId,
         paperId: paper.id, 
-        title: `JEE ${paper.exam?.name || 'Test'} ${paper.year}`,
+        // exam.name is JEE_MAIN / JEE_ADVANCED; this used to read "JEE JEE_MAIN 2024".
+        title: `${paper.exam?.name === 'JEE_ADVANCED' ? 'JEE Advanced' : paper.exam?.name === 'JEE_MAIN' ? 'JEE Main' : `JEE ${paper.exam?.name || 'Test'}`} ${paper.year}`,
         formattedBannerText, // 🔥 ADD THIS TO NEW STATE
         timeLeftSeconds: finalTimeLeft,
         activeQuestionId: initialQ,

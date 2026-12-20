@@ -28,7 +28,8 @@ const SubjectRow = ({
       <div
         className={styles.subjectProgressBarFill}
         style={{
-          width: `${Math.max(0, (score / total) * 100)}%`,
+          // total is 0 for a subject the paper doesn't have.
+          width: `${total > 0 ? Math.min(100, Math.max(0, (score / total) * 100)) : 0}%`,
           backgroundColor: color,
         }}
         role="progressbar"

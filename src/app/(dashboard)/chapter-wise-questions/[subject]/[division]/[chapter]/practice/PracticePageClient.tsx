@@ -13,6 +13,7 @@ import {
 import { chapterConfig } from "@/features/chapterWise/config";
 import { sortQuestions } from "@/features/chapterWise/utils";
 import { Loader } from "@/components/ui/loader";
+import { negativeMarkSize } from "@/utils/marks";
 
 const ChapterWiseInterface = dynamic(
   () => import("@/components/chapterwise/ChapterWiseInterface").then((mod) => mod.ChapterWiseInterface),
@@ -147,7 +148,7 @@ export function PracticePageClient({
             meta: {
               difficulty: "Medium",
               marksPos: q.positiveMarks || 4,
-              marksNeg: q.negativeMarks || 1,
+              marksNeg: negativeMarkSize(q.negativeMarks),
             },
             chapter: exactChapterName,
             topic: "Practice",

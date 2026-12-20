@@ -17,6 +17,7 @@ import {
   UpdateTestStatusPayload,
   BackendOptionsObject
 } from "./types";
+import { negativeMarkSize } from "@/utils/marks";
 
 // --- NEW TYPES FOR BULK ATTEMPT STATUS ---
 
@@ -238,7 +239,8 @@ export function mapSingleQuestion(q: BackendQuestion, globalIndex: number, secti
     contentImageUrl: imgArray.length > 0 ? imgArray[0] : null,
     options: optionsList,
     correctMarks: q.positiveMarks || 4,
-    negativeMarks: q.negativeMarks || (kind === 'numerical' ? 0 : -1), 
+    // Kept negative here (the marks bar prints it as is); 0 is a real value.
+    negativeMarks: q.negativeMarks != null ? -negativeMarkSize(q.negativeMarks) : (kind === 'numerical' ? 0 : -1),
     sectionId: sectionId
   };
 }

@@ -1,4 +1,6 @@
 import { SolutionDataPayload, SolutionQuestion, SubjectGroup } from "./solutionsApi";
+import { negativeMarkSize } from "@/utils/marks";
+import { chapterTitle } from "@/features/chapterWise/utils";
 
 export type Subject = "Physics" | "Chemistry" | "Mathematics";
 export type SectionType = "Single Correct" | "Numerical" | "Multiple Correct";
@@ -141,7 +143,7 @@ export const transformSolutionData = (data: SolutionDataPayload | null): Transfo
           correctAnswer: correctAnsArr, // 🔥 Pass array directly
           userAnswer: userAnswerArr.length > 0 ? userAnswerArr : null, // 🔥 Pass array directly
           status: status,
-          chapter: q.chapter || "Mixed Concepts",
+          chapter: chapterTitle(q.chapter) || "Mixed Concepts",
           topic: "JEE Syllabus", 
           solution: extractText(q.solution?.text) || "<p>Detailed solution not available.</p>",
           stats: {
@@ -152,7 +154,7 @@ export const transformSolutionData = (data: SolutionDataPayload | null): Transfo
           meta: {
             difficulty: "Medium", 
             marksPos: q.positiveMarks || 4,
-            marksNeg: q.negativeMarks || 1
+            marksNeg: negativeMarkSize(q.negativeMarks)
           }
         });
       });

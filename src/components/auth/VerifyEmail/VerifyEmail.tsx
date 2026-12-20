@@ -45,6 +45,16 @@ export function VerifyEmail() {
       setOtp(newOtp);
       return;
     }
+    // Several digits in one input event: one-time-code autofill or fast
+    // input. Spread them from this box on (before, they were ignored).
+    if (/^\d{2,}$/.test(value)) {
+      const newOtp = [...otp];
+      const digits = value.slice(0, 6 - index).split('');
+      digits.forEach((d, i) => { newOtp[index + i] = d; });
+      setOtp(newOtp);
+      inputRefs.current[Math.min(index + digits.length, 5)]?.focus();
+      return;
+    }
     if (!/^\d$/.test(value)) return;
 
     const newOtp = [...otp];
@@ -172,7 +182,9 @@ export function VerifyEmail() {
               ref={(el) => { inputRefs.current[index] = el; }}
               type="text"
               inputMode="numeric"
-              maxLength={1}
+              // maxLength would cut a whole autofilled code to one digit.
+              maxLength={index === 0 ? 6 : 1}
+              autoComplete={index === 0 ? "one-time-code" : "off"}
               value={digit}
               onChange={(e) => handleChange(e, index)}
               onKeyDown={(e) => handleKeyDown(e, index)}

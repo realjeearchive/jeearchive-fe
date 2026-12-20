@@ -21,6 +21,7 @@ import CursorTrail from "../CursorTrail/CursorTrail";
 import ScreenMagnifier from "../ScreenMagnifier/ScreenMagnifier";
 
 import styles from "./TestPlayerLayout.module.css";
+import { negativeMarkSize } from "@/utils/marks";
 
 export function TestPlayerLayout() {
   const {
@@ -127,7 +128,8 @@ export function TestPlayerLayout() {
   const templateQuestion = activeSection.questions[0];
   const currentSectionType = templateQuestion?.kind || "single";
   const posMark = templateQuestion?.correctMarks || 4;
-  const negMark = templateQuestion?.negativeMarks || 1;
+  // Stored as -1 in the test player; the instructions box wants 1.
+  const negMark = negativeMarkSize(templateQuestion?.negativeMarks, 0);
 
   return (
     <div id="test-player-root" className={`${styles.page} ${theme === "dark" ? "dark" : ""}`}>

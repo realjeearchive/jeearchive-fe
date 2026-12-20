@@ -24,21 +24,45 @@ export interface TransformedSingleTestUI {
   };
 }
 
+type SubjectKey = "maths" | "physics" | "chemistry";
+
+function subjectKey(subject: string | undefined): SubjectKey | null {
+  const s = (subject ?? "").toLowerCase();
+  if (s.startsWith("math")) return "maths";
+  if (s.startsWith("phys")) return "physics";
+  if (s.startsWith("chem")) return "chemistry";
+  return null;
+}
+
 export const transformSingleTestData = (rawData: SingleTestPayload | null): TransformedSingleTestUI | null => {
   if (!rawData) return null;
 
-  const { math, physics, chemistry, overall, exam } = rawData;
+  const { math, physics, chemistry, overall, exam, finalVerdict } = rawData;
 
-  // Calculate total marks based on exam type
   const isAdvanced = exam?.toLowerCase().includes("advanced") || false;
-  const totalMarks = isAdvanced ? 180 : 300;
-  const marksPerSubject = totalMarks / 3;
+
+  // Maximum marks per subject, from the paper's own questions (every
+  // question is in finalVerdict, attempted or not). Before, these were fixed
+  // at 300/180, which was wrong for every paper with a different total.
+  const maxBySubject = { maths: 0, physics: 0, chemistry: 0 };
+  for (const q of finalVerdict ?? []) {
+    const key = subjectKey(q.subject);
+    if (key) maxBySubject[key] += Math.max(0, q.totalPositiveMarks || 0);
+  }
+  const fromPaper = maxBySubject.maths + maxBySubject.physics + maxBySubject.chemistry;
+  // Old fixed values only if the paper's questions are missing.
+  const fallbackTotal = isAdvanced ? 180 : 300;
+  const totalMarks = fromPaper > 0 ? fromPaper : fallbackTotal;
+  const subjectTotal = (key: SubjectKey) => (fromPaper > 0 ? maxBySubject[key] : fallbackTotal / 3);
 
   // My Score (total marks obtained)
   const myScore = (math?.marks || 0) + (physics?.marks || 0) + (chemistry?.marks || 0);
 
   // Positive and Negative scores
-  const positiveScore = (math?.positiveMarks || 0) + (physics?.positiveMarks || 0) + (chemistry?.positiveMarks || 0);
+  // Partial marks (JEE Advanced multi-correct) are positive marks too; the
+  // backend sends them separately as "paritalMarks".
+  const positiveOf = (s?: SingleTestPayload["math"]) => (s?.positiveMarks || 0) + (s?.paritalMarks || 0);
+  const positiveScore = positiveOf(math) + positiveOf(physics) + positiveOf(chemistry);
   const negativeScore = (math?.negativeMarks || 0) + (physics?.negativeMarks || 0) + (chemistry?.negativeMarks || 0);
 
   // Stats from overall
@@ -67,7 +91,7 @@ export const transformSingleTestData = (rawData: SingleTestPayload | null): Tran
       maths: {
         name: "Mathematics",
         score: math?.marks || 0,
-        total: marksPerSubject,
+        total: subjectTotal("maths"),
         attempted: math?.attempt || 0,
         accuracy: Math.round(math?.accuracy || 0),
         time: Math.round((math?.timeTaken || 0) / 60),
@@ -75,7 +99,7 @@ export const transformSingleTestData = (rawData: SingleTestPayload | null): Tran
       physics: {
         name: "Physics",
         score: physics?.marks || 0,
-        total: marksPerSubject,
+        total: subjectTotal("physics"),
         attempted: physics?.attempt || 0,
         accuracy: Math.round(physics?.accuracy || 0),
         time: Math.round((physics?.timeTaken || 0) / 60),
@@ -83,7 +107,7 @@ export const transformSingleTestData = (rawData: SingleTestPayload | null): Tran
       chemistry: {
         name: "Chemistry",
         score: chemistry?.marks || 0,
-        total: marksPerSubject,
+        total: subjectTotal("chemistry"),
         attempted: chemistry?.attempt || 0,
         accuracy: Math.round(chemistry?.accuracy || 0),
         time: Math.round((chemistry?.timeTaken || 0) / 60),

@@ -72,10 +72,11 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
   const [restartModal, setRestartModal] = useState<{
     isOpen: boolean;
     testId: string | null;
+    completed?: boolean;
   }>({ isOpen: false, testId: null });
 
-  const handleRestartClick = (id: string) =>
-    setRestartModal({ isOpen: true, testId: id });
+  const handleRestartClick = (id: string, completed = false) =>
+    setRestartModal({ isOpen: true, testId: id, completed });
 
   const confirmRestart = () => {
     if (restartModal.testId) onRestart(restartModal.testId);
@@ -117,7 +118,7 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
           {!hideRestart && (
             <button
               className={`${styles.btn} ${styles.btnGhost}`}
-              onClick={() => handleRestartClick(item.id)}
+              onClick={() => handleRestartClick(item.id, true)}
               aria-label={`Restart ${item.title}`}
             >
               <FiRefreshCw size={12} aria-hidden="true" />
@@ -293,7 +294,11 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
               Restart Test?
             </h3>
             <p className={styles.modalDesc}>
-              This will clear your previous progress and cannot be undone.
+              {/* Restarting a finished paper starts a new attempt; the
+                  earlier attempt and its report stay (checked against the API). */}
+              {restartModal.completed
+                ? "You will start a fresh attempt. Your earlier attempt and its report are kept."
+                : "This will clear your previous progress and cannot be undone."}
             </p>
             <div className={styles.modalActions}>
               <button className={styles.modalBtnCancel} onClick={closeModal}>

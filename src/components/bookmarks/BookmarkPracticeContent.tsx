@@ -7,6 +7,8 @@ import { Loader } from "@/components/ui/loader";
 import { useRouter } from "next/navigation";
 import { FiBookmark } from "react-icons/fi";
 import Styles from "./bookmarkPractice.module.css";
+import { negativeMarkSize } from "@/utils/marks";
+import { chapterTitle } from "@/features/chapterWise/utils";
 
 export default function BookmarkPracticeContent() {
   const router = useRouter();
@@ -70,9 +72,9 @@ export default function BookmarkPracticeContent() {
         meta: {
           difficulty: "Medium" as const,
           marksPos: q.positiveMarks || 4,
-          marksNeg: q.negativeMarks || 1,
+          marksNeg: negativeMarkSize(q.negativeMarks),
         },
-        chapter: q.chapter || "Saved Bookmark",
+        chapter: chapterTitle(q.chapter) || "Saved Bookmark",
         topic: "Revision",
       };
     });
