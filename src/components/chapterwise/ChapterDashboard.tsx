@@ -1,5 +1,6 @@
 "use client";
 
+import { questionTypeTag } from "@/utils/questionType";
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { ChapterInfoResponse } from "@/features/chapterWise/api";
@@ -840,7 +841,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                   <div className={Styles.rowRight}>
                     {q.papers && <span className={Styles.yearTag}>{q.papers.year}</span>}
                     <span className={Styles.tag}>
-                      {q.type === "SingleCorrect" ? "Single Choice" : "Numerical"}
+                      {questionTypeTag(q.type)}
                     </span>
                   </div>
                 </Link>

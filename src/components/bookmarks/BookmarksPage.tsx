@@ -1,5 +1,6 @@
 "use client";
 
+import { questionTypeTag } from "@/utils/questionType";
 import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { useBookmarkStore } from "@/store/useBookmarkStore";
@@ -193,12 +194,7 @@ export default function BookmarksPage() {
                 <div className={Styles.questionsList} role="list">
                   {filteredBookmarks.map((q, index) => {
                     const plainTextContent = prepareForPreview(q.content);
-                    const isMulti = q.type.toLowerCase().includes("multi");
-                    const uiType = isMulti
-                      ? "Multiple Choice"
-                      : q.type === "Numerical"
-                      ? "Numerical"
-                      : "Single Choice";
+                    const uiType = questionTypeTag(q.type);
 
                     return (
                       <Link
