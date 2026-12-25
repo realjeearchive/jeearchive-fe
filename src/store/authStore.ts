@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import { refreshTokenRequest } from "@/features/auth/api";
+import { isSessionGone } from "@/lib/api/client";
 import { jwtDecode } from "jwt-decode";
 import type { AccessTokenPayload } from "@/features/auth/types";
 import { useUserStore } from "@/store/userStore";
@@ -14,7 +15,10 @@ interface AuthState {
   hasLoggedOut: boolean;
   setAccessToken: (token: string | null) => void;
   initFromRefresh: () => Promise<void>;
+  /** Deliberate logout: ends the session and clears all of this user's data. */
   logout: () => void;
+  /** The server ended the session (refresh got 401/403): log out, keep data. */
+  expireSession: () => void;
 }
 
 // Only wrap with the Redux devtools in development - keeping the access
@@ -78,14 +82,25 @@ export const useAuthStore = create<AuthState>()(
       set({ isLoading: true });
 
       try {
-        const data = await refreshTokenRequest();
-        if (data?.accessToken) {
-          get().setAccessToken(data.accessToken);
+        // A temporary failure (offline, 503 while the API restarts) is
+        // retried a few times before giving up, so a blip doesn't bounce a
+        // logged-in student to /login.
+        const delays = [1000, 2000, 4000];
+        for (let attempt = 0; ; attempt++) {
+          try {
+            const data = await refreshTokenRequest();
+            if (data?.accessToken) get().setAccessToken(data.accessToken);
+            break;
+          } catch (err) {
+            if (isSessionGone(err) || attempt >= delays.length) throw err;
+            await new Promise((r) => setTimeout(r, delays[attempt]));
+          }
         }
-      } catch {
-        // If refresh fails, clear token but mark as initialized so we don't loop
+      } catch (err) {
+        // Mark as initialized so we don't loop. Only a 401/403 clears the
+        // session hint; after a temporary failure a reload can still work.
         set({ accessToken: null });
-        setSessionHint(false);
+        if (isSessionGone(err)) setSessionHint(false);
       } finally {
         set({ initialized: true, isLoading: false });
       }
@@ -100,6 +115,15 @@ export const useAuthStore = create<AuthState>()(
       });
       setSessionHint(false);
       void import("@/lib/clearUserData").then((m) => m.clearUserData());
+    },
+
+    expireSession: () => {
+      // Not a deliberate logout: ProtectedGate sends the student to
+      // /login?redirectTo=<this page>, and local data (e.g. unsynced test
+      // answers) stays. If a different account logs in next,
+      // setAccessToken() sees the new user id and clears everything.
+      set({ accessToken: null, initialized: true });
+      setSessionHint(false);
     },
   }))
 );

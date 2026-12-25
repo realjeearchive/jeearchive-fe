@@ -70,6 +70,15 @@ async function processEncryptedResponse(response: Response): Promise<Response> {
   });
 }
 
+/**
+ * True only when the server says the refresh cookie is no longer valid
+ * (401) or not allowed (403). Network errors and 5xx are temporary: the
+ * session may still be fine, so callers must not log out on them.
+ */
+export function isSessionGone(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 401 || err.status === 403);
+}
+
 let refreshPromise: Promise<string> | null = null;
 
 export async function getRefreshToken(): Promise<string> {
@@ -77,13 +86,17 @@ export async function getRefreshToken(): Promise<string> {
 
   refreshPromise = (async () => {
     try {
+      // POST + X-Requested-With: the backend's CSRF-safe form of refresh
+      // (it refuses POSTs without the header; the old GET is being retired).
       const res = await fetch(`${API_BASE_URL}/auth/refershToken`, {
-        method: "GET",
-        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        method: "POST",
+        headers: { Accept: "application/json", "X-Requested-With": "fetch" },
         credentials: "include",
       });
 
-      if (!res.ok) throw new Error("Refresh failed");
+      // Keep the status: 401/403 means the session is gone, anything else
+      // (503, 5xx, 400) is temporary and must not log the student out.
+      if (!res.ok) throw new ApiError("Refresh failed", res.status);
 
       const decryptedRes = await processEncryptedResponse(res);
       const data = await decryptedRes.json();
@@ -150,9 +163,12 @@ async function doRequest<T>(path: string, init: RequestOptions): Promise<T> {
       const newToken = await getRefreshToken();
       headers.set("Authorization", `Bearer ${newToken}`);
       res = await attemptWithRetries(retry);
-    } catch {
-      useAuthStore.getState().logout();
-      // Fall through with the original 401/403 response below.
+    } catch (err) {
+      // Session really gone: end it, but keep this browser's data (unsynced
+      // test answers live in localStorage). A temporary refresh failure
+      // (offline, 503) leaves the session alone; the next request tries
+      // again. Either way the original 401/403 response falls through below.
+      if (isSessionGone(err)) useAuthStore.getState().expireSession();
     }
   }
 

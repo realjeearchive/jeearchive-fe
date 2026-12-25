@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const setRateLimited = vi.fn();
 const logout = vi.fn();
+const expireSession = vi.fn();
 const setAccessToken = vi.fn();
 let accessToken = "initial-token";
 
@@ -14,6 +15,7 @@ vi.mock("@/store/authStore", () => ({
         accessToken = t;
       },
       logout,
+      expireSession,
     }),
   },
 }));
@@ -28,6 +30,7 @@ beforeEach(() => {
   vi.restoreAllMocks();
   setRateLimited.mockClear();
   logout.mockClear();
+  expireSession.mockClear();
   setAccessToken.mockClear();
   accessToken = "initial-token";
 });
@@ -51,9 +54,26 @@ describe("401 refresh-and-retry", () => {
     expect(result).toEqual({ success: true, data: "ok" });
     expect(setAccessToken).toHaveBeenCalledWith("new-token");
     expect(logout).not.toHaveBeenCalled();
+    expect(expireSession).not.toHaveBeenCalled();
   });
 
-  it("logs out when the refresh itself fails", async () => {
+  it("refreshes with POST and the X-Requested-With header", async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) =>
+      String(url).includes("refershToken")
+        ? Promise.resolve(new Response(JSON.stringify({ data: { accessToken: "new-token" } }), { status: 200 }))
+        : Promise.resolve(new Response(JSON.stringify({ message: "unauthorized" }), { status: accessToken === "new-token" ? 200 : 401 }))
+    );
+    global.fetch = fetchMock;
+
+    await api.get("/user/get");
+
+    const [, init] = fetchMock.mock.calls.find(([u]) => String(u).includes("refershToken"))!;
+    expect(init.method).toBe("POST");
+    expect(new Headers(init.headers).get("X-Requested-With")).toBe("fetch");
+    expect(init.credentials).toBe("include");
+  });
+
+  it("ends the session, without wiping data, when the refresh says it is gone (401)", async () => {
     global.fetch = vi.fn().mockImplementation((url: string) => {
       if (String(url).includes("refershToken")) {
         return Promise.resolve(new Response(JSON.stringify({ message: "expired" }), { status: 401 }));
@@ -62,7 +82,23 @@ describe("401 refresh-and-retry", () => {
     });
 
     await expect(api.get("/user/get")).rejects.toThrow(ApiError);
-    expect(logout).toHaveBeenCalled();
+    expect(expireSession).toHaveBeenCalled();
+    expect(logout).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a 503", () => Promise.resolve(new Response(JSON.stringify({ message: "busy" }), { status: 503 }))],
+    ["a network error", () => Promise.reject(new TypeError("Failed to fetch"))],
+  ])("keeps the session when the refresh fails with %s", async (_label, refreshResponse) => {
+    global.fetch = vi.fn().mockImplementation((url: string) =>
+      String(url).includes("refershToken")
+        ? refreshResponse()
+        : Promise.resolve(new Response(JSON.stringify({ message: "unauthorized" }), { status: 401 }))
+    );
+
+    await expect(api.post("/testStatus/update", { a: 1 })).rejects.toMatchObject({ status: 401 });
+    expect(expireSession).not.toHaveBeenCalled();
+    expect(logout).not.toHaveBeenCalled();
   });
 });
 
