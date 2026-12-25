@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
-import Styles from './GoogleAuthButton.module.css';
+import React from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import { googleLoginRequest } from '@/features/auth/api';
-import { useAuthStore, useUserStore } from '@/store';
+import { useAuthStore } from '@/store';
 import { toast } from 'sonner';
 
 export function GoogleAuthButton() {
@@ -19,15 +18,15 @@ export function GoogleAuthButton() {
               throw new Error("No credential received from Google");
             }
             const data = await googleLoginRequest({ idToken: credentialResponse.credential });
-            
-            if (!data || !data.accessToken) {
+
+            if (!data || !data.data?.accessToken) {
               throw new Error("Invalid response from server. Please try again.");
             }
-            
-            setAccessToken(data.accessToken);
+
+            setAccessToken(data.data.accessToken);
             
             toast.success('Logged in successfully.');
-            // RouteGuard will automatically handle fetching the stage and redirecting
+            // RedirectIfAuthed will automatically handle fetching the stage and redirecting
           } catch (err) {
             const message = err instanceof Error ? err.message : 'Google authentication failed';
             console.error(`[Auth: GoogleAuthButton] Login failed:`, err);

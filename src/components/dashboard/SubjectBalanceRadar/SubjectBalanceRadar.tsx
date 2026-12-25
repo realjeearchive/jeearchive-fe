@@ -5,13 +5,19 @@ import { ResponsiveBar } from "@nivo/bar";
 import { dashboardNivoTheme } from "@/theme/nivoTheme";
 import styles from "./SubjectBalanceRadar.module.css";
 import { FiCrosshair } from "react-icons/fi";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface SubjectBalanceBarProps {
   data: Array<{ subject: string; Accuracy: number; attempts?: number }>;
 }
 
 const SubjectBalanceBar: React.FC<SubjectBalanceBarProps> = ({ data }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.some((item) => (item.attempts ?? 0) > 0 || item.Accuracy !== 0);
+
+  const summary = hasData
+    ? `Accuracy by subject: ${data.map((d) => `${d.subject} ${d.Accuracy}%`).join(", ")}.`
+    : "No subject balance data yet.";
 
   return (
     <section className={styles.card} aria-label="Subject balance chart">
@@ -20,7 +26,8 @@ const SubjectBalanceBar: React.FC<SubjectBalanceBarProps> = ({ data }) => {
         Accuracy distribution (Positive vs Negative).
       </p>
 
-      <div className={styles.chartWrapper}>
+      <p className="sr-only">{summary}</p>
+      <div className={styles.chartWrapper} aria-hidden={hasData || undefined}>
         {hasData ? (
           <ResponsiveBar
             data={data}
@@ -71,6 +78,7 @@ const SubjectBalanceBar: React.FC<SubjectBalanceBarProps> = ({ data }) => {
             ]}
 
             isInteractive={true}
+            animate={!reducedMotion}
             tooltip={({ value, indexValue }) => (
               <div className={styles.tooltip}>
                 <strong>{indexValue}</strong>:

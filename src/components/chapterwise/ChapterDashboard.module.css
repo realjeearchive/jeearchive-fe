@@ -580,6 +580,9 @@
   align-items: center;
   cursor: pointer;
   transition: all 0.2s ease;
+  font: inherit;
+  color: inherit;
+  text-align: left;
 }
 
 .lcValueBox:hover {

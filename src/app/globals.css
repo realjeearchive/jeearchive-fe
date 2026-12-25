@@ -75,6 +75,22 @@ body {
   font-family: 'jeearchive-login-font', sans-serif;
 }
 
+/* Popups/dropdowns that Radix portals to <body> lose the dashboard's
+   appWrap font and text colour they had when rendered inline. Zero
+   specificity so each component's own rules still win. */
+:where(.app-portal) {
+  font-family: Inter, sans-serif;
+  color: var(--text-primary);
+}
+
+/* Keyboard focus ring for interactive controls. Text fields are left out on
+   purpose: browsers treat them as :focus-visible on mouse click too, which
+   would add a ring the design does not have. */
+:where(a, button, summary, [tabindex]:not(input):not(textarea)):focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
 
 /* ========================================================= */
 /* 3. GLOBAL VARIABLES (:root)                               */
@@ -473,4 +489,26 @@ body {
 }
 .katex-block {
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Visually hidden but still announced by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }

@@ -162,12 +162,6 @@ const SUBJECT_LABELS: Record<string, string> = {
   maths: "Mathematics",
 };
 
-const SUBJECT_META: Record<string, string> = {
-  physics: "4 Divisions · 30 Chapters",
-  chemistry: "3 Divisions · 32 Chapters",
-  maths: "5 Divisions · 33 Chapters",
-};
-
 // --- Dynamic Subject Icon SVGs ---
 function PhysicsIcon() {
   return (
@@ -278,7 +272,6 @@ export function ChapterWiseQuestionsClient() {
     currentDivisions.find((d) => d.id === activeDivision)?.title || "Chapters";
 
   const subjectLabel = SUBJECT_LABELS[activeSubject] || activeSubject;
-  const subjectMeta = SUBJECT_META[activeSubject] || "";
   const iconContainerClass = SUBJECT_ICON_CLASS[activeSubject] || "iconContainerPhysics";
   const totalDivisions = currentDivisions.length;
 
@@ -338,7 +331,7 @@ export function ChapterWiseQuestionsClient() {
         }}
       />
 
-      <main className={Styles.pageContainer} aria-label="Chapter-wise JEE practice questions">
+      <section className={Styles.pageContainer} aria-label="Chapter-wise JEE practice questions">
         <div className={Styles.splitLayout}>
 
           {/* ─── LEFT SIDEBAR ─────────────────────────────────────────── */}
@@ -403,7 +396,7 @@ export function ChapterWiseQuestionsClient() {
             </div>
           </section>
         </div>
-      </main>
+      </section>
     </>
   );
 }

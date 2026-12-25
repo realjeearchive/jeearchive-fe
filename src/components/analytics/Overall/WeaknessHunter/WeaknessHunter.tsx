@@ -4,8 +4,9 @@ import React, { useState, useMemo } from "react";
 import { ResponsiveScatterPlot } from "@nivo/scatterplot";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
-import { FiCheck, FiLock } from "react-icons/fi";
+import { FiLock } from "react-icons/fi";
 import styles from "./WeaknessHunter.module.css";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 export interface WeaknessItem {
   chapter: string;
@@ -48,7 +49,8 @@ const FilterPills = ({
 
 export const WeaknessHunter: React.FC<WeaknessHunterProps> = ({ data }) => {
   const [filter, setFilter] = useState<SubjectFilter>("All");
-  
+  const reducedMotion = usePrefersReducedMotion();
+
   const hasData = data && data.length > 0;
 
   const chartData = useMemo(() => {
@@ -96,6 +98,14 @@ export const WeaknessHunter: React.FC<WeaknessHunterProps> = ({ data }) => {
     ].filter((series) => series.data.length > 0);
   }, [data, filter, hasData]);
 
+  const filteredSummary = useMemo(
+    () =>
+      chartData
+        .flatMap((series) => series.data.map((d) => `${d.chapter} ${d.y}%`))
+        .join(", "),
+    [chartData]
+  );
+
   return (
     <AnalyticsCard
       title="Threat Matrix"
@@ -106,7 +116,12 @@ export const WeaknessHunter: React.FC<WeaknessHunterProps> = ({ data }) => {
     >
       <div className={styles.container}>
         <>
-          <div className={!hasData ? styles.blurredChart : styles.chartWrapper}>
+          <p className="sr-only">
+            {hasData
+              ? `Weakest chapters by accuracy: ${filteredSummary}.`
+              : "No weakness data yet."}
+          </p>
+          <div className={!hasData ? styles.blurredChart : styles.chartWrapper} aria-hidden={hasData || undefined}>
             <ResponsiveScatterPlot
               data={chartData}
               theme={analyticsChartTheme}
@@ -136,6 +151,7 @@ export const WeaknessHunter: React.FC<WeaknessHunterProps> = ({ data }) => {
               }}
               enableGridX={false}
               gridYValues={[0, 25, 50, 75, 100]}
+              animate={!reducedMotion}
               tooltip={({ node }) => (
                 <div className={styles.tooltipRoot}>
                   <div className={styles.tooltipContainer}>

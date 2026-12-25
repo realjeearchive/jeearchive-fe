@@ -71,21 +71,21 @@ export function ResetPasswordForm() {
     }
 
     try {
-      console.info(`[Auth: ResetPassword] Verifying OTP for: ${emailFromQuery}`);
+      console.info("[Auth: ResetPassword] Verifying OTP");
       const otpData: VerifyPasswordOtpResponse = await verifyPasswordOtpRequest({
         email: emailFromQuery,
         otp: parsed.otp,
       });
 
       console.info(`[Auth: ResetPassword] OTP verified. Submitting new password.`);
-      const accessToken = otpData.accessToken;
+      const accessToken = otpData.data.accessToken;
 
       await passwordChangeRequest({
         password: parsed.password,
         accessToken,
       });
 
-      console.info(`[Auth: ResetPassword] Password changed successfully for: ${emailFromQuery}`);
+      console.info("[Auth: ResetPassword] Password changed successfully");
       setSuccessMessage('Password changed successfully. Please log in with your new password.');
       toast.success('Password changed successfully. Please log in.');
 
@@ -122,9 +122,9 @@ export function ResetPasswordForm() {
       {successMessage && <p className={Styles.successText}>{successMessage}</p>}
 
       <form onSubmit={handleSubmit} className={Styles.resetPasswordForm}>
-        <AuthInput id="otp" name="otp" type="text" label="Verification code" required placeholder="Enter 6-digit code" error={fieldErrors.otp} />
-        <AuthInput id="password" name="password" type="password" label="New password" required placeholder="New password" error={fieldErrors.password} />
-        <AuthInput id="confirm-password" name="confirm-password" type="password" label="Confirm new password" required placeholder="Confirm new password" error={fieldErrors.confirmPassword} />
+        <AuthInput id="otp" name="otp" type="text" label="Verification code" required placeholder="Enter 6-digit code" autoComplete="one-time-code" error={fieldErrors.otp} />
+        <AuthInput id="password" name="password" type="password" label="New password" required placeholder="New password" autoComplete="new-password" error={fieldErrors.password} />
+        <AuthInput id="confirm-password" name="confirm-password" type="password" label="Confirm new password" required placeholder="Confirm new password" autoComplete="new-password" error={fieldErrors.confirmPassword} />
 
         <AuthButton type="submit" loading={loading}>
           <div className="font-medium">Reset password</div>

@@ -3,7 +3,6 @@
 import React from "react";
 import { TransformedSingleTestUI } from "@/features/analytics/singleTestTransformer";
 import {
-  FiAward,
   FiClock,
   FiTarget,
   FiXCircle,

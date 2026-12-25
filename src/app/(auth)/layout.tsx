@@ -3,6 +3,8 @@
 import './layout.css';
 import dynamic from 'next/dynamic';
 import AuthFormContainer from './AuthFormContainer';
+import { RedirectIfAuthed } from '@/components/auth/RedirectIfAuthed';
+import { GoogleAuthProviderWrapper } from '@/app/providers/GoogleAuthProviderWrapper';
 
 // Lazy load the carousel to improve LCP & INP
 const OnboardingCarousel = dynamic(
@@ -16,13 +18,16 @@ export default function AuthLayout({
 }) {
   return (
     <div className="onboarding">
-      <div className="carousel-wrapper">
+      <RedirectIfAuthed />
+      <div className="carousel-wrapper" aria-hidden="true">
         <OnboardingCarousel />
       </div>
 
-      <AuthFormContainer>
-        {children}
-      </AuthFormContainer>
+      <GoogleAuthProviderWrapper>
+        <AuthFormContainer>
+          {children}
+        </AuthFormContainer>
+      </GoogleAuthProviderWrapper>
     </div>
   );
 }

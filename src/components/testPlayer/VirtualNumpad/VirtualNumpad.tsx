@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import styles from "./VirtualNumpad.module.css";
 import { FiDelete, FiCheck } from "react-icons/fi";
 
@@ -12,17 +12,16 @@ interface Props {
 export default function VirtualNumpad({ initialValue, onChange }: Props) {
   const [localValue, setLocalValue] = useState(initialValue || "");
 
-  useEffect(() => {
+  // React-recommended render-phase adjustment instead of an effect: reset
+  // localValue whenever the initialValue prop actually changes.
+  const [prevInitialValue, setPrevInitialValue] = useState(initialValue);
+  if (initialValue !== prevInitialValue) {
+    setPrevInitialValue(initialValue);
     setLocalValue(initialValue);
-  }, [initialValue]);
+  }
 
   const handlePress = (key: string) => {
     let nextValue = localValue;
-
-    if (key === "ENTER") {
-      setLocalValue("");
-      return;
-    }
 
     if (key === "BACKSPACE") {
       nextValue = nextValue.slice(0, -1);
@@ -80,7 +79,10 @@ export default function VirtualNumpad({ initialValue, onChange }: Props) {
           <FiDelete aria-hidden="true" />
         </button>
 
-        <button className={`${styles.key} ${styles.enter}`} onClick={() => handlePress("ENTER")} aria-label="Clear input">
+        {/* Kept for the familiar keypad layout. It used to blank the display
+            while the saved answer stayed, so now it just confirms: every key
+            press already reports the value through onChange. */}
+        <button className={`${styles.key} ${styles.enter}`} onClick={() => onChange(localValue)} aria-label="Confirm answer">
           <FiCheck size={20} aria-hidden="true" />
         </button>
       </div>

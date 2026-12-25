@@ -11,16 +11,16 @@ export const metadata: Metadata = {
       "See where you stand among thousands of JEE aspirants. Real-time rankings, percentile comparisons, and score leaderboards.",
   },
   robots: {
-    index: true, // Index this page for SEO when unlocked
+    index: false, // Not real yet; flip to true once it's a real feature
     follow: true,
   },
 };
 
 const Leaderboards = () => {
   return (
-    <main className="overflow-hidden h-[94vh]" aria-label="Leaderboard">
+    <section className="overflow-hidden h-[94vh]" aria-label="Leaderboard">
       <Leaderboard />
-    </main>
+    </section>
   );
 };
 

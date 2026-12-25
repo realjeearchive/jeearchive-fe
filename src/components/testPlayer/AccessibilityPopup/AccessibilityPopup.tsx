@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import styles from "./AccessibilityPopup.module.css";
 import { IoSunnyOutline, IoMoonOutline } from "react-icons/io5";
 import { FiMousePointer } from "react-icons/fi";
@@ -8,6 +7,7 @@ import { GiArrowCursor } from "react-icons/gi";
 import { GrCursor } from "react-icons/gr";
 import { useTestPlayerTheme } from "@/features/tests/useTestPlayerTheme";
 import { useTestPlayerAccessibility } from "@/features/tests/useTestPlayerAccessibility";
+import { Dialog, DialogContent } from "@/components/ui/Dialog";
 
 interface Props {
   open: boolean;
@@ -15,7 +15,6 @@ interface Props {
 }
 
 export default function AccessibilityPopup({ open, onClose }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTestPlayerTheme();
   const {
     fontSize,
@@ -26,30 +25,6 @@ export default function AccessibilityPopup({ open, onClose }: Props) {
     setCursorSize,
   } = useTestPlayerAccessibility();
 
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        onClose();
-      }
-    }
-
-    if (open) document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [open, onClose]);
-
-  // Handle Escape key
-  useEffect(() => {
-    function handleEscape(e: KeyboardEvent) {
-      if (e.key === "Escape" && open) {
-        onClose();
-      }
-    }
-    if (open) document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   const handleToggleKeyDown = (e: React.KeyboardEvent, action: () => void) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -58,8 +33,15 @@ export default function AccessibilityPopup({ open, onClose }: Props) {
   };
 
   return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label="Accessibility settings">
-      <div ref={ref} className={styles.popup}>
+    <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose(); }}>
+      <DialogContent
+        title="Accessibility settings"
+        overlayClassName={styles.backdrop}
+        className={styles.popup}
+        // Render inside the player root (as the original inline popup did) so
+        // its "dark" class themes the popup too.
+        container={typeof document !== "undefined" ? document.getElementById("test-player-root") : undefined}
+      >
         <h2 className={styles.title}>Accessibility Adjustments</h2>
 
         <div className={styles.grid}>
@@ -172,7 +154,7 @@ export default function AccessibilityPopup({ open, onClose }: Props) {
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

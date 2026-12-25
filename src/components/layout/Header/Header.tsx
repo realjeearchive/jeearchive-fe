@@ -7,37 +7,32 @@ import { PiSidebar, PiDiscordLogo, PiFireFill, PiFire } from "react-icons/pi";
 import { IoChevronBack, IoChevronForward, IoCalendarOutline, IoTimeOutline } from "react-icons/io5";
 import { FiBell, FiTarget } from "react-icons/fi";
 import { useRouter, usePathname } from "next/navigation";
+import { useShallow } from "zustand/react/shallow";
 import { useUserStore } from "@/store";
 import { useStreakStore } from "@/store/useStreakStore";
 
 import { useNotificationStore } from "@/store/useNotificationStore";
-import { NotificationPopup } from "@/components/popups/NotificationPopup/NotificationPopup";
+import { NotificationPopup, type NotificationItem } from "@/components/popups/NotificationPopup/NotificationPopup";
+import { useStreakQuery } from "@/features/streak/useStreakQuery";
+import { useNotificationsQuery } from "@/features/notification/useNotificationsQuery";
 import { StreakPopup } from "@/components/popups/StreakPopup/StreakPopup";
 import { DailyGoalPopup } from "@/components/popups/DailyGoalPopup/DailyGoalPopup";
+import { DISCORD_URL } from "@/config/contact";
 
 interface HeaderProps {
   isSidebarToggled: boolean;
   toggleSidebar: () => void;
 }
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-let navigationStack: string[] = [];
-let currentStackIndex: number = -1;
-
-if (typeof window !== "undefined") {
-  try {
-    const stored = sessionStorage.getItem("navState");
-    if (stored) {
-      const { stack, index } = JSON.parse(stored);
-      navigationStack = stack || [];
-      currentStackIndex = index ?? -1;
-    }
-  } catch {
-    navigationStack = [];
-    currentStackIndex = -1;
-  }
+// The parts of the (not yet in TS's DOM lib everywhere) Navigation API we use.
+interface NavigationLike {
+  canGoBack: boolean;
+  canGoForward: boolean;
+  addEventListener(type: "currententrychange", listener: () => void): void;
+  removeEventListener(type: "currententrychange", listener: () => void): void;
 }
+
+const UUID_PATTERN =/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const formatSegment = (segment: string): string => {
   return segment
@@ -61,13 +56,34 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
   const pathname = usePathname();
   const profile = useUserStore((s) => s.profile);
   
-  const { streak, loadStreak, isPopupOpen, setPopupOpen } = useStreakStore();
+  const { data: streak } = useStreakQuery();
+  const { isPopupOpen, setPopupOpen } = useStreakStore(
+    useShallow((s) => ({
+      isPopupOpen: s.isPopupOpen,
+      setPopupOpen: s.setPopupOpen,
+    }))
+  );
 
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
-  const { notifications, unreadCount, loadNotifications, markAsRead } = useNotificationStore();
+  const { data: rawNotifications } = useNotificationsQuery();
+  const { readIds, markAsRead } = useNotificationStore(
+    useShallow((s) => ({ readIds: s.readIds, markAsRead: s.markAsRead }))
+  );
+  const notifications = useMemo<NotificationItem[]>(
+    () =>
+      (rawNotifications ?? []).map((raw) => ({
+        id: raw.id,
+        subject: raw.subject,
+        content: raw.content,
+        createdAt: raw.created_at,
+        isRead: readIds.has(raw.id),
+      })),
+    [rawNotifications, readIds]
+  );
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
 
-  const [renderTick, setRenderTick] = useState(0);
-  const previousPathnameRef = useRef(pathname);
+  const [canGoBack, setCanGoBack] = useState(false);
+  const [canGoForward, setCanGoForward] = useState(false);
   const [isGoalOpen, setIsGoalOpen] = useState(false);
   const prevQuestionsToday = useRef<number | null>(null);
 
@@ -89,71 +105,30 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
     }
   }, [streak, profile?.id, setPopupOpen]);
 
-  useEffect(() => {
-    loadStreak();
-    loadNotifications();
-  }, [loadStreak, loadNotifications]);
-
-  if (pathname !== previousPathnameRef.current) {
-    const existingIndex = navigationStack.indexOf(pathname);
-    
-    if (existingIndex !== -1) {
-      currentStackIndex = existingIndex;
-    } else {
-      navigationStack = [...navigationStack.slice(0, currentStackIndex + 1), pathname];
-      currentStackIndex = navigationStack.length - 1;
-    }
-    
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem("navState", JSON.stringify({
-        stack: navigationStack,
-        index: currentStackIndex
-      }));
-    }
-    
-    previousPathnameRef.current = pathname;
-  }
-
-  const canGoBack = currentStackIndex > 0;
-  const canGoForward = currentStackIndex < navigationStack.length - 1;
   const pageTitle = useMemo(() => getPageTitle(pathname), [pathname]);
 
   const handleBack = useCallback(() => {
-    if (currentStackIndex <= 0) return;
-    currentStackIndex--;
-    const targetPath = navigationStack[currentStackIndex];
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem("navState", JSON.stringify({ stack: navigationStack, index: currentStackIndex }));
-    }
-    setRenderTick(t => t + 1);
-    router.push(targetPath);
+    router.back();
   }, [router]);
 
   const handleForward = useCallback(() => {
-    if (currentStackIndex >= navigationStack.length - 1) return;
-    currentStackIndex++;
-    const targetPath = navigationStack[currentStackIndex];
-    if (typeof window !== "undefined") {
-      sessionStorage.setItem("navState", JSON.stringify({ stack: navigationStack, index: currentStackIndex }));
-    }
-    setRenderTick(t => t + 1);
-    router.push(targetPath);
+    router.forward();
   }, [router]);
 
+  // Enable/disable the arrows like the original in-app history stack did: the
+  // Navigation API knows whether there's an in-site entry behind/ahead of us.
+  // Browsers without it fall back to history.length and an always-enabled
+  // forward arrow (router.forward() is a harmless no-op with nothing ahead).
   useEffect(() => {
-    const handlePopState = () => {
-      const currentPath = window.location.pathname;
-      const pathIndex = navigationStack.indexOf(currentPath);
-      
-      if (pathIndex !== -1) {
-        currentStackIndex = pathIndex;
-        sessionStorage.setItem("navState", JSON.stringify({ stack: navigationStack, index: currentStackIndex }));
-        setRenderTick(t => t + 1);
-      }
+    const nav = (window as unknown as { navigation?: NavigationLike }).navigation;
+    const update = () => {
+      setCanGoBack(nav ? nav.canGoBack : window.history.length > 1);
+      setCanGoForward(nav ? nav.canGoForward : true);
     };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
+    update();
+    nav?.addEventListener("currententrychange", update);
+    return () => nav?.removeEventListener("currententrychange", update);
+  }, [pathname]);
 
   useEffect(() => {
     const handleKeyboard = (e: KeyboardEvent) => {
@@ -195,8 +170,9 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
             onClick={handleBack}
             disabled={!canGoBack}
             data-title="Go back (Alt + ←)"
+            aria-label="Go back"
           >
-            <IoChevronBack size={16} />
+            <IoChevronBack size={16} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -204,8 +180,9 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
             onClick={handleForward}
             disabled={!canGoForward}
             data-title="Go forward (Alt + →)"
+            aria-label="Go forward"
           >
-            <IoChevronForward size={16} />
+            <IoChevronForward size={16} aria-hidden="true" />
           </button>
         </div>
 
@@ -217,87 +194,90 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
       </div>
 
       <div className={styles.rightSection}>
-        <button 
-          type="button" 
-          className={`${styles.streakItem} ${streakColorClass}`} 
+        <button
+          type="button"
+          className={`${styles.streakItem} ${streakColorClass}`}
           data-title={`Max Streak: ${streak?.maxStreak || 0}`}
+          aria-label={`Current streak ${currentStreak} days, best ${streak?.maxStreak || 0}`}
         >
           <span className={styles.streakText}>{currentStreak}</span>
           {/* 🔥 Swaps between a solid icon and an outline icon based on today's status */}
           {hasCompletedToday ? (
-            <PiFireFill size={18} className={styles.streakIcon} />
+            <PiFireFill size={18} className={styles.streakIcon} aria-hidden="true" />
           ) : (
-            <PiFire size={18} className={styles.streakIcon} />
+            <PiFire size={18} className={styles.streakIcon} aria-hidden="true" />
           )}
         </button>
 
-        <div style={{ position: 'relative' }}>
-          <button 
-            id="daily-goal-btn"
-            type="button" 
-            className={styles.iconButton} 
-            data-title="Daily Goals"
-            onClick={() => setIsGoalOpen(!isGoalOpen)}
-          >
-            <FiTarget size={16} />
-          </button>
-          
-          <DailyGoalPopup 
-            isOpen={isGoalOpen} 
-            onClose={() => setIsGoalOpen(false)} 
-          />
-        </div>
-        
-        <a 
-          href="https://discord.com/invite/8Q9Nb2fATj" 
-          target="_blank" 
-          rel="noopener noreferrer" 
-          className={styles.iconButton} 
+        <DailyGoalPopup
+          isOpen={isGoalOpen}
+          onOpenChange={setIsGoalOpen}
+          trigger={
+            <button
+              id="daily-goal-btn"
+              type="button"
+              className={styles.iconButton}
+              data-title="Daily Goals"
+              aria-label="Daily goals"
+            >
+              <FiTarget size={16} aria-hidden="true" />
+            </button>
+          }
+        />
+
+        <a
+          href={DISCORD_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.iconButton}
           data-title="Join Discord"
+          aria-label="Join our Discord (opens in a new tab)"
         >
-          <PiDiscordLogo size={18} />
+          <PiDiscordLogo size={18} aria-hidden="true" />
         </a>
 
-        <a 
+        <a
           href="https://timer.jeearchive.com"
           target="_blank"
           rel="noopener noreferrer"
-          className={styles.iconButton} 
+          className={styles.iconButton}
           data-title="Timer App"
+          aria-label="Open timer app (opens in a new tab)"
         >
-          <IoTimeOutline size={18} />
+          <IoTimeOutline size={18} aria-hidden="true" />
         </a>
 
-        <button 
-          type="button" 
-          className={`${styles.iconButton} ${styles.comingSoon}`} 
+        <button
+          type="button"
+          className={`${styles.iconButton} ${styles.comingSoon}`}
           data-title="Calendar (Coming Soon)"
           onClick={(e) => e.preventDefault()}
+          aria-label="Calendar (coming soon)"
+          aria-disabled="true"
         >
-          <IoCalendarOutline size={16} />
+          <IoCalendarOutline size={16} aria-hidden="true" />
         </button>
 
-        <div style={{ position: 'relative' }}>
-          <button 
-            id="notification-bell-btn"
-            type="button" 
-            className={styles.iconButton} 
-            data-title="Notifications"
-            onClick={() => setIsNotificationOpen(!isNotificationOpen)}
-          >
-            <FiBell size={16} />
-            {unreadCount > 0 && (
-              <span className={styles.unreadBadge}>{unreadCount}</span>
-            )}
-          </button>
-          
-          <NotificationPopup 
-            isOpen={isNotificationOpen} 
-            onClose={() => setIsNotificationOpen(false)} 
-            notifications={notifications}
-            onMarkAsRead={markAsRead}
-          />
-        </div>
+        <NotificationPopup
+          isOpen={isNotificationOpen}
+          onOpenChange={setIsNotificationOpen}
+          notifications={notifications}
+          onMarkAsRead={markAsRead}
+          trigger={
+            <button
+              id="notification-bell-btn"
+              type="button"
+              className={styles.iconButton}
+              data-title="Notifications"
+              aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
+            >
+              <FiBell size={16} aria-hidden="true" />
+              {unreadCount > 0 && (
+                <span className={styles.unreadBadge}>{unreadCount}</span>
+              )}
+            </button>
+          }
+        />
       </div>
 
       <StreakPopup 

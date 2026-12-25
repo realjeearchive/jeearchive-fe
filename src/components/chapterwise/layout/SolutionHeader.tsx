@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import styles from "./SolutionHeader.module.css";
 import {
   FiArrowLeft,
-  FiSettings,
   FiMenu,
   FiPlayCircle,
   FiPauseCircle,
@@ -20,7 +19,6 @@ import { FileText } from "lucide-react";
 interface SolutionHeaderProps {
   testName: string;
   activeSubject: "Physics" | "Chemistry" | "Mathematics";
-  onSubjectChange?: (subject: "Physics" | "Chemistry" | "Mathematics") => void;
   onBack: () => void;
   isSidebarOpen: boolean;
   onToggleSidebar: () => void;
@@ -28,7 +26,7 @@ interface SolutionHeaderProps {
   activeTab: "question" | "solution" | "history";
   onTabChange: (tab: "question" | "solution" | "history") => void;
   isCurrentQuestionSubmitted: boolean;
-  timer?: string;
+  timerSlot?: React.ReactNode;
   isTimerRunning?: boolean;
   onToggleTimer?: () => void;
   marksPos?: number;
@@ -42,7 +40,6 @@ interface SolutionHeaderProps {
 export const SolutionHeader = ({
   testName,
   activeSubject,
-  onSubjectChange,
   onBack,
   isSidebarOpen,
   onToggleSidebar,
@@ -50,7 +47,7 @@ export const SolutionHeader = ({
   activeTab,
   onTabChange,
   isCurrentQuestionSubmitted,
-  timer,
+  timerSlot,
   isTimerRunning,
   onToggleTimer,
   marksPos,
@@ -192,9 +189,9 @@ export const SolutionHeader = ({
                 onClick={onToggleTimer}
                 className={`${styles.timerBlock} ${!isTimerRunning ? styles.timerPaused : ""}`}
                 title={isTimerRunning ? "Pause Timer" : "Start Timer"}
-                aria-label={`${isTimerRunning ? "Pause" : "Start"} timer, current time ${timer || "00:00"}`}
+                aria-label={`${isTimerRunning ? "Pause" : "Start"} timer`}
               >
-                <span>{timer || "00:00"}</span>
+                <span>{timerSlot ?? "00:00"}</span>
                 {isTimerRunning ? <FiPauseCircle size={16} aria-hidden="true" /> : <FiPlayCircle size={16} aria-hidden="true" />}
               </button>
 

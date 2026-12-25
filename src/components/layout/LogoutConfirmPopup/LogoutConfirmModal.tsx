@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import React, { useState } from "react";
+import { Dialog, DialogContent } from "@/components/ui/Dialog";
 import styles from "./LogoutConfirmModal.module.css";
-import { authenticatedFetch } from "@/features/auth/api";
+import { api } from "@/lib/api/client";
 
 interface LogoutConfirmModalProps {
   open: boolean;
@@ -17,23 +17,13 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
   onConfirm,
 }) => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  // Ensure portal only renders on the client to prevent SSR hydration errors
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!open || !mounted) return null;
 
   const handleLogout = async () => {
     try {
       setIsLoggingOut(true);
 
       // Hit the backend logout API
-      await authenticatedFetch("/auth/logout", {
-        method: "POST",
-      });
+      await api.post("/auth/logout");
       onConfirm();
     } catch (error) {
       console.error("Logout API failed:", error);
@@ -43,10 +33,15 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
     }
   };
 
-  // 🔥 createPortal renders the modal at the root level (document.body)
-  return createPortal(
-    <div className={styles.overlay} aria-modal="true" role="dialog">
-      <div className={styles.modal}>
+  return (
+    <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) onClose(); }}>
+      <DialogContent
+        title="Log out"
+        overlayClassName={styles.overlay}
+        className={styles.modal}
+        onEscapeKeyDown={isLoggingOut ? (e) => e.preventDefault() : undefined}
+        onPointerDownOutside={isLoggingOut ? (e) => e.preventDefault() : undefined}
+      >
         <h2 className={styles.title}>Log out</h2>
         <p className={styles.message}>
           Are you sure you want to log out of your account?
@@ -70,8 +65,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
             {isLoggingOut ? "Logging out..." : "Log out"}
           </button>
         </div>
-      </div>
-    </div>,
-    document.body
+      </DialogContent>
+    </Dialog>
   );
 };

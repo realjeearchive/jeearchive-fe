@@ -15,34 +15,22 @@ const TestListSection2 = dynamic(
     loading: () => <Loader label="Loading papers..." />
   }
 );
-import {
-  fetchPaperAttemptsDetails,
-  createTestSession,
-  PaperAttemptDetail,
-} from "@/features/tests/api";
+import { createTestSession, PaperAttemptDetail } from "@/features/tests/api";
+import { usePaperAttemptsQuery, PAPER_ATTEMPTS_QUERY_KEY } from "@/features/tests/usePaperAttemptsQuery";
+import { queryClient } from "@/lib/queryClient";
+
+const NO_PAPERS: PaperAttemptDetail[] = [];
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
 import Styles from "./previousYearQuestions.module.css";
-
-const MAIN_YEARS = [
-  "2026", "2025", "2024", "2023", "2022", "2021", "2020",
-  "2019", "2018", "2017", "2016", "2015", "2014", "2013"
-];
-const ADV_YEARS = [
-  "2026", "2025", "2024", "2023", "2022", "2021", "2020",
-  "2019", "2018", "2017", "2016", "2015", "2014", "2013", "2012",
-];
+import { MAIN_YEARS, ADV_YEARS } from "@/config/pyq";
 
 export function PreviousYearQuestionsClient() {
   const router = useRouter();
-  const { isRateLimited } = useRateLimitStore();
+  const isRateLimited = useRateLimitStore((s) => s.isRateLimited);
 
   const [examType, setExamType] = useState<"MAIN" | "ADVANCED">("MAIN");
   const [selectedYear, setSelectedYear] = useState<string>("2026");
-  const [papersWithStatus, setPapersWithStatus] = useState<PaperAttemptDetail[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  
-  const [yearCounts, setYearCounts] = useState<Record<string, number>>({});
 
   const isMains = examType === "MAIN";
   const apiExamType = isMains ? "JEE_MAIN" : "JEE_ADVANCED";
@@ -50,42 +38,21 @@ export function PreviousYearQuestionsClient() {
   const currentYearOptions = isMains ? MAIN_YEARS : ADV_YEARS;
   const examPath = isMains ? "jee-mains" : "jee-advanced";
 
-  useEffect(() => {
-    if (examType === "MAIN" && !MAIN_YEARS.includes(selectedYear))
-      setSelectedYear(MAIN_YEARS[0]);
-    if (examType === "ADVANCED" && !ADV_YEARS.includes(selectedYear))
-      setSelectedYear(ADV_YEARS[0]);
-  }, [examType, selectedYear]);
+  // Keep selectedYear valid for the current exam type (React-recommended
+  // render-phase adjustment instead of an effect: see ChapterDashboard.tsx).
+  const [lastExamType, setLastExamType] = useState(examType);
+  if (examType !== lastExamType) {
+    setLastExamType(examType);
+    if (!currentYearOptions.includes(selectedYear)) {
+      setSelectedYear(currentYearOptions[0]);
+    }
+  }
+
+  const { data: papersWithStatus = NO_PAPERS, isPending: isLoading, error } = usePaperAttemptsQuery(apiExamType, selectedYear);
 
   useEffect(() => {
-    async function loadData() {
-      if (!selectedYear) return;
-      setIsLoading(true);
-      try {
-        const res = await fetchPaperAttemptsDetails(apiExamType, selectedYear);
-        if (res.success && res.data) {
-          setPapersWithStatus(res.data);
-          setYearCounts(prev => ({ ...prev, [`${apiExamType}_${selectedYear}`]: res.data.length }));
-        } else {
-          if (!useRateLimitStore.getState().isRateLimited) {
-            toast.error("Couldn't load papers. Try refreshing.");
-          }
-          setPapersWithStatus([]);
-          setYearCounts(prev => ({ ...prev, [`${apiExamType}_${selectedYear}`]: 0 }));
-        }
-      } catch (e) {
-        console.error("Fetch failed", e);
-        if (!useRateLimitStore.getState().isRateLimited) {
-          toast.error("Network issue. Please check your connection.");
-        }
-        setPapersWithStatus([]);
-        setYearCounts(prev => ({ ...prev, [`${apiExamType}_${selectedYear}`]: 0 }));
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    loadData();
-  }, [selectedYear, apiExamType]);
+    if (error && !useRateLimitStore.getState().isRateLimited) toast.error(error.message);
+  }, [error]);
 
   const formattedItems: TestCardItem[] = React.useMemo(() => {
     const sortedPapers = [...papersWithStatus].sort((a, b) => {
@@ -141,6 +108,7 @@ export function PreviousYearQuestionsClient() {
         meta: `Full Test • ${paper.totalMarks} Marks`,
         status: status,
         sessionId: paper.latestAttempt?.testId,
+        createdAt: paper.latestAttempt?.createdAt,
       };
     });
   }, [papersWithStatus, isMains, displayTitle]);
@@ -149,6 +117,7 @@ export function PreviousYearQuestionsClient() {
     try {
       const res = await createTestSession(paperId);
       if (res.success && res.data?.testId) {
+        void queryClient.invalidateQueries({ queryKey: PAPER_ATTEMPTS_QUERY_KEY });
         router.push(
           `/previous-year-questions/${examPath}/${selectedYear}/tests/${paperId}?sid=${res.data.testId}`
         );
@@ -157,7 +126,7 @@ export function PreviousYearQuestionsClient() {
           toast.error("Couldn't start the test. Please try again.");
         }
       }
-    } catch (e) {
+    } catch {
       if (!useRateLimitStore.getState().isRateLimited) {
         toast.error("Network error. Please try again.");
       }
@@ -170,8 +139,8 @@ export function PreviousYearQuestionsClient() {
     );
   };
 
-  const handleAnalytics = (sessionId: string) => {
-    router.push(`/analytics/tests/${sessionId}`);
+  const handleAnalytics = (sessionId: string, createdAt?: string) => {
+    router.push(`/analytics/tests/${sessionId}${createdAt ? `?t=${encodeURIComponent(createdAt)}` : ""}`);
   };
 
   const handleSolutions = (sessionId: string) => {
@@ -182,7 +151,7 @@ export function PreviousYearQuestionsClient() {
     <>
       <RateLimitModal />
 
-      <main className={Styles.pageContainer} aria-label="Previous year JEE question papers">
+      <section className={Styles.pageContainer} aria-label="Previous year JEE question papers">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -313,7 +282,7 @@ export function PreviousYearQuestionsClient() {
             )}
           </section>
         </div>
-      </main>
+      </section>
     </>
   );
 }

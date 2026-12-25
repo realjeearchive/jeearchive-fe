@@ -24,9 +24,9 @@ import { Loader } from "@/components/ui/loader";
 export default function PreviousYearQuestionsPage() {
   return (
     <Suspense fallback={
-      <main className="flex h-screen items-center justify-center bg-[var(--bg-main)]">
+      <div className="flex h-screen items-center justify-center bg-[var(--bg-main)]">
         <Loader label="Loading papers..." />
-      </main>
+      </div>
     }>
       <PreviousYearQuestionsClient />
     </Suspense>

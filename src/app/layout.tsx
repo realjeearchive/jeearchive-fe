@@ -1,10 +1,10 @@
 import "./globals.css";
-import { AuthInitializer } from "./providers/AuthInitializer";
 import { Toaster } from "sonner";
-import RouteGuard from "@/components/auth/RouteGuard";
-import { GoogleAuthProviderWrapper } from "./providers/GoogleAuthProviderWrapper";
 import Script from "next/script";
 import { DeferredAnalytics } from "./providers/DeferredAnalytics";
+import { OfflineBanner } from "@/components/ui/OfflineBanner/OfflineBanner";
+import { MotionProvider } from "@/components/providers/MotionProvider";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 
 import type { Metadata } from "next";
 
@@ -55,11 +55,11 @@ export default function RootLayout({
           margin: 0,
         }}
       >
-        <AuthInitializer>
-          <GoogleAuthProviderWrapper>
-            <RouteGuard>{children}</RouteGuard>
-          </GoogleAuthProviderWrapper>
-        </AuthInitializer>
+        <OfflineBanner />
+
+        <QueryProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </QueryProvider>
 
         <Toaster
           position="top-center"

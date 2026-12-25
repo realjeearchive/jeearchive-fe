@@ -4,8 +4,7 @@ interface Props {
   sectionsCount: number;
 }
 
-export function PaperStructure({ sectionsCount }: Props) {
-    console.log("sectionsCount", sectionsCount);
+export function PaperStructure({}: Props) {
   return (
     <div className={styles.block}>
       <h2 className={styles.sectionTitle}>

@@ -65,6 +65,16 @@
   color: var(--test-player-text-color);
 }
 
+.submitErrorBox {
+  border: 1px solid var(--color-error-main);
+  border-radius: var(--shape-radius-sm);
+  padding: var(--space-lg);
+}
+
+.submitErrorBox .promptText {
+  color: var(--color-error-main);
+}
+
 .btnRow {
   display: flex;
   justify-content: center;

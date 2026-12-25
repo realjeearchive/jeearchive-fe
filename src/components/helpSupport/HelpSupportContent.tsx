@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import styles from "./HelpSupportContent.module.css";
 import {
   FiMail,
@@ -10,11 +10,13 @@ import {
   FiExternalLink,
 } from "react-icons/fi";
 import { useHelpSupport } from "@/features/helpSupport/useHelpSupport";
+import { SUPPORT_EMAIL, DISCORD_URL } from "@/config/contact";
+import { Select, SelectTrigger, SelectValue, SelectIcon, SelectContent, SelectItem } from "@/components/ui/Select";
 
 const FAQ_LIST = [
   {
     q: "How do I reset my mock test progress?",
-    a: "Go to Analytics and select 'Reset Data' in the settings menu.",
+    a: "Each attempt is saved separately; start a fresh attempt from the paper list.",
   },
   {
     q: "Are the PYQs officially from NTA?",
@@ -34,8 +36,6 @@ export default function HelpSupportContent() {
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [bugDescription, setBugDescription] = useState("");
   const [reportType, setReportType] = useState<"TechnicalGlitch" | "Review">("TechnicalGlitch");
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const { isSubmitting, handleSubmitBugReport } = useHelpSupport();
 
@@ -44,11 +44,11 @@ export default function HelpSupportContent() {
   };
 
   const handleEmailClick = () => {
-    window.location.href = "mailto:techjeearchive@gmail.com";
+    window.location.href = `mailto:${SUPPORT_EMAIL}`;
   };
 
   const handleDiscordClick = () => {
-    window.open("https://discord.com/invite/8Q9Nb2fATj", "_blank");
+    window.open(DISCORD_URL, "_blank", "noopener,noreferrer");
   };
 
   const handleReportBug = async () => {
@@ -58,18 +58,8 @@ export default function HelpSupportContent() {
     }
   };
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsDropdownOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   return (
-    <main className={styles.container} aria-label="Help and support">
+    <section className={styles.container} aria-label="Help and support">
       <h1 className={styles.pageTitle}>Help & Support</h1>
 
       {/* ── Contact ── */}
@@ -78,14 +68,14 @@ export default function HelpSupportContent() {
           <button
             className={styles.contactCard}
             onClick={handleEmailClick}
-            aria-label="Send email to techjeearchive@gmail.com"
+            aria-label={`Send email to ${SUPPORT_EMAIL}`}
           >
             <div className={styles.contactIconWrap}>
               <FiMail size={18} aria-hidden="true" />
             </div>
             <div className={styles.contactBody}>
               <span className={styles.contactLabel}>Official Support Email</span>
-              <span className={styles.contactValue}>techjeearchive@gmail.com</span>
+              <span className={styles.contactValue}>{SUPPORT_EMAIL}</span>
             </div>
             <FiExternalLink size={14} className={styles.contactArrow} aria-hidden="true" />
           </button>
@@ -159,40 +149,27 @@ export default function HelpSupportContent() {
           {/* Type selector */}
           <div className={styles.fieldRow}>
             <span className={styles.fieldLabel}>Type</span>
-            <div className={styles.dropdownWrapper} ref={dropdownRef}>
-              <button
-                className={styles.dropdownToggle}
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                aria-haspopup="listbox"
-                aria-expanded={isDropdownOpen}
-              >
-                <span>{reportType === "TechnicalGlitch" ? "Technical Glitch" : "Review / Feedback"}</span>
-                <FiChevronDown
-                  className={`${styles.chevron} ${isDropdownOpen ? styles.chevronOpen : ""}`}
-                  aria-hidden="true"
-                />
-              </button>
-              {isDropdownOpen && (
-                <div className={styles.dropdownMenu} role="listbox">
-                  <div
-                    className={`${styles.dropdownItem} ${reportType === "TechnicalGlitch" ? styles.dropdownItemActive : ""}`}
-                    role="option"
-                    aria-selected={reportType === "TechnicalGlitch"}
-                    onClick={() => { setReportType("TechnicalGlitch"); setIsDropdownOpen(false); }}
-                  >
-                    Technical Glitch
-                  </div>
-                  <div
-                    className={`${styles.dropdownItem} ${reportType === "Review" ? styles.dropdownItemActive : ""}`}
-                    role="option"
-                    aria-selected={reportType === "Review"}
-                    onClick={() => { setReportType("Review"); setIsDropdownOpen(false); }}
-                  >
-                    Review / Feedback
-                  </div>
-                </div>
-              )}
-            </div>
+            <Select
+              value={reportType}
+              onValueChange={(v) => setReportType(v as "TechnicalGlitch" | "Review")}
+            >
+              <SelectTrigger className={styles.dropdownToggle} aria-label="Report type">
+                <SelectValue>
+                  {reportType === "TechnicalGlitch" ? "Technical Glitch" : "Review / Feedback"}
+                </SelectValue>
+                <SelectIcon>
+                  <FiChevronDown className={styles.chevron} aria-hidden="true" />
+                </SelectIcon>
+              </SelectTrigger>
+              <SelectContent className={`${styles.dropdownMenu} app-portal`} align="end" sideOffset={8}>
+                <SelectItem value="TechnicalGlitch" className={styles.dropdownItem}>
+                  Technical Glitch
+                </SelectItem>
+                <SelectItem value="Review" className={styles.dropdownItem}>
+                  Review / Feedback
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className={styles.rowDivider} aria-hidden="true" />
@@ -227,6 +204,6 @@ export default function HelpSupportContent() {
           </button>
         </div>
       </section>
-    </main>
+    </section>
   );
 }

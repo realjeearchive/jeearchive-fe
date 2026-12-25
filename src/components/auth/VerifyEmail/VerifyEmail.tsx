@@ -11,13 +11,14 @@ import { verifyOtpRequest, passwordEmailVerificationRequest, type VerifyOtpRespo
 
 import { useAuthStore, useUserStore } from '@/store';
 import { toast } from 'sonner';
+import { safeRedirect } from '@/lib/safeRedirect';
 
 export function VerifyEmail() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const emailFromQuery = searchParams.get('email') ?? '';
-  
-  const redirectTo = searchParams.get('redirectTo') ?? '/onboarding';
+
+  const redirectTo = safeRedirect(searchParams.get('redirectTo'), '/onboarding');
 
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
@@ -110,19 +111,25 @@ export function VerifyEmail() {
 
     setLoading(true);
     try {
-      console.info(`[Auth: VerifyEmail] Attempting OTP verification for: ${emailFromQuery}`);
+      console.info("[Auth: VerifyEmail] Attempting OTP verification");
       const data: VerifyOtpResponse = await verifyOtpRequest({
         email: emailFromQuery,
         otp: otpValue,
       });
 
+      const accessToken = data?.data?.accessToken;
+      // Same guard as LoginForm: don't report success without a readable token.
+      if (typeof accessToken !== "string" || !accessToken) {
+        throw new Error("Verification response could not be read. Please try again.");
+      }
+
       setStageNumber(1);
-      
-      setAccessToken(data.accessToken); 
+
+      setAccessToken(accessToken);
       
       syncStageNumber();
 
-      console.info(`[Auth: VerifyEmail] Verification successful for: ${emailFromQuery}`);
+      console.info("[Auth: VerifyEmail] Verification successful");
       toast.success('Email verified successfully.');
       
       router.push(redirectTo);
@@ -142,7 +149,11 @@ export function VerifyEmail() {
 
     setResendLoading(true);
     try {
-      console.info(`[Auth: VerifyEmail] Attempting OTP resend for: ${emailFromQuery}`);
+      console.info("[Auth: VerifyEmail] Attempting OTP resend");
+      // TODO(BUG-012): this calls the password-reset email endpoint as a
+      // stand-in because the backend has no dedicated resend-signup-OTP
+      // endpoint yet. Swap to a real resendVerificationOtpRequest once one
+      // exists.
       await passwordEmailVerificationRequest({ email: emailFromQuery });
       console.info(`[Auth: VerifyEmail] OTP resend successful.`);
       toast.success('OTP sent successfully.');

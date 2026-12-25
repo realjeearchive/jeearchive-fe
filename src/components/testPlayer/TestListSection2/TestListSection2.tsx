@@ -13,6 +13,7 @@ import {
   FiFileText,
 } from "react-icons/fi";
 import styles from "./TestListSection2.module.css";
+import { Dialog, DialogContent } from "@/components/ui/Dialog";
 
 export interface TestCardItem {
   id: string;
@@ -20,6 +21,7 @@ export interface TestCardItem {
   meta: string;
   status: "COMPLETED" | "IN_PROGRESS" | "PAUSED" | "NOT_ATTEMPTED";
   sessionId?: string;
+  createdAt?: string;
 }
 
 interface TestListSectionProps {
@@ -29,7 +31,7 @@ interface TestListSectionProps {
   onStart: (paperId: string) => void;
   onResume: (paperId: string, sessionId: string) => void;
   onRestart: (paperId: string) => void;
-  onViewAnalytics: (sessionId: string) => void;
+  onViewAnalytics: (sessionId: string, createdAt?: string) => void;
   onViewSolutions: (sessionId: string) => void;
 }
 
@@ -85,13 +87,9 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
 
   const closeModal = () => setRestartModal({ isOpen: false, testId: null });
 
-  React.useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && restartModal.isOpen) closeModal();
-    };
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [restartModal.isOpen]);
+  const restartMessage = restartModal.completed
+    ? "You will start a fresh attempt. Your earlier attempt and its report are kept."
+    : "This will clear your previous progress and cannot be undone.";
 
   const renderActions = (item: TestCardItem) => {
     if (item.status === "COMPLETED") {
@@ -100,7 +98,7 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
           <div className={styles.actionRow}>
             <button
               className={`${styles.btn} ${styles.btnAnalytics}`}
-              onClick={() => item.sessionId && onViewAnalytics(item.sessionId)}
+              onClick={() => item.sessionId && onViewAnalytics(item.sessionId, item.createdAt)}
               aria-label={`View analytics for ${item.title}`}
             >
               <FiBarChart2 size={14} aria-hidden="true" />
@@ -237,8 +235,6 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
                         ? styles.badgeActive
                         : styles.badgeNone
                     }`}
-                    role="status"
-                    aria-label={STATUS_LABELS[item.status]}
                   >
                     <span className={styles.statusDot} aria-hidden="true" />
                     {STATUS_LABELS[item.status]}
@@ -275,46 +271,38 @@ const TestListSection2: React.FC<TestListSectionProps> = ({
       </section>
 
       {/* Restart Confirmation Modal */}
-      {restartModal.isOpen && (
-        <div
-          className={styles.modalOverlay}
-          onClick={closeModal}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-title"
+      <Dialog open={restartModal.isOpen} onOpenChange={(open) => { if (!open) closeModal(); }}>
+        <DialogContent
+          title="Restart Test?"
+          description={restartMessage}
+          overlayClassName={`${styles.modalOverlay} app-portal`}
+          className={styles.modalContent}
         >
-          <div
-            className={styles.modalContent}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className={styles.modalIconWrapper} aria-hidden="true">
-              <FiAlertTriangle size={20} className={styles.modalIcon} />
-            </div>
-            <h3 id="modal-title" className={styles.modalTitle}>
-              Restart Test?
-            </h3>
-            <p className={styles.modalDesc}>
-              {/* Restarting a finished paper starts a new attempt; the
-                  earlier attempt and its report stay (checked against the API). */}
-              {restartModal.completed
-                ? "You will start a fresh attempt. Your earlier attempt and its report are kept."
-                : "This will clear your previous progress and cannot be undone."}
-            </p>
-            <div className={styles.modalActions}>
-              <button className={styles.modalBtnCancel} onClick={closeModal}>
-                Cancel
-              </button>
-              <button
-                className={styles.modalBtnConfirm}
-                onClick={confirmRestart}
-                autoFocus
-              >
-                Restart
-              </button>
-            </div>
+          <div className={styles.modalIconWrapper} aria-hidden="true">
+            <FiAlertTriangle size={20} className={styles.modalIcon} />
           </div>
-        </div>
-      )}
+          <h3 className={styles.modalTitle}>
+            Restart Test?
+          </h3>
+          <p className={styles.modalDesc}>
+            {/* Restarting a finished paper starts a new attempt; the
+                earlier attempt and its report stay (checked against the API). */}
+            {restartMessage}
+          </p>
+          <div className={styles.modalActions}>
+            <button className={styles.modalBtnCancel} onClick={closeModal}>
+              Cancel
+            </button>
+            <button
+              className={styles.modalBtnConfirm}
+              onClick={confirmRestart}
+              autoFocus
+            >
+              Restart
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

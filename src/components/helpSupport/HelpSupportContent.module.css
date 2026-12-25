@@ -238,10 +238,6 @@
   margin: 0;
 }
 
-.dropdownWrapper {
-  position: relative;
-}
-
 .dropdownToggle {
   display: flex;
   align-items: center;
@@ -257,13 +253,16 @@
 }
 
 .dropdownToggle:focus-visible {
-  outline: none;
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+.dropdownToggle[data-state="open"] .chevron {
+  transform: rotate(180deg);
+  color: var(--color-brand-primary);
 }
 
 .dropdownMenu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
   min-width: 180px;
   background: var(--bg-surface-light);
   border: 1px solid var(--border-subtle);
@@ -280,14 +279,16 @@
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
   white-space: nowrap;
+  outline: none;
 }
 
-.dropdownItem:hover {
+.dropdownItem:hover,
+.dropdownItem[data-highlighted] {
   background: var(--glass-bg-base);
   color: var(--text-primary);
 }
 
-.dropdownItemActive {
+.dropdownItem[data-state="checked"] {
   color: var(--text-primary);
   font-weight: 500;
   background: var(--color-brand-bg-10);

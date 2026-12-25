@@ -1,6 +1,7 @@
-"use client";
-
-import { create } from "zustand";
+// Dashboard data now lives in TanStack Query (see
+// src/features/dashboard/useDashboardQuery.ts), not a Zustand store - this
+// file only keeps the payload's type definitions, which several other
+// modules still import from here.
 
 // --- STRICT TYPESCRIPT INTERFACES ---
 
@@ -149,35 +150,3 @@ export interface DashboardDataPayload {
   };
 }
 
-// --- STORE DEFINITION ---
-interface DashboardStore {
-  rawReport: DashboardDataPayload | null; 
-  isLoading: boolean;
-  error: string | null;
-  
-  setDashboardData: (data: DashboardDataPayload) => void;
-  setLoading: (val: boolean) => void;
-  setError: (msg: string | null) => void;
-  isNewUser: () => boolean;
-}
-
-export const useDashboardStore = create<DashboardStore>((set, get) => ({
-  rawReport: null,
-  isLoading: true,
-  error: null,
-
-  setDashboardData: (data) => set({ rawReport: data, isLoading: false, error: null }),
-  setLoading: (val) => set({ isLoading: val }),
-  setError: (msg) => set({ error: msg, isLoading: false }),
-
-  isNewUser: () => {
-    const report = get().rawReport;
-    if (!report) return true;
-    
-    // The backend now provides a clean "totalUniqueMockTests" metric!
-    const testCount = report.totalUniqueMockTests || 0;
-    const practiceCount = report.uniqueQuestionsAttempted?.total || 0;
-    
-    return testCount === 0 && practiceCount === 0;
-  }
-}));

@@ -6,7 +6,8 @@ import type { RadarSliceTooltipProps } from "@nivo/radar";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
 import styles from "./SubjectRadar.module.css";
-import { FiCrosshair, FiStar, FiAlertCircle, FiLock } from "react-icons/fi";
+import { FiLock } from "react-icons/fi";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface RadarDataPoint {
   subject: string;
@@ -36,34 +37,29 @@ const toRadarData = (items: RadarDataPoint[]): Record<string, unknown>[] => {
 };
 
 export const SubjectRadar: React.FC<SubjectRadarProps> = ({ data }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.length > 0 && data.some((item) => item.Accuracy > 0);
   
-  const { radarData, strongest, weakest } = useMemo(() => {
+  const radarData = useMemo(() => {
     const dummyData = [
       { subject: "Physics", Accuracy: 85 },
       { subject: "Chemistry", Accuracy: 92 },
       { subject: "Mathematics", Accuracy: 78 },
     ];
 
-    const radarData = toRadarData(hasData ? data : dummyData);
-
-    let strongest: RadarDataPoint | null = null;
-    let weakest: RadarDataPoint | null = null;
-
-    if (hasData) {
-      const sorted = [...data].sort((a, b) => b.Accuracy - a.Accuracy);
-      strongest = sorted[0];
-      weakest = sorted[sorted.length - 1];
-    }
-
-    return { radarData, strongest, weakest };
+    return toRadarData(hasData ? data : dummyData);
   }, [data, hasData]);
+
+  const summary = hasData
+    ? `Average accuracy by subject: ${data.map((d) => `${d.subject} ${d.Accuracy}%`).join(", ")}.`
+    : "No subject accuracy data yet.";
 
   return (
     <AnalyticsCard title="Subject Balance" subtitle="Average accuracy distribution">
       <div className={styles.chartContainer}>
         <>
-            <div className={!hasData ? styles.blurredChart : styles.fullChart}>
+            <p className="sr-only">{summary}</p>
+            <div className={!hasData ? styles.blurredChart : styles.fullChart} aria-hidden={hasData || undefined}>
               <ResponsiveRadar
                 data={radarData}
                 keys={["Accuracy"]}
@@ -86,7 +82,7 @@ export const SubjectRadar: React.FC<SubjectRadarProps> = ({ data }) => {
                 colors={["#F59E0B"]}
                 fillOpacity={0.12}
                 blendMode="normal"
-                animate={true}
+                animate={!reducedMotion}
                 motionConfig="gentle"
                 sliceTooltip={(props: RadarSliceTooltipProps) => {
                   const { data: sliceData } = props;

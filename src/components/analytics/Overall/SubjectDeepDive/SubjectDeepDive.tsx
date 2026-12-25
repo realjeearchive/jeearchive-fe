@@ -4,8 +4,9 @@ import React from "react";
 import { ResponsivePie } from "@nivo/pie";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
-import { FiTarget, FiMinusCircle, FiClock, FiAlertCircle, FiLock } from "react-icons/fi";
+import { FiTarget, FiMinusCircle, FiClock, FiLock } from "react-icons/fi";
 import styles from "./SubjectDeepDive.module.css";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 export interface SubjectStats {
   subject: string;
@@ -27,6 +28,7 @@ const subjectColors: Record<string, string> = {
 };
 
 export const SubjectDeepDive: React.FC<SubjectDeepDiveProps> = ({ data = [] }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const isEmpty = !data || data.length === 0;
   const dummyData: SubjectStats[] = [
     { subject: "Physics", avgScore: 65, accuracy: 82, negatives: 4, avgTime: 2.1 },
@@ -62,7 +64,7 @@ export const SubjectDeepDive: React.FC<SubjectDeepDiveProps> = ({ data = [] }) =
 
                 {/* Donut Chart */}
                 <div className={styles.donutWrapper}>
-                  <div className={styles.donutChart}>
+                  <div className={styles.donutChart} aria-hidden="true">
                     <ResponsivePie
                       data={donutData}
                       theme={analyticsChartTheme}
@@ -75,6 +77,7 @@ export const SubjectDeepDive: React.FC<SubjectDeepDiveProps> = ({ data = [] }) =
                       enableArcLinkLabels={false}
                       isInteractive={false}
                       motionConfig="gentle"
+                      animate={!reducedMotion}
                     />
                   </div>
                   <div className={styles.donutCenter}>

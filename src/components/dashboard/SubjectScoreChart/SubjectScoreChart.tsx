@@ -5,6 +5,7 @@ import { ResponsiveBar } from "@nivo/bar";
 import { dashboardNivoTheme } from "@/theme/nivoTheme";
 import styles from "./SubjectScoreChart.module.css";
 import { FiTrendingUp } from "react-icons/fi";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface SubjectScoreChartProps {
   data: Array<{
@@ -16,7 +17,14 @@ interface SubjectScoreChartProps {
 }
 
 const SubjectScoreChart: React.FC<SubjectScoreChartProps> = ({ data }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.length > 0;
+
+  const summary = hasData
+    ? `Marks by subject per test: ${data
+        .map((d) => `${d.test} - Physics ${d.Physics}, Chemistry ${d.Chemistry}, Mathematics ${d.Mathematics}`)
+        .join("; ")}.`
+    : "No subject score data yet.";
 
   return (
     <section className={styles.card} aria-label="Subject Score Contribution Chart">
@@ -25,7 +33,8 @@ const SubjectScoreChart: React.FC<SubjectScoreChartProps> = ({ data }) => {
         Marks contribution per subject in your recent mock tests.
       </p>
 
-      <div className={styles.chartWrapper}>
+      <p className="sr-only">{summary}</p>
+      <div className={styles.chartWrapper} aria-hidden={hasData || undefined}>
         {hasData ? (
           <ResponsiveBar
             data={data}
@@ -95,6 +104,7 @@ const SubjectScoreChart: React.FC<SubjectScoreChartProps> = ({ data }) => {
               },
             ]}
             isInteractive={true}
+            animate={!reducedMotion}
             tooltip={({ id, value, color, indexValue }) => (
               <div className={styles.tooltip}>
                 <strong>{indexValue}</strong> - <span>{id}</span>:

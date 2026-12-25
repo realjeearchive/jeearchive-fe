@@ -1,7 +1,8 @@
 // src/store/useAnalyticsStore.ts
-"use client";
-
-import { create } from "zustand";
+// Analytics data now lives in TanStack Query (see
+// src/features/analytics/useAnalyticsQuery.ts), not a Zustand store - this
+// file only keeps the payload's type definitions and the findTestById
+// helper, which several other modules still import from here.
 
 // ==========================================
 // NEW TYPES MATCHING BACKEND JSON STRUCTURE
@@ -216,26 +217,26 @@ export interface AnalyticsDataPayload {
   jeeAdvanced: ExamAnalytics;
 }
 
-// Store Interface
-interface AnalyticsStore {
-  rawAnalytics: AnalyticsDataPayload | null;
-  isLoading: boolean;
-  error: string | null;
-  setAnalyticsData: (data: AnalyticsDataPayload) => void;
-  setLoading: (val: boolean) => void;
-  setError: (msg: string | null) => void;
-  isNewUser: () => boolean;
-}
+export function findTestById(
+  rawAnalytics: AnalyticsDataPayload | null,
+  testId: string
+): AllTestDetail | null {
+  if (!rawAnalytics) return null;
 
-export const useAnalyticsStore = create<AnalyticsStore>((set, get) => ({
-  rawAnalytics: null,
-  isLoading: true,
-  error: null,
-  setAnalyticsData: (data) => set({ rawAnalytics: data, isLoading: false, error: null }),
-  setLoading: (val) => set({ isLoading: val }),
-  setError: (msg) => set({ error: msg, isLoading: false }),
-  isNewUser: () => {
-    const data = get().rawAnalytics;
-    return !data || !data.overall?.allTests || data.overall.allTests.length === 0;
+  if (rawAnalytics.overall?.allTests) {
+    const found = rawAnalytics.overall.allTests.find((t: AllTestDetail) => t.id === testId);
+    if (found) return found;
   }
-}));
+
+  if (rawAnalytics.jeeMain?.allTests) {
+    const found = rawAnalytics.jeeMain.allTests.find((t: AllTestDetail) => t.id === testId);
+    if (found) return found;
+  }
+
+  if (rawAnalytics.jeeAdvanced?.allTests) {
+    const found = rawAnalytics.jeeAdvanced.allTests.find((t: AllTestDetail) => t.id === testId);
+    if (found) return found;
+  }
+
+  return null;
+}

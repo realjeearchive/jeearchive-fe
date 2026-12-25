@@ -72,10 +72,10 @@ export function SignupForm() {
     }
 
     try {
-      console.info(`[Auth: SignupForm] Attempting account creation for: ${parsed.email}`);
+      console.info("[Auth: SignupForm] Attempting account creation");
       const data: SignupResponse = await signupRequest(parsed);
       
-      console.info(`[Auth: SignupForm] Account created successfully, awaiting OTP for: ${parsed.email}`);
+      console.info("[Auth: SignupForm] Account created successfully, awaiting OTP");
       toast.success(data.message || 'OTP sent to your email.');
 
       router.push(`/verify-email?email=${encodeURIComponent(parsed.email)}&redirectTo=/onboarding`);
@@ -127,10 +127,10 @@ export function SignupForm() {
           </div>
         ) : (
           <>
-            <AuthInput id="name" name="name" type="text" label="Full Name" required placeholder="Full Name" error={fieldErrors.name} />
-            <AuthInput id="email" name="email" type="email" label="Email address" required placeholder="Email" error={fieldErrors.email} />
-            <AuthInput id="password" name="password" type="password" label="Password" required placeholder="Password" error={fieldErrors.password} />
-            <AuthInput id="confirm-password" name="confirm-password" type="password" label="Confirm Password" required placeholder="Confirm Password" error={fieldErrors.confirmPassword} />
+            <AuthInput id="name" name="name" type="text" label="Full Name" required placeholder="Full Name" autoComplete="name" error={fieldErrors.name} />
+            <AuthInput id="email" name="email" type="email" label="Email address" required placeholder="Email" autoComplete="email" error={fieldErrors.email} />
+            <AuthInput id="password" name="password" type="password" label="Password" required placeholder="Password" autoComplete="new-password" error={fieldErrors.password} />
+            <AuthInput id="confirm-password" name="confirm-password" type="password" label="Confirm Password" required placeholder="Confirm Password" autoComplete="new-password" error={fieldErrors.confirmPassword} />
 
             <AuthButton type="submit" loading={loading}>
               <div className="font-medium">Create account</div>

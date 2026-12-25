@@ -39,7 +39,9 @@ export function DeferredAnalytics({ gaId, clarityId }: { gaId?: string; clarityI
       cleanup();
 
       if (gaId) addScript(`https://www.googletagmanager.com/gtag/js?id=${gaId}`);
-      if (clarityId) {
+      // No Clarity session recording during a test attempt (it costs CPU while
+      // the timer runs); same rule the old ClarityScript had.
+      if (clarityId && !window.location.pathname.includes('/attempt')) {
         window.clarity =
           window.clarity ||
           Object.assign((...args: unknown[]) => (window.clarity!.q ||= []).push(args), {});

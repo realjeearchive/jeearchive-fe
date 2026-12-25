@@ -1,16 +1,13 @@
 "use client";
 
 import { create } from "zustand";
-import { fetchMyNotifications } from "@/features/notification/api";
-import { NotificationItem } from "@/components/popups/NotificationPopup/NotificationPopup";
 
+// Notifications themselves come from useNotificationsQuery; this store only
+// tracks which ones this browser has read (there is no backend read state).
 interface NotificationStore {
-  notifications: NotificationItem[];
-  unreadCount: number;
-  isLoading: boolean;
-  
-  loadNotifications: () => Promise<void>;
-  markAsRead: (id: string) => void; // No longer a Promise since there is no API call
+  readIds: Set<string>;
+  markAsRead: (id: string) => void;
+  reset: () => void;
 }
 
 // --- Local Storage Helpers ---
@@ -26,11 +23,9 @@ const getReadIds = (): Set<string> => {
   }
 };
 
-const saveReadId = (id: string) => {
+const saveReadIds = (readIds: Set<string>) => {
   if (typeof window === "undefined") return;
   try {
-    const readIds = getReadIds();
-    readIds.add(id);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(readIds)));
   } catch (error) {
     console.error("Failed to save read notification to local storage", error);
@@ -39,56 +34,15 @@ const saveReadId = (id: string) => {
 // -----------------------------
 
 export const useNotificationStore = create<NotificationStore>((set, get) => ({
-  notifications: [],
-  unreadCount: 0,
-  isLoading: false,
+  readIds: getReadIds(),
 
-  loadNotifications: async () => {
-    set({ isLoading: true });
-    try {
-      const response = await fetchMyNotifications();
-      
-      if (response?.success && response?.data) {
-        const readIds = getReadIds();
-
-        // Map the backend raw data to our frontend NotificationItem interface
-        const mappedNotifications: NotificationItem[] = response.data.map((raw) => ({
-          id: raw.id,
-          subject: raw.subject,
-          content: raw.content,
-          createdAt: raw.created_at, // Map backend created_at to frontend createdAt
-          isRead: readIds.has(raw.id), // Determine read status from local storage
-        }));
-
-        // Sort newest first
-        const sorted = mappedNotifications.sort((a, b) => 
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
-        
-        const unread = sorted.filter(n => !n.isRead).length;
-        
-        set({ notifications: sorted, unreadCount: unread, isLoading: false });
-      } else {
-        set({ isLoading: false });
-      }
-    } catch (error) {
-      console.warn("[Store: Notification] Failed to load", error);
-      set({ isLoading: false });
-    }
-  },
+  // clearUserData removes the localStorage key; start this browser fresh too.
+  reset: () => set({ readIds: new Set() }),
 
   markAsRead: (id: string) => {
-    // 1. Save to Local Storage permanently for this browser
-    saveReadId(id);
-
-    // 2. Update the Zustand state to instantly clear the dot in the UI
-    const currentNotifications = get().notifications;
-    const updated = currentNotifications.map(n => 
-      n.id === id ? { ...n, isRead: true } : n
-    );
-    
-    const unread = updated.filter(n => !n.isRead).length;
-    
-    set({ notifications: updated, unreadCount: unread });
-  }
+    if (get().readIds.has(id)) return;
+    const readIds = new Set(get().readIds).add(id);
+    saveReadIds(readIds);
+    set({ readIds });
+  },
 }));

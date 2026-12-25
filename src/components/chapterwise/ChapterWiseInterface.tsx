@@ -2,8 +2,11 @@
 
 import React, { useMemo, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useShallow } from "zustand/react/shallow";
 import { useChapterPracticeStore } from "@/store/useChapterPracticeStore";
-import { fetchQuestionAttempts, ChapterAttempt, QuestionAttemptsResponse } from "@/features/chapterWise/api";
+import { ChapterAttempt, QuestionAttemptsResponse } from "@/features/chapterWise/api";
+import { useQuestionAttemptsQuery, questionAttemptsQueryKey } from "@/features/chapterWise/useQuestionAttemptsQuery";
+import { queryClient } from "@/lib/queryClient";
 
 import { SolutionLayout } from "./layout/SolutionLayout";
 import { SolutionHeader } from "./layout/SolutionHeader";
@@ -15,7 +18,6 @@ import { QuestionText } from "./question/QuestionText/QuestionText";
 import { OptionsList } from "./question/OptionsList/OptionsList";
 import { QuestionMeta } from "./question/QuestionMeta/QuestionMeta";
 import { SolutionContent } from "./question/SolutionContent/SolutionContent";
-import { QuestionStats } from "./question/QuestionStats/QuestionStats";
 import { FiCheck, FiX } from "react-icons/fi";
 import { NumericalInput } from "./question/NumericalInput/NumericalInput";
 
@@ -33,6 +35,7 @@ export interface Option {
   id: string;
   text: string;
   percentage?: number;
+  imageUrl?: string | null;
 }
 export interface QuestionStatsData {
   userTime: string;
@@ -56,6 +59,7 @@ export interface QuestionData {
   options: Option[];
   correctAnswer: string | string[];
   comprehensionContent?: string;
+  comprehensionImageUrl?: string | null;
   userAnswer: string | null;
   status: StatusString;
   isBookmarked?: boolean;
@@ -79,6 +83,15 @@ const formatTime = (seconds: number) => {
   return `${m}m ${s}s`;
 };
 
+// Isolated so the per-second tick only re-renders this span, not the whole header.
+const PracticeTimer = ({ questionId }: { questionId: string }) => {
+  const seconds = useChapterPracticeStore((s) => s.questionTimes[questionId] || 0);
+  return <>{formatTime(seconds)}</>;
+};
+
+// Only called from the check-answer click handler, never during render.
+const newLocalAttemptStamp = () => ({ id: `local-${Date.now()}`, created_at: new Date().toISOString() });
+
 export const ChapterWiseInterface = ({
   questions: rawQuestions,
   chapterName,
@@ -94,7 +107,6 @@ export const ChapterWiseInterface = ({
     activeQuestionId,
     userAnswers,
     submissions,
-    questionTimes,
     initStore,
     setActiveQuestionId,
     selectOption,
@@ -104,7 +116,22 @@ export const ChapterWiseInterface = ({
     toggleTimer,
     bookmarkedQuestions,
     toggleBookmark,
-  } = useChapterPracticeStore();
+  } = useChapterPracticeStore(
+    useShallow((s) => ({
+      activeQuestionId: s.activeQuestionId,
+      userAnswers: s.userAnswers,
+      submissions: s.submissions,
+      initStore: s.initStore,
+      setActiveQuestionId: s.setActiveQuestionId,
+      selectOption: s.selectOption,
+      submitAnswer: s.submitAnswer,
+      incrementTime: s.incrementTime,
+      isTimerRunning: s.isTimerRunning,
+      toggleTimer: s.toggleTimer,
+      bookmarkedQuestions: s.bookmarkedQuestions,
+      toggleBookmark: s.toggleBookmark,
+    }))
+  );
 
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
   
@@ -114,15 +141,12 @@ export const ChapterWiseInterface = ({
   const [sessionSolved, setSessionSolved] = useState<Record<string, boolean>>({});
   const [showTimerPrompt, setShowTimerPrompt] = useState(false);
 
-  const [historyData, setHistoryData] = useState<QuestionAttemptsResponse | null>(null);
-  const [isLoadingAttempt, setIsLoadingAttempt] = useState(false);
 
   useEffect(() => {
     if (questions && questions.length > 0) {
       const params = new URLSearchParams(window.location.search);
       initStore(questions, params.get("q") || undefined);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questions, initStore]);
 
   useEffect(() => {
@@ -146,11 +170,12 @@ export const ChapterWiseInterface = ({
     return () => cancelAnimationFrame(frameId);
   }, [activeQuestionId, activeTab, isTimerRunning]);
 
-  useEffect(() => {
+  const [lastResetQuestionId, setLastResetQuestionId] = useState(activeQuestionId);
+  if (activeQuestionId !== lastResetQuestionId) {
+    setLastResetQuestionId(activeQuestionId);
     setActiveTab("question");
-    setHistoryData(null); 
     setWarningMsg("");
-  }, [activeQuestionId]);
+  }
 
   useEffect(() => {
     if (!activeQuestionId || activeTab !== "question" || !isTimerRunning) return;
@@ -162,6 +187,7 @@ export const ChapterWiseInterface = ({
   // 🔥 FIX: Initialize based on width ONCE to avoid destroying the user's manual toggles on incidental resizes
   useEffect(() => {
     if (typeof window !== "undefined") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- window.innerWidth isn't available at render/SSR time.
       setIsSidebarOpen(window.innerWidth > 1024);
     }
   }, []);
@@ -188,27 +214,10 @@ export const ChapterWiseInterface = ({
     }
   }
 
-  useEffect(() => {
-    if (
-      (activeTab === "solution" || activeTab === "history") &&
-      isSubmitted &&
-      !historyData &&
-      currentQuestion
-    ) {
-      const fetchAttempt = async () => {
-        setIsLoadingAttempt(true);
-        try {
-          const res = await fetchQuestionAttempts(currentQuestion.id);
-          setHistoryData(res);
-        } catch (error) {
-          console.error("Failed to load historical attempt", error);
-        } finally {
-          setIsLoadingAttempt(false);
-        }
-      };
-      fetchAttempt();
-    }
-  }, [activeTab, isSubmitted, historyData, currentQuestion]);
+  const { data: historyData = null, isLoading: isLoadingAttempt } = useQuestionAttemptsQuery(
+    currentQuestion?.id,
+    (activeTab === "solution" || activeTab === "history") && isSubmitted
+  );
 
   const formattedSubject =
     subject.charAt(0).toUpperCase() + subject.slice(1).toLowerCase();
@@ -248,7 +257,6 @@ export const ChapterWiseInterface = ({
     );
 
   const hasSelectedOption = !!localUserAnswer;
-  const currentTimeSpent = questionTimes[activeQuestionId] || 0;
 
   const actualCorrectAnswer = Array.isArray(currentQuestion?.correctAnswer)
     ? currentQuestion.correctAnswer[0]
@@ -313,24 +321,25 @@ export const ChapterWiseInterface = ({
     }
 
     if (historyData && currentQuestion) {
+      const stamp = newLocalAttemptStamp();
       const newAttempt = {
-        id: `local-${Date.now()}`, 
+        id: stamp.id,
         questionId: activeQuestionId,
         studentId: "local-user",
         questionStatus: "answered",
         isCorrect: isCorrect,
         marksObtained: isCorrect ? currentQuestion.meta.marksPos : -currentQuestion.meta.marksNeg,
-        timeSpent: questionTimes[activeQuestionId] || 0,
+        timeSpent: useChapterPracticeStore.getState().questionTimes[activeQuestionId] || 0,
         userAnswer: Array.isArray(localUserAnswer) ? localUserAnswer : [localUserAnswer as string],
-        created_at: new Date().toISOString(),
+        created_at: stamp.created_at,
         isAnalyzed: false,
         isPending: false
       };
 
-      setHistoryData(prev => ({
-        ...prev!,
-        chapterAttempts: [newAttempt, ...(prev?.chapterAttempts || [])]
-      }));
+      queryClient.setQueryData<QuestionAttemptsResponse>(
+        questionAttemptsQueryKey(currentQuestion.id),
+        (prev) => prev && { ...prev, chapterAttempts: [newAttempt, ...(prev.chapterAttempts || [])] }
+      );
     }
 
     await submitAnswer(activeQuestionId);
@@ -437,7 +446,7 @@ export const ChapterWiseInterface = ({
           activeTab={activeTab as "question" | "solution" | "history"}
           onTabChange={setActiveTab}
           isCurrentQuestionSubmitted={sessionSolved[activeQuestionId] !== undefined}
-          timer={formatTime(currentTimeSpent)}
+          timerSlot={<PracticeTimer questionId={activeQuestionId} />}
           isTimerRunning={isTimerRunning}
           onToggleTimer={toggleTimer}
           marksPos={currentQuestion.meta.marksPos}
@@ -512,7 +521,11 @@ export const ChapterWiseInterface = ({
             >
               Passage
             </div>
-            <QuestionText content={currentQuestion.comprehensionContent} />
+            <QuestionText
+              content={currentQuestion.comprehensionContent}
+              hasImage={!!currentQuestion.comprehensionImageUrl}
+              imageUrl={currentQuestion.comprehensionImageUrl ?? undefined}
+            />
           </section>
         )}
 

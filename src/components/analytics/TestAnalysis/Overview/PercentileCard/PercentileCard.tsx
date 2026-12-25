@@ -5,7 +5,9 @@ import { useParams } from "next/navigation";
 import { FiTrendingUp, FiAward } from "react-icons/fi";
 import styles from "./PercentileCard.module.css";
 // 🔥 FIX: Imported AnalyticsDataPayload to replace the 'any' type
-import { useAnalyticsStore, AllTestDetail, AnalyticsDataPayload } from "@/store/useAnalyticsStore";
+import { AllTestDetail, AnalyticsDataPayload } from "@/store/useAnalyticsStore";
+import { useAnalyticsQuery } from "@/features/analytics/useAnalyticsQuery";
+import { useUserStore } from "@/store/userStore";
 
 interface Props {
   myScore: number;
@@ -39,27 +41,28 @@ const findTestById = (
 export const PercentileCard = ({
   myScore,
   examType: explicitExamType,
-  userCategory = "General",
+  userCategory,
 }: Props) => {
   const params = useParams();
-  const { rawAnalytics } = useAnalyticsStore();
-  
+  const { data: rawAnalytics } = useAnalyticsQuery();
+  const profileCategory = useUserStore((s) => s.profile?.category);
+
   const [isLoading, setIsLoading] = useState(true);
   const [predictionValue, setPredictionValue] = useState<string>("0");
   const [error, setError] = useState("");
 
+  const currentTest = useMemo(() => {
+    const testId = params?.testId as string;
+    return testId && rawAnalytics ? findTestById(rawAnalytics, testId) : null;
+  }, [params?.testId, rawAnalytics]);
+
   const currentExamType = useMemo(() => {
     if (explicitExamType) return explicitExamType;
-    
-    const testId = params?.testId as string;
-    if (testId && rawAnalytics) {
-      const currentTest = findTestById(rawAnalytics, testId);
-      if (currentTest?.exam === "JEE_ADVANCED") {
-        return "ADVANCED";
-      }
-    }
+    if (currentTest?.exam === "JEE_ADVANCED") return "ADVANCED";
     return "MAIN";
-  }, [explicitExamType, params?.testId, rawAnalytics]);
+  }, [explicitExamType, currentTest]);
+
+  const effectiveCategory = userCategory || profileCategory || "General";
 
   const isAdvanced = currentExamType === "ADVANCED";
 
@@ -69,19 +72,15 @@ useEffect(() => {
         setIsLoading(true);
         setError("");
 
-        // 🔥 CRITICAL FIX: Route ALL requests through our internal Next.js proxy
-        const res = await fetch("/api/percentile", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            score: myScore,
-            year: 2025,
-            category: userCategory,
-            examType: currentExamType, // Proxy will route based on this
-          }),
+        // Route ALL requests through our internal Next.js proxy. No year is
+        // sent: the upstream predictor only has 2025 data and rejects any
+        // other year, so the proxy's 2025 default must always apply.
+        const query = new URLSearchParams({
+          examType: currentExamType,
+          score: String(myScore),
+          category: effectiveCategory,
         });
+        const res = await fetch(`/api/percentile?${query}`);
 
         if (!res.ok) throw new Error("Failed to fetch prediction");
 
@@ -106,7 +105,7 @@ useEffect(() => {
             setPredictionValue("N/A");
           }
         }
-      } catch (err) {
+      } catch {
         setError("Prediction unavailable right now.");
       } finally {
         setIsLoading(false);
@@ -114,7 +113,7 @@ useEffect(() => {
     };
 
     fetchPrediction();
-  }, [myScore, currentExamType, userCategory, isAdvanced]);
+  }, [myScore, currentExamType, effectiveCategory, isAdvanced]);
 
   return (
     <section className={styles.container} aria-label={isAdvanced ? "Predicted rank" : "Predicted percentile"}>

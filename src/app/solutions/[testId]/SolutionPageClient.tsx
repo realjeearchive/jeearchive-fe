@@ -12,13 +12,12 @@ import { QuestionHeader } from "@/components/solution-interface/question/Questio
 import { QuestionText } from "@/components/solution-interface/question/QuestionText/QuestionText";
 import { OptionsList } from "@/components/solution-interface/question/OptionsList/OptionsList";
 import { SolutionContent } from "@/components/solution-interface/question/SolutionContent/SolutionContent";
-import { QuestionStats } from "@/components/solution-interface/question/QuestionStats/QuestionStats";
 import { QuestionMeta } from "@/components/solution-interface/question/QuestionMeta/QuestionMeta";
 import { Loader } from "@/components/ui/loader";
 import { BottomBar } from "@/components/solution-interface/navigation/BottomBar";
 
-import { useSolutionStore } from "@/store/useSolutionStore";
-import { useBookmarkStore } from "@/store/useBookmarkStore";
+import { useSolutionQuery } from "@/features/solutions/useSolutionQuery";
+import { useBookmarksQuery, useAddBookmark, useRemoveBookmark } from "@/features/bookmarks/useBookmarksQuery";
 import {
   transformSolutionData,
   Subject,
@@ -31,11 +30,13 @@ interface SolutionPageClientProps {
 export function SolutionPageClient({ testId }: SolutionPageClientProps) {
   const router = useRouter();
 
-  const { rawSolutionData, isLoading, error, fetchData, clearData } =
-    useSolutionStore();
-  const { bookmarks, fetchBookmarks, addBookmark, removeBookmark } = useBookmarkStore();
+  const { data: rawSolutionData, isPending: isLoading, error: queryError } = useSolutionQuery(testId);
+  const error = queryError?.message ?? null;
+  const { data: bookmarks = [] } = useBookmarksQuery();
+  const { mutateAsync: addBookmark } = useAddBookmark();
+  const { mutateAsync: removeBookmark } = useRemoveBookmark();
   const TEST_DATA = useMemo(
-    () => transformSolutionData(rawSolutionData),
+    () => transformSolutionData(rawSolutionData ?? null),
     [rawSolutionData]
   );
 
@@ -43,18 +44,10 @@ export function SolutionPageClient({ testId }: SolutionPageClientProps) {
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
-  useEffect(() => {
-    if (testId) fetchData(testId);
-    return () => clearData();
-  }, [testId, fetchData, clearData]);
-
-  useEffect(() => {
-    fetchBookmarks();
-  }, [fetchBookmarks]);
-
   // 🔥 FIX: Run width check ONCE on mount to prevent overriding manual toggle state on incidental resizes
   useEffect(() => {
     if (typeof window !== "undefined") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- window.innerWidth isn't available at render/SSR time.
       setIsSidebarOpen(window.innerWidth > 1024);
     }
   }, []);
@@ -164,6 +157,28 @@ export function SolutionPageClient({ testId }: SolutionPageClientProps) {
     );
   }
 
+  // UX guard only - the real fix is the backend not returning
+  // correctAnswer/solution for an attempt that isn't COMPLETED (SEC-002).
+  if (rawSolutionData?.session.status !== "COMPLETED") {
+    return (
+      <main
+        className="flex flex-col items-center justify-center min-h-screen text-[var(--text-secondary)] bg-[var(--bg-main)] gap-4"
+        aria-label="Solutions locked"
+      >
+        <p className="text-sm font-medium" role="alert">
+          Submit this test to view solutions.
+        </p>
+        <button
+          onClick={() => router.back()}
+          className="px-5 py-2 border border-[var(--color-brand-primary)] text-[var(--color-brand-primary)] text-sm font-medium rounded-md hover:bg-[var(--color-brand-primary)] hover:text-black transition-colors duration-200"
+          aria-label="Back to test"
+        >
+          Back to Test
+        </button>
+      </main>
+    );
+  }
+
   return (
     <SolutionLayout
       isSidebarOpen={isSidebarOpen}
@@ -238,7 +253,11 @@ export function SolutionPageClient({ testId }: SolutionPageClientProps) {
             >
               Passage
             </div>
-            <QuestionText content={currentQuestion.comprehensionContent} />
+            <QuestionText
+              content={currentQuestion.comprehensionContent}
+              hasImage={!!currentQuestion.comprehensionImageUrl}
+              imageUrl={currentQuestion.comprehensionImageUrl ?? undefined}
+            />
           </section>
         )}
 
@@ -294,7 +313,7 @@ export function SolutionPageClient({ testId }: SolutionPageClientProps) {
           topic={currentQuestion.topic}
         />
 
-        <SolutionContent solutionText={currentQuestion.solution} />
+        <SolutionContent solutionText={currentQuestion.solution} images={currentQuestion.solutionImages} />
       </QuestionMain>
     </SolutionLayout>
   );

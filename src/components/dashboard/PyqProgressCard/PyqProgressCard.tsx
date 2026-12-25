@@ -12,7 +12,8 @@ interface Props {
 }
 
 export default function PyqProgressCard({ label, solved, total }: Props) {
-  const percentage = total > 0 ? Math.round((solved / total) * 100) : 0;
+  const hasTotal = total > 0;
+  const percentage = hasTotal ? Math.round((solved / total) * 100) : 0;
   const tone = label === "Mathematics" ? "maths" : label.toLowerCase();
 
   const isZero = solved === 0;
@@ -22,7 +23,7 @@ export default function PyqProgressCard({ label, solved, total }: Props) {
   return (
     <article
       className={`${styles.card} ${styles[tone]} ${isZero ? styles.zeroState : ""}`}
-      aria-label={`${label}: ${solved} of ${total} questions solved`}
+      aria-label={hasTotal ? `${label}: ${solved} of ${total} questions solved` : `${label}: ${solved} questions solved`}
     >
       <div className={styles.gradientOverlay} aria-hidden="true" />
 
@@ -57,7 +58,7 @@ export default function PyqProgressCard({ label, solved, total }: Props) {
           <div className={styles.center}>
             <div className={`${styles.value} ${isZero ? styles.valueZero : ""}`}>
               {solved}
-              <span className={styles.total}> / {total}</span>
+              <span className={styles.total}> / {hasTotal ? total : "—"}</span>
             </div>
 
             {isZero ? (

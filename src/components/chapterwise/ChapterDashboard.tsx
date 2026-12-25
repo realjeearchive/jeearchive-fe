@@ -1,13 +1,14 @@
 "use client";
 
-import { questionTypeTag } from "@/utils/questionType";
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { useState, useMemo, useRef, useEffect, useDeferredValue } from "react";
 import Link from "next/link";
 import { ChapterInfoResponse } from "@/features/chapterWise/api";
 import { sortQuestions } from "@/features/chapterWise/utils";
 import Styles from "./ChapterDashboard.module.css";
 
 import Latex from "@/components/testPlayer/Latex/Latex";
+import { htmlToText } from "@/features/questions/sanitize";
+import { typeLabel } from "@/features/questions/normalize";
 import {
   Play,
   Check,
@@ -95,39 +96,14 @@ function getSubjectIconClass(subject: string) {
 // ─── THE FIX: Safely parse HTML without destroying LaTeX ────────────────────
 const prepareForPreview = (html: string) => {
   if (!html) return "";
-  
-  let text = html;
 
-  if (typeof window !== "undefined") {
-    // We add spaces around block elements so words don't get squished together
-    const preProcessed = html
-      .replace(/<br\s*\/?>/gi, " ")
-      .replace(/<\/p>|<\/div>|<\/li>/gi, " ");
-      
-    // Safely parse the HTML to strip tags and decode entities (e.g. &gt; becomes >)
-    const tempDiv = document.createElement("div");
-    tempDiv.innerHTML = preProcessed;
-    text = tempDiv.textContent || tempDiv.innerText || "";
-  } else {
-    // SSR Fallback (Basic regex replacing)
-    text = text
-      .replace(/<br\s*\/?>/gi, " ")
-      .replace(/<\/p>|<\/div>|<\/li>/gi, " ")
-      .replace(/<[^>]*>?/gm, " ")
-      .replace(/&nbsp;/g, " ")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&amp;/g, "&");
-  }
+  let text = htmlToText(html);
 
-  // Clean up extra spaces
-  text = text.replace(/\s+/g, " ").trim();
-  
   // Convert block math to inline math so it flows beautifully in a single line
   text = text.replace(/\$\$/g, "$");
   text = text.replace(/\\\[/g, "\\(");
   text = text.replace(/\\\]/g, "\\)");
-  
+
   return text;
 };
 
@@ -310,30 +286,40 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
 
   const sortedBaseQuestions = useMemo(() => sortQuestions(baseQuestions), [baseQuestions]);
 
-  const activeQuestions = sortedBaseQuestions.filter((q, index) => {
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      // We use the same safe text extractor for accurate search
-      const plainText = prepareForPreview(q.content).toLowerCase();
-      const qNum = (index + 1).toString();
-      if (!plainText.includes(query) && !qNum.includes(query)) return false;
-    }
+  // Defer the search query so fast typing doesn't block re-filtering the
+  // (potentially 300+ question) list on every keystroke, and precompute
+  // each question's plain-text preview once instead of on every filter pass.
+  const deferredQuery = useDeferredValue(searchQuery);
 
-    const p = q.papers;
-    if (selectedYears.length > 0 && (!p?.year || !selectedYears.includes(p.year)))
-      return false;
-    if (selectedSessions.length > 0 && (!p?.session || !selectedSessions.includes(p.session)))
-      return false;
+  const indexedQuestions = useMemo(
+    () => sortedBaseQuestions.map((q, i) => ({ q, i, text: prepareForPreview(q.content) })),
+    [sortedBaseQuestions]
+  );
 
-    const dateStr = p?.date && p?.month ? `${p.date} ${p.month}` : null;
-    if (selectedDates.length > 0 && (!dateStr || !selectedDates.includes(dateStr)))
-      return false;
+  const activeQuestions = useMemo(() => {
+    return indexedQuestions.filter(({ q, i, text }) => {
+      if (deferredQuery) {
+        const query = deferredQuery.toLowerCase();
+        const qNum = (i + 1).toString();
+        if (!text.toLowerCase().includes(query) && !qNum.includes(query)) return false;
+      }
 
-    if (selectedShifts.length > 0 && (!p?.shift || !selectedShifts.includes(p.shift)))
-      return false;
+      const p = q.papers;
+      if (selectedYears.length > 0 && (!p?.year || !selectedYears.includes(p.year)))
+        return false;
+      if (selectedSessions.length > 0 && (!p?.session || !selectedSessions.includes(p.session)))
+        return false;
 
-    return true;
-  });
+      const dateStr = p?.date && p?.month ? `${p.date} ${p.month}` : null;
+      if (selectedDates.length > 0 && (!dateStr || !selectedDates.includes(dateStr)))
+        return false;
+
+      if (selectedShifts.length > 0 && (!p?.shift || !selectedShifts.includes(p.shift)))
+        return false;
+
+      return true;
+    });
+  }, [indexedQuestions, deferredQuery, selectedYears, selectedSessions, selectedDates, selectedShifts]);
 
   // Reset page when filters change (React-recommended render-phase adjustment)
   const [lastFilterKey, setLastFilterKey] = useState("");
@@ -563,7 +549,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
       </aside>
 
       {/* ─── MAIN CONTENT ──────────────────────────────────────────────── */}
-      <main ref={contentRef} className={Styles.content} aria-label="Questions list">
+      <section ref={contentRef} className={Styles.content} aria-label="Questions list">
         <div className={Styles.listHeader}>
           <div className={Styles.headerControls}>
 
@@ -590,11 +576,13 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                           <Calendar size={14} className={Styles.lcIcon} aria-hidden="true" /> Year
                         </div>
                         <div className={Styles.lcValueWrapper} data-dropdown>
-                          <div
+                          <button
+                            type="button"
                             className={Styles.lcValueBox}
                             onClick={() => setOpenDropdown(openDropdown === "year" ? null : "year")}
-                            role="button"
+                            aria-haspopup="listbox"
                             aria-expanded={openDropdown === "year"}
+                            aria-label="Select years"
                           >
                             <span className={Styles.lcSelectedText}>
                               {selectedYears.length === 0
@@ -604,7 +592,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                                 : `${selectedYears.length} selected`}
                             </span>
                             <ChevronDown size={14} color="var(--text-secondary)" aria-hidden="true" />
-                          </div>
+                          </button>
                           {openDropdown === "year" && (
                             <div className={Styles.lcDropdownMenu} role="listbox" aria-label="Select years">
                               {availableYears.map((yr) => (
@@ -638,11 +626,13 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                           <Clock size={14} className={Styles.lcIcon} aria-hidden="true" /> Session
                         </div>
                         <div className={Styles.lcValueWrapper} data-dropdown>
-                          <div
+                          <button
+                            type="button"
                             className={Styles.lcValueBox}
                             onClick={() => setOpenDropdown(openDropdown === "session" ? null : "session")}
-                            role="button"
+                            aria-haspopup="listbox"
                             aria-expanded={openDropdown === "session"}
+                            aria-label="Select sessions"
                           >
                             <span className={Styles.lcSelectedText}>
                               {selectedSessions.length === 0
@@ -652,7 +642,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                                 : `${selectedSessions.length} selected`}
                             </span>
                             <ChevronDown size={14} color="var(--text-secondary)" aria-hidden="true" />
-                          </div>
+                          </button>
                           {openDropdown === "session" && (
                             <div className={Styles.lcDropdownMenu} role="listbox" aria-label="Select sessions">
                               {availableSessions.map((sess) => (
@@ -686,11 +676,13 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                           <Tag size={14} className={Styles.lcIcon} aria-hidden="true" /> Date
                         </div>
                         <div className={Styles.lcValueWrapper} data-dropdown>
-                          <div
+                          <button
+                            type="button"
                             className={Styles.lcValueBox}
                             onClick={() => setOpenDropdown(openDropdown === "date" ? null : "date")}
-                            role="button"
+                            aria-haspopup="listbox"
                             aria-expanded={openDropdown === "date"}
+                            aria-label="Select dates"
                           >
                             <span className={Styles.lcSelectedText}>
                               {selectedDates.length === 0
@@ -700,7 +692,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                                 : `${selectedDates.length} selected`}
                             </span>
                             <ChevronDown size={14} color="var(--text-secondary)" aria-hidden="true" />
-                          </div>
+                          </button>
                           {openDropdown === "date" && (
                             <div className={Styles.lcDropdownMenu} role="listbox" aria-label="Select dates">
                               {availableDates.map((dateStr) => (
@@ -734,11 +726,13 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                           <Sun size={14} className={Styles.lcIcon} aria-hidden="true" /> Shift
                         </div>
                         <div className={Styles.lcValueWrapper} data-dropdown>
-                          <div
+                          <button
+                            type="button"
                             className={Styles.lcValueBox}
                             onClick={() => setOpenDropdown(openDropdown === "shift" ? null : "shift")}
-                            role="button"
+                            aria-haspopup="listbox"
                             aria-expanded={openDropdown === "shift"}
+                            aria-label="Select shifts"
                           >
                             <span className={Styles.lcSelectedText}>
                               {selectedShifts.length === 0
@@ -748,7 +742,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                                 : `${selectedShifts.length} selected`}
                             </span>
                             <ChevronDown size={14} color="var(--text-secondary)" aria-hidden="true" />
-                          </div>
+                          </button>
                           {openDropdown === "shift" && (
                             <div className={Styles.lcDropdownMenu} role="listbox" aria-label="Select shifts">
                               {availableShifts.map((shift) => (
@@ -807,10 +801,8 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
 
         <div className={Styles.list} role="list" aria-label="Questions">
           {paginatedQuestions && paginatedQuestions.length > 0 ? (
-            paginatedQuestions.map((q, index) => {
+            paginatedQuestions.map(({ q, text: plainTextContent }, index) => {
               const isSuccess = q.attemptStatus === "Successfully attempted";
-              // Cleanly extract text + math without breaking HTML entities
-              const plainTextContent = prepareForPreview(q.content);
               const questionIndex = (safeCurrentPage - 1) * questionsPerPage + index;
               return (
                 <Link
@@ -841,7 +833,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
                   <div className={Styles.rowRight}>
                     {q.papers && <span className={Styles.yearTag}>{q.papers.year}</span>}
                     <span className={Styles.tag}>
-                      {questionTypeTag(q.type)}
+                      {typeLabel(q.type)}
                     </span>
                   </div>
                 </Link>
@@ -904,7 +896,7 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
             </button>
           </nav>
         )}
-      </main>
+      </section>
     </div>
   );
 };

@@ -6,7 +6,7 @@ import { FiClock } from "react-icons/fi";
 
 export const TimeAnalysisTab = () => {
   return (
-    <main className={styles.container} aria-label="Time analysis">
+    <section className={styles.container} aria-label="Time analysis">
       <div className={styles.placeholderCard}>
         <div className={styles.iconWrapper} aria-hidden="true">
           <FiClock size={32} />
@@ -19,6 +19,6 @@ export const TimeAnalysisTab = () => {
           Check back later!
         </p>
       </div>
-    </main>
+    </section>
   );
 };

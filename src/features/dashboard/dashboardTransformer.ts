@@ -2,6 +2,8 @@ import React from 'react';
 import { FiAward, FiClock, FiTarget, FiCheckSquare, FiActivity, FiCrosshair } from 'react-icons/fi';
 import { DashboardDataPayload, DashboardTestAttempt, SubjectPractice, QuestionTypeStat } from '@/store/useDashboardStore';
 import { ExamFilter } from '@/components/dashboard/DashboardHeader/DashboardHeader';
+import { formatDate } from '@/lib/formatDate';
+import { PYQ_SUBJECT_TOTALS } from '@/config/pyq';
 
 const getSubjectName = (id: string, index: number): string => {
   const map: Record<string, string> = {
@@ -63,19 +65,19 @@ export const transformDashboardData = (data: DashboardDataPayload | null, examFi
   // 🚨 NEW: Calculate our own overall stats!
   const computedPracticeOverall = calculatePracticeOverall(practiceCategory?.subjects);
 
-  // 🚨 FIX: Changed ?? to || so that a backend value of 0 triggers the 1200 fallback
+  // `||` (not `??`) so a backend total of 0 also falls back to the known PYQ totals.
   const progress = {
-    phy: { 
-      solved: uniqueQuestionsAttempted?.subjectWise?.Physics?.uniqueAttempted || 0, 
-      total: uniqueQuestionsAttempted?.subjectWise?.Physics?.totalQuestions || 5494
+    phy: {
+      solved: uniqueQuestionsAttempted?.subjectWise?.Physics?.uniqueAttempted || 0,
+      total: uniqueQuestionsAttempted?.subjectWise?.Physics?.totalQuestions || PYQ_SUBJECT_TOTALS.Physics
     },
-    chem: { 
-      solved: uniqueQuestionsAttempted?.subjectWise?.Chemistry?.uniqueAttempted || 0, 
-      total: uniqueQuestionsAttempted?.subjectWise?.Chemistry?.totalQuestions || 5491
+    chem: {
+      solved: uniqueQuestionsAttempted?.subjectWise?.Chemistry?.uniqueAttempted || 0,
+      total: uniqueQuestionsAttempted?.subjectWise?.Chemistry?.totalQuestions || PYQ_SUBJECT_TOTALS.Chemistry
     },
-    math: { 
-      solved: uniqueQuestionsAttempted?.subjectWise?.Mathematics?.uniqueAttempted || 0, 
-      total: uniqueQuestionsAttempted?.subjectWise?.Mathematics?.totalQuestions || 5499
+    math: {
+      solved: uniqueQuestionsAttempted?.subjectWise?.Mathematics?.uniqueAttempted || 0,
+      total: uniqueQuestionsAttempted?.subjectWise?.Mathematics?.totalQuestions || PYQ_SUBJECT_TOTALS.Mathematics
     },
   };
 
@@ -164,8 +166,7 @@ export const transformDashboardData = (data: DashboardDataPayload | null, examFi
   }).reverse();
 
   const recentTestItems = last5Tests.map((test) => {
-    const dateObj = new Date(test.createdAt);
-    const formattedDate = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const formattedDate = formatDate(test.createdAt);
     const pd = test.paperDetails;
     const examRawName = pd?.exam?.name || "Mock";
 
@@ -185,7 +186,7 @@ export const transformDashboardData = (data: DashboardDataPayload | null, examFi
       id: test.testId,
       title: title,
       meta: `Score: ${test.overall?.marks}/${test.overall?.maxMarks || 300} • ${formattedDate}`,
-      href: `/analytics/tests/${test.testId}`
+      href: `/analytics/tests/${test.testId}?t=${encodeURIComponent(test.createdAt)}`
     };
   });
 

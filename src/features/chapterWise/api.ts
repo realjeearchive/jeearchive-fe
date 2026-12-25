@@ -1,6 +1,5 @@
 // src/features/chapterWise/api.ts
-import { authenticatedFetch, ApiError } from "../auth/api";
-import { useRateLimitStore } from "@/store/useRateLimitStore";
+import { api } from "@/lib/api/client";
 
 export interface ChapterStats {
   totalQuestions: number;
@@ -92,35 +91,6 @@ export interface ChapterInfoAPIResponse {
   data: ChapterInfoResponse;
 }
 
-// --- STRICT RESPONSE HANDLER ---
-async function handleJson<T>(res: Response): Promise<T> {
-  // Trigger the global modal for rate limiting
-  if (res.status === 429) {
-    useRateLimitStore.getState().setRateLimited(true);
-    throw new ApiError("Too many requests. Please wait.", 429);
-  }
-
-  const data: unknown = await res.json().catch(() => null);
-
-  if (!res.ok) {
-    let message = 'Something went wrong.';
-    if (data && typeof data === 'object' && 'message' in data) {
-      const errorData = data as Record<string, unknown>;
-      message = String(errorData.message);
-    }
-    throw new ApiError(message, res.status);
-  }
-
-  if (data && typeof data === 'object' && 'data' in data) {
-    const wrapper = data as Record<string, unknown>;
-    if (wrapper.data && typeof wrapper.data === 'object' && !Array.isArray(wrapper.data)) {
-      return { ...wrapper, data: wrapper.data } as T;
-    }
-  }
-
-  return data as T;
-}
-
 // ==========================================
 // API CALLS
 // ==========================================
@@ -128,31 +98,9 @@ async function handleJson<T>(res: Response): Promise<T> {
 // 🔥 CORRECTED: Takes the chapterSlug (e.g., "structure-of-atom") and calls the /info endpoint
 export async function fetchChapterInfo(chapterSlug: string): Promise<ChapterInfoResponse> {
   console.info(`[API: ChapterWise] Fetching questions for chapter: ${chapterSlug}`);
-  
-  const res = await authenticatedFetch(`/chapterWise/${encodeURIComponent(chapterSlug)}/info`, {
-    method: 'GET'
-  });
 
-  const response = await handleJson<ChapterInfoAPIResponse>(res);
-  return response.data; 
-}
-
-export interface ChapterWiseAttemptPayload {
-  questionId: string;
-  selectedOption: string;
-  isCorrect: boolean;
-  timeSpent: number; 
-}
-
-export async function submitChapterWiseAttempt(payload: ChapterWiseAttemptPayload) {
-  console.info(`[API: ChapterWise] Submitting attempt for question: ${payload.questionId}`);
-  
-  const res = await authenticatedFetch(`/chapterWise/attempt`, { 
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-
-  return await handleJson<{ message: string; success?: boolean }>(res);
+  const response = await api.get<ChapterInfoAPIResponse>(`/chapterWise/${encodeURIComponent(chapterSlug)}/info`);
+  return response.data;
 }
 
 export interface ChapterAttempt {
@@ -181,11 +129,7 @@ export interface QuestionAttemptsAPIResponse {
 
 export async function fetchQuestionAttempts(questionId: string): Promise<QuestionAttemptsResponse> {
   console.info(`[API: ChapterWise] Fetching historical attempts for question: ${questionId}`);
-  
-  const res = await authenticatedFetch(`/chapterWise/questions/${questionId}/attempts`, {
-    method: 'GET'
-  });
 
-  const response = await handleJson<QuestionAttemptsAPIResponse>(res);
+  const response = await api.get<QuestionAttemptsAPIResponse>(`/chapterWise/questions/${questionId}/attempts`);
   return response.data;
 }

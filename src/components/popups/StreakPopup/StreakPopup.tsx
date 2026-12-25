@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import React, { useEffect } from "react";
 import styles from "./StreakPopup.module.css";
 import { PiFireFill } from "react-icons/pi";
 import { IoClose } from "react-icons/io5";
+import { Dialog, DialogContent, DialogClose } from "@/components/ui/Dialog";
 
 interface StreakPopupProps {
   isOpen: boolean;
@@ -13,54 +13,26 @@ interface StreakPopupProps {
 }
 
 export const StreakPopup: React.FC<StreakPopupProps> = ({ isOpen, onClose, streakCount }) => {
-  const [render, setRender] = useState(isOpen);
-  const [mounted, setMounted] = useState(false);
-
-  // 🔥 FIX: Wrapped in setTimeout to prevent synchronous cascading render warning
+  // Auto-close after 6 seconds. Radix's own Presence handles the exit
+  // animation and unmount timing, so this only needs to flip `isOpen`.
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setMounted(true);
-    }, 0);
+    if (!isOpen) return;
+    const timer = setTimeout(() => onClose(), 6000);
     return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    let renderTimer: NodeJS.Timeout;
-    let autoCloseTimer: NodeJS.Timeout;
-
-    if (isOpen) {
-      // Pushes the state update to the next tick
-      renderTimer = setTimeout(() => setRender(true), 0);
-      
-      // Auto-close after 6 seconds
-      autoCloseTimer = setTimeout(() => onClose(), 6000);
-    } else {
-      // Delay unmount to allow exit animation to play out smoothly
-      autoCloseTimer = setTimeout(() => setRender(false), 300);
-    }
-
-    return () => {
-      clearTimeout(renderTimer);
-      clearTimeout(autoCloseTimer);
-    };
   }, [isOpen, onClose]);
 
-  // Prevent hydration errors by not rendering until the client has mounted
-  if (!mounted || (!render && !isOpen)) return null;
-
-  // The modal content
-  const modalContent = (
-    <div 
-      className={`${styles.overlay} ${isOpen ? styles.overlayVisible : ""}`} 
-      onClick={onClose}
-    >
-      <div 
-        className={`${styles.modal} ${isOpen ? styles.modalVisible : ""}`} 
-        onClick={(e) => e.stopPropagation()}
+  return (
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        title="Streak Maintained!"
+        overlayClassName={styles.overlay}
+        className={styles.modal}
       >
-        <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
-          <IoClose size={18} />
-        </button>
+        <DialogClose asChild>
+          <button className={styles.closeBtn} aria-label="Close">
+            <IoClose size={18} />
+          </button>
+        </DialogClose>
 
         <div className={styles.header}>
           <div className={styles.iconRing}>
@@ -72,10 +44,7 @@ export const StreakPopup: React.FC<StreakPopupProps> = ({ isOpen, onClose, strea
         <p className={styles.subtitle}>
           You are on a <strong>{streakCount} {streakCount === 1 ? "Day" : "Days"}</strong> streak. Keep it up!
         </p>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
-
-  // Mount directly to the body, bypassing all z-index traps!
-  return createPortal(modalContent, document.body);
 };

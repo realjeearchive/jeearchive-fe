@@ -8,22 +8,19 @@ import { AuthInput } from '../AuthInput/AuthInput';
 import { AuthButton } from '../AuthButton/AuthButton';
 import { FormError } from '../FormError/FormError';
 import Logo from '../../../../public/images/logo.webp';
-import type { LoginInput } from '@/features/auth/schemas';
+import { loginRequest, type LoginResponse } from '@/features/auth/api';
+import { useAuthStore } from '@/store';
+import { GoogleAuthButton } from '../GoogleAuthButton/GoogleAuthButton';
+import { toast } from 'sonner';
+import { useClientSearchParam } from '@/lib/useClientSearchParam';
+import { MdEmail, MdClose } from 'react-icons/md';
 
 // zod (~56 KB) is only needed on submit, so it's kept off the initial page
 // load and fetched when the email form opens (or on submit at the latest).
 const loadValidation = () =>
   Promise.all([import('zod'), import('@/features/auth/schemas')]);
-import { loginRequest, type LoginResponse } from '@/features/auth/api';
-import { useAuthStore, useUserStore } from '@/store';
-import { GoogleAuthButton } from '../GoogleAuthButton/GoogleAuthButton';
-import { toast } from 'sonner';
-import { useRouter } from 'next/navigation';
-import { useClientSearchParam } from '@/lib/useClientSearchParam';
-import { MdEmail, MdClose } from 'react-icons/md';
 
 export function LoginForm() {
-  const router = useRouter();
   const methodParam = useClientSearchParam('method');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -36,7 +33,6 @@ export function LoginForm() {
     if (showEmailForm) void loadValidation();
   }, [showEmailForm]);
   const setAccessToken = useAuthStore((s) => s.setAccessToken);
-  const syncStageNumber = useUserStore((s) => s.syncStageNumber);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -52,10 +48,11 @@ export function LoginForm() {
     };
 
     const [{ z }, { loginSchema }] = await loadValidation();
-    let parsed: LoginInput;
 
     try {
-      parsed = loginSchema.parse(rawData);
+      // Note: validation result is discarded; loginRequest below sends rawData,
+      // not this parsed/validated value - pre-existing, out of scope here.
+      loginSchema.parse(rawData);
     } catch (err) {
       if (err instanceof z.ZodError) {
         const fieldErrs: Record<string, string> = {};
@@ -74,13 +71,19 @@ export function LoginForm() {
     }
 
     try {
-      console.info(`[Auth: LoginForm] Attempting login for: ${parsed.email}`);
+      console.info("[Auth: LoginForm] Attempting login");
       const data: LoginResponse = await loginRequest(rawData);
-      setAccessToken(data.accessToken); 
+      const accessToken = data?.data?.accessToken;
+      // An undecryptable (still-encrypted) response has no readable token;
+      // fail loudly instead of reporting success and staying on /login.
+      if (typeof accessToken !== "string" || !accessToken) {
+        throw new Error("Login response could not be read. Please try again.");
+      }
+      setAccessToken(accessToken);
       
-      console.info(`[Auth: LoginForm] Login successful for: ${parsed.email}`);
+      console.info("[Auth: LoginForm] Login successful");
       toast.success('Logged in successfully.');
-      // RouteGuard will automatically handle fetching the stage and redirecting
+      // RedirectIfAuthed will automatically handle fetching the stage and redirecting
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Authentication failed';
       console.error(`[Auth: LoginForm] Login failed:`, err);
@@ -129,8 +132,8 @@ export function LoginForm() {
           </div>
         ) : (
           <>
-            <AuthInput id="email" name="email" type="email" label="Email address" required placeholder="Email" error={fieldErrors.email} />
-            <AuthInput id="password" name="password" type="password" label="Password" required placeholder="Password" error={fieldErrors.password} />
+            <AuthInput id="email" name="email" type="email" label="Email address" required placeholder="Email" autoComplete="email" error={fieldErrors.email} />
+            <AuthInput id="password" name="password" type="password" label="Password" required placeholder="Password" autoComplete="current-password" error={fieldErrors.password} />
 
             <div className={Styles.formExtras}>
               <div className={Styles.rememberMe}>

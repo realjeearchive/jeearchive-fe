@@ -1,15 +1,17 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import styles from "./OptionsList.module.css";
 import { FiCheck } from "react-icons/fi";
 import parse, { DOMNode, Element, HTMLReactParserOptions } from "html-react-parser";
 import Latex from "@/components/testPlayer/Latex/Latex";
+import { sanitizeHtml } from "@/features/questions/sanitize";
 
 export interface Option {
   id: string;
   text: string;
   percentage?: number;
+  imageUrl?: string | null;
 }
 
 interface OptionsListProps {
@@ -21,7 +23,36 @@ interface OptionsListProps {
   isMultiSelect?: boolean;
 }
 
-export const OptionsList = ({
+const parserOptions: HTMLReactParserOptions = {
+  replace: (domNode: DOMNode) => {
+    if (domNode.type === "text") {
+      if (domNode.data && domNode.data.trim() !== "") {
+        return <Latex>{domNode.data}</Latex>;
+      }
+    }
+
+    if (domNode.type === "tag") {
+      const element = domNode as Element;
+      if (element.name === "img") {
+        const { src, alt, width, height } = element.attribs;
+        return (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt={alt || "Option related image"}
+            width={width}
+            height={height}
+            className={styles.parsedImage}
+            loading="lazy"
+            decoding="async"
+          />
+        );
+      }
+    }
+  },
+};
+
+export const OptionsList = React.memo(({
   options,
   selectedOptionId,
   onOptionSelect,
@@ -29,41 +60,25 @@ export const OptionsList = ({
   correctAnswer,
   isMultiSelect = false,
 }: OptionsListProps) => {
+  const groupName = React.useId();
+
   const handleSelect = (id: string) => {
     if (!isSubmitted && onOptionSelect) {
       onOptionSelect(id);
     }
   };
 
-  const parserOptions: HTMLReactParserOptions = {
-    replace: (domNode: DOMNode) => {
-      if (domNode.type === "text") {
-        if (domNode.data && domNode.data.trim() !== "") {
-          return <Latex>{domNode.data}</Latex>;
-        }
-      }
-
-      if (domNode.type === "tag") {
-        const element = domNode as Element;
-        if (element.name === "img") {
-          return (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              {...element.attribs}
-              className={styles.parsedImage}
-              alt={element.attribs.alt || "Option related image"}
-              loading="lazy"
-              decoding="async"
-            />
-          );
-        }
-      }
-    },
-  };
+  const parsedTexts = useMemo(
+    () => options.map((opt) => (opt.text ? parse(sanitizeHtml(opt.text), parserOptions) : null)),
+    [options]
+  );
 
   return (
-    <fieldset className={styles.grid} aria-label={isMultiSelect ? "Select all correct options" : "Select the correct option"}>
-      {options.map((opt) => {
+    <fieldset className={styles.grid}>
+      <legend className="sr-only">
+        {isMultiSelect ? "Select all correct options" : "Select the correct option"}
+      </legend>
+      {options.map((opt, index) => {
         const isSelected = Array.isArray(selectedOptionId)
           ? selectedOptionId.includes(opt.id)
           : opt.id === selectedOptionId;
@@ -91,21 +106,21 @@ export const OptionsList = ({
         }
 
         return (
-          <div
+          <label
             key={opt.id}
             className={cardClass}
-            onClick={() => handleSelect(opt.id)}
-            role={isMultiSelect ? "checkbox" : "radio"}
-            aria-checked={isSelected}
             aria-label={`Option ${opt.id}${isSubmitted && isCorrect ? " - Correct answer" : ""}${isSubmitted && isSelected && !isCorrect ? " - Your answer" : ""}`}
-            tabIndex={isSubmitted ? -1 : 0}
-            onKeyDown={(e) => {
-              if ((e.key === "Enter" || e.key === " ") && !isSubmitted) {
-                e.preventDefault();
-                handleSelect(opt.id);
-              }
-            }}
           >
+            <input
+              type={isMultiSelect ? "checkbox" : "radio"}
+              name={groupName}
+              value={opt.id}
+              checked={isSelected}
+              disabled={isSubmitted}
+              onChange={() => handleSelect(opt.id)}
+              className="sr-only"
+            />
+
             {isSubmitted && isCorrect && (
               <div className={styles.correctBadge}>
                 Correct
@@ -121,8 +136,12 @@ export const OptionsList = ({
 
             <div className={styles.contentWrapper}>
               <div className={styles.text}>
-                {opt.text ? parse(opt.text, parserOptions) : null}
+                {parsedTexts[index]}
               </div>
+              {opt.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={opt.imageUrl} alt={`Option ${opt.id}`} className={styles.parsedImage} loading="lazy" decoding="async" />
+              )}
             </div>
 
             {isSubmitted && isSelected && (
@@ -133,9 +152,10 @@ export const OptionsList = ({
                 {isCorrect ? "You got it right!" : "You marked this"}
               </span>
             )}
-          </div>
+          </label>
         );
       })}
     </fieldset>
   );
-};
+});
+OptionsList.displayName = "OptionsList";

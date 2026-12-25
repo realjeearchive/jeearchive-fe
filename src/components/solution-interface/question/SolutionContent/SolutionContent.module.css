@@ -63,6 +63,12 @@
   mix-blend-mode: screen;
 }
 
+.imageGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
 .videoWrapper {
   margin-top: var(--space-sm);
   position: relative;

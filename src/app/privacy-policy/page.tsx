@@ -1,15 +1,17 @@
 import Link from 'next/link';
 import { MdArrowBack } from 'react-icons/md';
 import styles from '../StaticPage.module.css';
+import { SUPPORT_EMAIL } from '@/config/contact';
 
 export const metadata = {
   title: 'Privacy Policy | JEE Archive',
   description: 'Privacy Policy for JEE Archive',
+  alternates: { canonical: 'https://jeearchive.com/privacy-policy' },
 };
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className={styles.pageContainer}>
+    <main className={styles.pageContainer}>
       <div className={styles.contentWrapper}>
         <Link href="/login" className={styles.backLink}>
           <MdArrowBack className={styles.backIcon} />
@@ -24,7 +26,7 @@ export default function PrivacyPolicyPage() {
           </p>
           <span className={styles.pageMeta}>
             {/* Fixed date: change it when this page's text changes (it used to print today's date). */}
-            Last updated 21 June 2026
+            Last updated 25 October 2026
           </span>
         </div>
 
@@ -84,8 +86,8 @@ export default function PrivacyPolicyPage() {
             <div className={styles.sectionBody}>
               <p>
                 Questions about this policy or our data practices? Reach us at{' '}
-                <a href="mailto:support@jeearchive.com" style={{ color: 'var(--color-brand-primary, #F59E0B)', textDecoration: 'none' }}>
-                  techjeearchive@gmail.com
+                <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: 'var(--color-brand-primary, #F59E0B)', textDecoration: 'none' }}>
+                  {SUPPORT_EMAIL}
                 </a>
                 {' '}and we will respond within 24 hours.
               </p>
@@ -104,6 +106,6 @@ export default function PrivacyPolicyPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

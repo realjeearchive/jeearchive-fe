@@ -1,7 +1,7 @@
 "use client";
 
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Styles from "./yearPage.module.css";
@@ -16,11 +16,12 @@ const TestListSection2 = dynamic(
     loading: () => <Loader label="Loading papers..." />
   }
 );
-import {
-  fetchPaperAttemptsDetails,
-  createTestSession,
-  PaperAttemptDetail,
-} from "@/features/tests/api";
+import { createTestSession, PaperAttemptDetail } from "@/features/tests/api";
+import { usePaperAttemptsQuery, PAPER_ATTEMPTS_QUERY_KEY } from "@/features/tests/usePaperAttemptsQuery";
+import { queryClient } from "@/lib/queryClient";
+import { useRateLimitStore } from "@/store/useRateLimitStore";
+
+const NO_PAPERS: PaperAttemptDetail[] = [];
 
 interface YearPageClientProps {
   examType: string;
@@ -30,33 +31,15 @@ interface YearPageClientProps {
 export function YearPageClient({ examType, year }: YearPageClientProps) {
   const router = useRouter();
 
-  const [papersWithStatus, setPapersWithStatus] = useState<PaperAttemptDetail[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
   const isMains = examType === "jee-mains";
   const apiExamType = isMains ? "JEE_MAIN" : "JEE_ADVANCED";
   const displayTitle = isMains ? "JEE Main" : "JEE Advanced";
 
+  const { data: papersWithStatus = NO_PAPERS, isPending: isLoading, error } = usePaperAttemptsQuery(apiExamType, year);
+
   useEffect(() => {
-    async function loadData() {
-      if (!year || !examType) return;
-      setIsLoading(true);
-      try {
-        const res = await fetchPaperAttemptsDetails(apiExamType, year);
-        if (res.success && res.data) {
-          setPapersWithStatus(res.data);
-        } else {
-          toast.error("Couldn't load papers. Try refreshing the page.");
-        }
-      } catch (e) {
-        console.error("Fetch failed", e);
-        toast.error("No internet? Check your connection and refresh.");
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    loadData();
-  }, [year, examType, apiExamType]);
+    if (error && !useRateLimitStore.getState().isRateLimited) toast.error(error.message);
+  }, [error]);
 
   const formattedItems: TestCardItem[] = papersWithStatus.map((paper) => {
     let status: TestCardItem["status"] = "NOT_ATTEMPTED";
@@ -83,6 +66,7 @@ export function YearPageClient({ examType, year }: YearPageClientProps) {
       meta: `Full Test • ${paper.totalMarks} Marks`,
       status: status,
       sessionId: paper.latestAttempt?.testId,
+      createdAt: paper.latestAttempt?.createdAt,
     };
   });
 
@@ -90,13 +74,14 @@ export function YearPageClient({ examType, year }: YearPageClientProps) {
     try {
       const res = await createTestSession(paperId);
       if (res.success && res.data?.testId) {
+        void queryClient.invalidateQueries({ queryKey: PAPER_ATTEMPTS_QUERY_KEY });
         router.push(
           `/previous-year-questions/${examType}/${year}/tests/${paperId}?sid=${res.data.testId}`
         );
       } else {
         toast.error("Couldn't start the test. Please try again.");
       }
-    } catch (e) {
+    } catch {
       toast.error("No internet? Check your connection and retry.");
     }
   };
@@ -111,8 +96,8 @@ export function YearPageClient({ examType, year }: YearPageClientProps) {
     handleStart(paperId);
   };
 
-  const handleAnalytics = (paperId: string) => {
-    router.push(`/analytics/tests/${paperId}`);
+  const handleAnalytics = (paperId: string, createdAt?: string) => {
+    router.push(`/analytics/tests/${paperId}${createdAt ? `?t=${encodeURIComponent(createdAt)}` : ""}`);
   };
 
   const handleSolutions = (paperId: string) => {
@@ -121,28 +106,28 @@ export function YearPageClient({ examType, year }: YearPageClientProps) {
 
   if (isLoading) {
     return (
-      <main className={Styles.pageContainer} aria-label={`Loading ${displayTitle} ${year} papers`}>
+      <section className={Styles.pageContainer} aria-label={`Loading ${displayTitle} ${year} papers`}>
         <div className={Styles.centerContent}>
           <Loader label={`Loading ${displayTitle} papers...`} />
         </div>
-      </main>
+      </section>
     );
   }
 
   if (!formattedItems || formattedItems.length === 0) {
     return (
-      <main className={Styles.pageContainer} aria-label={`No papers available for ${displayTitle} ${year}`}>
+      <section className={Styles.pageContainer} aria-label={`No papers available for ${displayTitle} ${year}`}>
         <div className={Styles.centerContent}>
           <h1 style={{ color: "var(--text-secondary)", fontSize: "15px" }}>
             Papers for {displayTitle} {year} are not available yet.
           </h1>
         </div>
-      </main>
+      </section>
     );
   }
 
   return (
-    <main className={Styles.pageContainer} aria-label={`${displayTitle} ${year} question papers`}>
+    <section className={Styles.pageContainer} aria-label={`${displayTitle} ${year} question papers`}>
       {/* BreadcrumbList Structured Data */}
       <script
         type="application/ld+json"
@@ -183,6 +168,6 @@ export function YearPageClient({ examType, year }: YearPageClientProps) {
         onViewAnalytics={handleAnalytics}
         onViewSolutions={handleSolutions}
       />
-    </main>
+    </section>
   );
 }

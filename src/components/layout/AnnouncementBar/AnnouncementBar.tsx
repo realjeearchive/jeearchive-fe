@@ -3,17 +3,12 @@
 import React, { useState, useEffect } from "react";
 import { FiX } from "react-icons/fi";
 import styles from "./AnnouncementBar.module.css";
-import { useAnnouncementStore } from "@/store/useAnnouncementStore";
+import { useBannerQuery } from "@/features/announcement/useBannerQuery";
 
 export default function AnnouncementBar() {
-  const { banner, fetchBanner } = useAnnouncementStore();
+  const { data: banner } = useBannerQuery();
   const [isVisible, setIsVisible] = useState(false);
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
-
-  // Fetch the data from the backend when the layout mounts
-  useEffect(() => {
-    fetchBanner();
-  }, [fetchBanner]);
 
   useEffect(() => {
     if (!banner) return;

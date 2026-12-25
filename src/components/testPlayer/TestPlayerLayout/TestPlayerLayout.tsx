@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useTestEngineStore } from "@/features/tests/testEngineStore";
+import { useRouter } from "next/navigation";
+import { useTestEngineStore, saveToLocal } from "@/features/tests/testEngineStore";
 import { useShallow } from "zustand/react/shallow";
 import { useTestPlayerTheme } from "@/features/tests/useTestPlayerTheme";
 import { useTestPlayerAccessibility } from "@/features/tests/useTestPlayerAccessibility";
@@ -25,8 +26,6 @@ import { negativeMarkSize } from "@/utils/marks";
 
 export function TestPlayerLayout() {
   const {
-    testId,
-    title,
     sections,
     activeSectionId,
     activeQuestionId,
@@ -36,13 +35,11 @@ export function TestPlayerLayout() {
     saveAndNext,
     clearResponse,
     markForReview,
-    syncWithServer,
     startTimer,
     stopTimer,
+    timeUp,
   } = useTestEngineStore(
     useShallow((s) => ({
-      testId: s.testId,
-      title: s.title,
       sections: s.sections,
       activeSectionId: s.activeSectionId,
       activeQuestionId: s.activeQuestionId,
@@ -52,25 +49,17 @@ export function TestPlayerLayout() {
       saveAndNext: s.saveAndNext,
       clearResponse: s.clearResponse,
       markForReview: s.markForReview,
-      syncWithServer: s.syncWithServer,
       startTimer: s.startTimer,
       stopTimer: s.stopTimer,
+      timeUp: s.timeUp,
     }))
   );
 
+  const router = useRouter();
   const { theme, setTheme } = useTestPlayerTheme();
   const { cursorTrailEnabled } = useTestPlayerAccessibility();
   const [isMobile, setIsMobile] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-  // OPTIMIZED: 2 Minute Sync Interval
-  useEffect(() => {
-    if (!isInitialized || !testId) return;
-    const syncInterval = setInterval(() => {
-      syncWithServer();
-    }, 120000);
-    return () => clearInterval(syncInterval);
-  }, [isInitialized, testId, syncWithServer]);
 
   // Centralized timer logic using the store's built-in actions
   useEffect(() => {
@@ -80,6 +69,33 @@ export function TestPlayerLayout() {
       stopTimer();
     };
   }, [isInitialized, startTimer, stopTimer]);
+
+  // Time's up: hand off to the submit page, which auto-submits.
+  useEffect(() => {
+    if (!timeUp) return;
+    const search = window.location.search;
+    router.replace(`${window.location.pathname}/submit${search}${search ? "&" : "?"}auto=1`);
+  }, [timeUp, router]);
+
+  // Flush any unsynced answers before the tab goes away, so a background
+  // tab switch or close doesn't lose answers that would otherwise wait for
+  // the next 2-minute autosave.
+  useEffect(() => {
+    if (!isInitialized) return;
+    const flush = () => {
+      if (document.visibilityState === "hidden") {
+        saveToLocal(useTestEngineStore.getState());
+        useTestEngineStore.getState().syncWithServer();
+      }
+    };
+    const onPageHide = () => {
+      saveToLocal(useTestEngineStore.getState());
+      useTestEngineStore.getState().syncWithServer();
+    };
+    document.addEventListener("visibilitychange", flush);
+    window.addEventListener("pagehide", onPageHide);
+    return () => { document.removeEventListener("visibilitychange", flush); window.removeEventListener("pagehide", onPageHide); };
+  }, [isInitialized]);
 
   useEffect(() => {
     const checkScreen = () => {

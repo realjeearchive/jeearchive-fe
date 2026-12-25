@@ -14,7 +14,6 @@ import {
   FiBarChart2,
   FiAward,
   FiUser,
-  FiSettings,
   FiHelpCircle,
   FiLogOut,
   FiBookmark,

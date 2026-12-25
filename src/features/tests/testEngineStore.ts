@@ -1,10 +1,10 @@
 // src/features/tests/testEngineStore.ts
 import { create, StoreApi } from "zustand";
 import { devtools } from "zustand/middleware";
-import { 
-  TestSection, 
-  TestQuestion, 
-  BackendQuestion, 
+import { del as delIdb } from "idb-keyval";
+import {
+  TestSection,
+  BackendQuestion,
   BackendAttemptStatus,
   HierarchicalSessionData,
   UpdateTestStatusPayload
@@ -27,6 +27,7 @@ export interface SavedSessionData {
 
 interface TestEngineState {
   isInitialized: boolean;
+  isSyncing: boolean;
   testId: string | null;
   paperId: string | null; 
   title: string;
@@ -49,6 +50,7 @@ interface TestEngineState {
   
   createdAt: string | null;
   timerId: NodeJS.Timeout | null;
+  timeUp: boolean;
 
   // Actions
   initFromBackendSession: (data: HierarchicalSessionData) => void;
@@ -68,10 +70,11 @@ interface TestEngineState {
   
   startTimer: () => void;
   stopTimer: () => void;
+  reset: () => void;
 }
 
 // --- HELPERS ---
-const saveToLocal = (state: TestEngineState) => {
+export const saveToLocal = (state: TestEngineState) => {
   if (!state.testId) return;
   const payload: SavedSessionData = {
     testId: state.testId,
@@ -90,6 +93,8 @@ const saveToLocal = (state: TestEngineState) => {
     console.warn("Failed to save progress", e);
   }
 };
+
+let lastTickSave = 0;
 
 const mapBackendStatusToFrontend = (
   att: BackendAttemptStatus
@@ -262,24 +267,32 @@ function moveToNextQuestion(get: StoreApi<TestEngineState>['getState'], set: Sto
   }
 }
 
-export const useTestEngineStore = create<TestEngineState>()(
-  devtools((set, get) => ({
+function createInitialTestEngineState() {
+  return {
     isInitialized: false,
+    isSyncing: false,
     testId: null,
     paperId: null,
     title: "",
     formattedBannerText: "",
     sections: [],
     timeLeftSeconds: 0,
-    sectionTimeSpent: {}, 
+    sectionTimeSpent: {},
     questionTimeSpent: {},
     activeSectionId: null,
     activeQuestionId: null,
     questionsById: {},
-    changedQuestionIds: new Set(),
+    changedQuestionIds: new Set<string>(),
     paperMetadata: null,
-    createdAt: null, 
+    createdAt: null,
     timerId: null,
+    timeUp: false,
+  };
+}
+
+export const useTestEngineStore = create<TestEngineState>()(
+  devtools((set, get) => ({
+    ...createInitialTestEngineState(),
 
     initFromBackendSession: (data: HierarchicalSessionData) => {
       const { session, paper } = data;
@@ -330,8 +343,7 @@ export const useTestEngineStore = create<TestEngineState>()(
       }
 
       if (initialQ && qMap[initialQ]?.status === "notVisited") {
-          qMap[initialQ].status = "notAnswered" as QuestionStatus;
-          qMap[initialQ].isVisited = true;
+          qMap[initialQ] = { ...qMap[initialQ], status: "notAnswered" as QuestionStatus, isVisited: true };
       }
 
       // 🔥 FIXED: Calculate the banner text exactly once here
@@ -375,16 +387,21 @@ export const useTestEngineStore = create<TestEngineState>()(
 
     syncWithServer: async () => {
       const state = get();
+      if (state.isSyncing) return;
       const payload = buildPayload(state, "IN_PROGRESS");
-      
       if (!payload) return;
 
+      const pendingIds = state.changedQuestionIds;
+      set({ changedQuestionIds: new Set(), isSyncing: true }); // new edits go into a fresh set
       try {
         console.info(`[TestEngine] Auto-syncing ${Object.keys(payload.questionsById).length} changed questions...`);
         await updateTestSession(payload);
-        set({ changedQuestionIds: new Set() });
       } catch (err) {
+        // put the unsent ids back, merged with anything changed meanwhile
+        set((s) => ({ changedQuestionIds: new Set([...pendingIds, ...s.changedQuestionIds]) }));
         console.error("[TestEngine] Auto-sync failed:", err);
+      } finally {
+        set({ isSyncing: false });
       }
     },
 
@@ -401,8 +418,7 @@ export const useTestEngineStore = create<TestEngineState>()(
         const newChanges = new Set(state.changedQuestionIds);
         
         if (newQs[questionId].status === "notVisited") {
-          newQs[questionId].status = "notAnswered" as QuestionStatus;
-          newQs[questionId].isVisited = true;
+          newQs[questionId] = { ...newQs[questionId], status: "notAnswered" as QuestionStatus, isVisited: true };
           newChanges.add(questionId);
         }
 
@@ -526,11 +542,17 @@ export const useTestEngineStore = create<TestEngineState>()(
       }
     },
 
+    reset: () => {
+      get().stopTimer();
+      set(createInitialTestEngineState());
+    },
+
     tickTimer: () => {
-      const { timeLeftSeconds, submitTest, activeSectionId, activeQuestionId, sectionTimeSpent, questionTimeSpent } = get();
-      if (timeLeftSeconds <= 0) { 
-        submitTest(); 
-        return; 
+      const { timeLeftSeconds, activeSectionId, activeQuestionId, sectionTimeSpent, questionTimeSpent } = get();
+      if (timeLeftSeconds <= 0) {
+        get().stopTimer();
+        set({ timeUp: true });
+        return;
       }
       
       const newTimeLeft = timeLeftSeconds - 1;
@@ -550,35 +572,40 @@ export const useTestEngineStore = create<TestEngineState>()(
         questionTimeSpent: newQuestionTimes 
       });
 
-      // Save every second so the timer and timeSpent maps are perfectly accurate 
-      // if the user refreshes without making any active selections.
-      saveToLocal(get());
+      // Throttled to once per 5s so the per-second tick doesn't hit
+      // localStorage every second; the hide/pagehide handler flushes the
+      // last few seconds immediately when the tab goes away.
+      const now = Date.now();
+      if (now - lastTickSave >= 5000) {
+        lastTickSave = now;
+        saveToLocal(get());
+      }
     },
 
     submitTest: async () => {
       const state = get();
       const payload = buildPayload(state, "COMPLETED");
+      if (!payload) throw new Error("No active test session to submit.");
 
       get().stopTimer();
-      
-      if (payload) {
-        try {
-            console.info(`[TestEngine] Submitting final test payload for Session: ${payload.testId}`);
-            await submitTestSession(payload);
-            console.info("[TestEngine] Test Submitted Successfully!");
-            
-            // Clean up local storage
-            if (state.testId) {
-                localStorage.removeItem(`test_progress_${state.testId}`);
-            }
-            
-            // Reset changed IDs so we don't try to sync again if something persists
-            set({ changedQuestionIds: new Set() });
-        } catch (err) {
-            console.error("[TestEngine] Final Submission failed:", err);
-            // Re-throw so the UI (TestSubmissionSummary) can catch it and show a toast
-            throw err; 
-        }
+
+      try {
+          console.info(`[TestEngine] Submitting final test payload for Session: ${payload.testId}`);
+          await submitTestSession(payload);
+          console.info("[TestEngine] Test Submitted Successfully!");
+
+          // Clean up local storage and the IndexedDB session cache
+          if (state.testId) {
+              localStorage.removeItem(`test_progress_${state.testId}`);
+              await delIdb(`test_session_${state.testId}`).catch(() => {});
+          }
+
+          // Reset changed IDs so we don't try to sync again if something persists
+          set({ changedQuestionIds: new Set() });
+      } catch (err) {
+          console.error("[TestEngine] Final Submission failed:", err);
+          // Re-throw so the UI (TestSubmissionSummary) can catch it and show a toast
+          throw err;
       }
     },
   }),

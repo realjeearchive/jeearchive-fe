@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import dynamic from "next/dynamic";
 import styles from "./dashboardPage.module.css";
 
 import DashboardHeader, {
@@ -8,10 +9,26 @@ import DashboardHeader, {
 } from "@/components/dashboard/DashboardHeader/DashboardHeader";
 import KpiCard from "@/components/dashboard/KpiCard/KpiCard";
 import PyqProgressCard from "@/components/dashboard/PyqProgressCard/PyqProgressCard";
-import ScoreGrowthChart from "@/components/dashboard/ScoreGrowthChart/ScoreGrowthChart";
-import SubjectScoreChart from "@/components/dashboard/SubjectScoreChart/SubjectScoreChart";
-import SubjectBalanceRadar from "@/components/dashboard/SubjectBalanceRadar/SubjectBalanceRadar";
-import QuestionTypeBar from "@/components/dashboard/QuestionTypeBar/QuestionsTypeBar";
+
+const ChartSkeleton = ({ height }: { height: number }) => (
+  <div style={{ height, borderRadius: 12, background: "var(--bg-surface)" }} aria-hidden="true" />
+);
+const ScoreGrowthChart = dynamic(() => import("@/components/dashboard/ScoreGrowthChart/ScoreGrowthChart"), {
+  ssr: false,
+  loading: () => <ChartSkeleton height={250} />,
+});
+const SubjectScoreChart = dynamic(() => import("@/components/dashboard/SubjectScoreChart/SubjectScoreChart"), {
+  ssr: false,
+  loading: () => <ChartSkeleton height={280} />,
+});
+const SubjectBalanceRadar = dynamic(() => import("@/components/dashboard/SubjectBalanceRadar/SubjectBalanceRadar"), {
+  ssr: false,
+  loading: () => <ChartSkeleton height={280} />,
+});
+const QuestionTypeBar = dynamic(() => import("@/components/dashboard/QuestionTypeBar/QuestionsTypeBar"), {
+  ssr: false,
+  loading: () => <ChartSkeleton height={280} />,
+});
 
 import WelcomeBanner from "@/components/dashboard/WelcomeBanner/WelcomeBanner";
 import { Loader } from "@/components/ui/loader";
@@ -20,92 +37,27 @@ import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
 import { FiAlertTriangle, FiRefreshCw } from "react-icons/fi";
 
-import { useDashboardStore } from "@/store/useDashboardStore";
-import { fetchDashboardData } from "@/features/dashboard/api";
+import { useDashboardQuery, isNewDashboardUser } from "@/features/dashboard/useDashboardQuery";
 import { transformDashboardData } from "@/features/dashboard/dashboardTransformer";
 
 export default function DashboardPage() {
   const [viewMode, setViewMode] = useState<"test" | "chapter">("test");
   const [examFilter, setExamFilter] = useState<ExamFilter>("overall");
 
-  const {
-    rawReport,
-    isLoading,
-    error,
-    setDashboardData,
-    setLoading,
-    setError,
-    isNewUser,
-  } = useDashboardStore();
+  const { data: rawReport, isPending, isError } = useDashboardQuery();
+  const isRateLimited = useRateLimitStore((s) => s.isRateLimited);
 
-  const { isRateLimited } = useRateLimitStore();
-
-  useEffect(() => {
-    let isMounted = true;
-    
-    const loadDashboard = async () => {
-      let cachedData = rawReport;
-      
-      // 1. Local Cache Check
-      if (!cachedData) {
-        try {
-          const cacheStr = localStorage.getItem("dashboard_cache");
-          if (cacheStr) {
-            const parsed = JSON.parse(cacheStr);
-            if (parsed && parsed.studentId) {
-              cachedData = parsed as typeof rawReport;
-              if (cachedData) {
-                setDashboardData(cachedData);
-              }
-            }
-          }
-        } catch (e) {
-          console.error("Cache parsing error", e);
-        }
-      }
-      
-      if (!cachedData && isMounted) {
-        setLoading(true);
-      } else if (cachedData && isMounted) {
-        // Ensure loader is hidden if we have cached data
-        setLoading(false);
-      }
-
-      // 2. API Fetch
-      try {
-        const response = await fetchDashboardData();
-        if (response.success && response.data && isMounted) {
-          setDashboardData(response.data);
-          localStorage.setItem("dashboard_cache", JSON.stringify(response.data));
-        } else if (!cachedData && isMounted) {
-          setError("Metrics unavailable.");
-        }
-      } catch (err: unknown) {
-        if (!cachedData && isMounted) {
-          setError("Connection drop. Please refresh.");
-        }
-      }
-    };
-
-    loadDashboard();
-    
-    return () => {
-      isMounted = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  if (isLoading && !isRateLimited) {
+  if (isPending && !isRateLimited) {
     return (
-      <main className={styles.loaderContainer} aria-label="Loading dashboard">
+      <section className={styles.loaderContainer} aria-label="Loading dashboard">
         <Loader label="Analyzing your performance..." />
-      </main>
+      </section>
     );
   }
 
-  if (error && !isRateLimited) {
+  if (isError && !isRateLimited) {
     return (
-      <main
+      <section
         className={styles.errorContainer}
         style={{
           display: "flex",
@@ -126,7 +78,7 @@ export default function DashboardPage() {
           }}
           role="alert"
         >
-          {error}
+          Connection drop. Please refresh.
         </div>
         <button
           onClick={() => window.location.reload()}
@@ -146,19 +98,19 @@ export default function DashboardPage() {
         >
           <FiRefreshCw size={14} aria-hidden="true" /> Try Again
         </button>
-      </main>
+      </section>
     );
   }
 
-  const newUser = isNewUser();
-  const uiData = transformDashboardData(rawReport, examFilter);
+  const newUser = isNewDashboardUser(rawReport);
+  const uiData = transformDashboardData(rawReport ?? null, examFilter);
 
   return (
     <>
       <RateLimitModal />
 
       {uiData && (
-        <main className={styles.page} aria-label="Dashboard">
+        <section className={styles.page} aria-label="Dashboard">
           {!newUser && (
             <DashboardHeader
               currentView={viewMode}
@@ -237,7 +189,7 @@ export default function DashboardPage() {
               </section>
             )}
           </>
-        </main>
+        </section>
       )}
     </>
   );

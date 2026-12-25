@@ -2,7 +2,7 @@
 
 import React from "react";
 import styles from "./WelcomeBanner.module.css";
-import { FiPlay, FiBookOpen, FiBarChart2, FiCheckCircle, FiTarget } from "react-icons/fi";
+import { FiPlay, FiBookOpen, FiTarget } from "react-icons/fi";
 import Link from "next/link";
 
 const WelcomeBanner = () => {

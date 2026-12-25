@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useParams } from "next/navigation";
 import { ScoreCard } from "../ScoreCard/ScoreCard";
 import { PercentileCard } from "../PercentileCard/PercentileCard";
 import { KeyStatsGrid } from "../KeyStatsGrid/KeyStatsGrid";
@@ -8,12 +9,17 @@ import { SubjectSummaryTable } from "../SubjectSummaryTable/SubjectSummaryTable"
 import { ScoreDistribution } from "../ScoreDistribution/ScoreDistribution";
 import styles from "./OverviewTab.module.css";
 
-import { useSingleTestStore } from "@/store/useSingleTestStore";
+import { useSingleTestQuery } from "@/features/analytics/useSingleTestQuery";
+import { findTestById } from "@/store/useAnalyticsStore";
+import { useAnalyticsQuery } from "@/features/analytics/useAnalyticsQuery";
 import { transformSingleTestData } from "@/features/analytics/singleTestTransformer";
 
 export const OverviewTab = () => {
-  const { data } = useSingleTestStore();
-  const uiData = transformSingleTestData(data);
+  const { testId } = useParams<{ testId: string }>();
+  const { data } = useSingleTestQuery(testId);
+  const { data: rawAnalytics } = useAnalyticsQuery();
+  const paperTotalMarks = findTestById(rawAnalytics ?? null, testId)?.paperMeta?.totalMarks;
+  const uiData = transformSingleTestData(data ?? null, paperTotalMarks);
 
   if (!uiData) return null;
 

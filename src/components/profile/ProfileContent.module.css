@@ -136,7 +136,7 @@
 
 .editInput {
   background: transparent;
-  border: none; 
+  border: none;
   color: var(--text-primary);
   padding: 0;
   font-size: var(--text-sm);
@@ -199,21 +199,17 @@
   cursor: not-allowed;
 }
 
-.customSelectContainer {
-  position: relative;
-  width: 100%;
-  font-size: var(--text-sm);
-}
-
 .selectTrigger {
   display: flex;
   justify-content: space-between;
   align-items: center;
   cursor: pointer;
   text-align: left;
+  font-size: var(--text-sm);
+  width: 100%;
 }
 
-.triggerActive .chevron {
+.selectTrigger[data-state="open"] .chevron {
   transform: rotate(180deg);
 }
 
@@ -229,11 +225,7 @@
 }
 
 .dropdownMenu {
-  position: absolute;
-  top: 100%;
-  left: -16px; 
-  width: calc(100% + 32px); 
-  margin-top: 14px;
+  width: calc(var(--radix-select-trigger-width, 100%) + 32px);
   background-color: var(--bg-surface-light);
   border: 1px solid var(--border-subtle);
   border-radius: var(--shape-radius-sm);
@@ -260,9 +252,11 @@
   transition: background 0.1s;
   color: var(--text-secondary);
   white-space: nowrap;
+  outline: none;
 }
 
-.dropdownItem:hover {
+.dropdownItem:hover,
+.dropdownItem[data-highlighted] {
   background-color: var(--glass-bg-base);
   color: var(--text-primary);
 }

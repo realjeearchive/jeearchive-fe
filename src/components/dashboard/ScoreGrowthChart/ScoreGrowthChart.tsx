@@ -1,11 +1,11 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { ResponsiveLine } from "@nivo/line";
 import { dashboardNivoTheme } from "@/theme/nivoTheme";
 import styles from "./ScoreGrowthChart.module.css";
 import { FiLock } from "react-icons/fi";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface ScoreGrowthChartProps {
   data: Array<{
@@ -15,6 +15,7 @@ interface ScoreGrowthChartProps {
 }
 
 const ScoreGrowthChart: React.FC<ScoreGrowthChartProps> = ({ data }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.length > 0 && data[0].data.length > 0;
 
   const dummyData = [
@@ -32,6 +33,10 @@ const ScoreGrowthChart: React.FC<ScoreGrowthChartProps> = ({ data }) => {
 
   const chartData = hasData ? data : dummyData;
 
+  const summary = hasData
+    ? `Scores in your recent tests: ${chartData[0].data.map((p) => `${p.x} ${p.y}`).join(", ")}.`
+    : "No test scores yet.";
+
   return (
     <section className={styles.card} aria-label="Performance trend chart">
       <div className={styles.chartWrapper}>
@@ -43,7 +48,8 @@ const ScoreGrowthChart: React.FC<ScoreGrowthChartProps> = ({ data }) => {
         </div>
 
         <div className={styles.chartBody}>
-          <div className={`${styles.chartContainer} ${!hasData ? styles.blurredChart : ""}`}>
+          <p className="sr-only">{summary}</p>
+          <div className={`${styles.chartContainer} ${!hasData ? styles.blurredChart : ""}`} aria-hidden="true">
             <ResponsiveLine
               data={chartData}
               theme={dashboardNivoTheme}
@@ -66,6 +72,7 @@ const ScoreGrowthChart: React.FC<ScoreGrowthChartProps> = ({ data }) => {
               axisLeft={{ tickSize: 0, tickPadding: 10 }}
               axisBottom={{ tickSize: 0, tickPadding: 12 }}
               useMesh={true}
+              animate={!reducedMotion}
               defs={[
                 {
                   id: "gradientC",

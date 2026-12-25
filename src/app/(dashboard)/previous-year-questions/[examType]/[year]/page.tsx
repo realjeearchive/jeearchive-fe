@@ -36,9 +36,9 @@ export default async function YearPage(props: YearPageProps) {
   const { examType, year } = await props.params;
   return (
     <Suspense fallback={
-      <main className="flex h-screen items-center justify-center bg-[var(--bg-main)]">
+      <div className="flex h-screen items-center justify-center bg-[var(--bg-main)]">
         <Loader label={`Loading ${year} papers...`} />
-      </main>
+      </div>
     }>
       <YearPageClient examType={examType} year={year} />
     </Suspense>

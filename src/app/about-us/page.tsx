@@ -5,11 +5,12 @@ import styles from '../StaticPage.module.css';
 export const metadata = {
   title: 'About Us | JEE Archive',
   description: 'Learn more about JEE Archive and our mission.',
+  alternates: { canonical: 'https://jeearchive.com/about-us' },
 };
 
 export default function AboutUsPage() {
   return (
-    <div className={styles.pageContainer}>
+    <main className={styles.pageContainer}>
       <div className={styles.contentWrapper}>
         <Link href="/login" className={styles.backLink}>
           <MdArrowBack className={styles.backIcon} />
@@ -94,6 +95,6 @@ export default function AboutUsPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

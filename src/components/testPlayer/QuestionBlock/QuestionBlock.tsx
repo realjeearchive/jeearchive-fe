@@ -7,7 +7,8 @@ import type { QuestionState } from "@/features/tests/playertypes";
 import { useTestPlayerAccessibility } from "@/features/tests/useTestPlayerAccessibility";
 import Latex from "@/components/testPlayer/Latex/Latex";
 import parse, { DOMNode, Element, HTMLReactParserOptions } from 'html-react-parser';
-import VirtualNumpad from "../VirtualNumpad/VirtualNumpad"; 
+import VirtualNumpad from "../VirtualNumpad/VirtualNumpad";
+import { sanitizeHtml } from "@/features/questions/sanitize";
 
 interface Props {
   question: TestQuestion;
@@ -49,12 +50,15 @@ export function QuestionBlock({
       if (domNode.type === 'tag') {
         const element = domNode as Element;
         if (element.name === 'img') {
+          const { src, alt, width, height } = element.attribs;
           return (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              {...element.attribs}
-              className={styles.questionImage} 
-              alt={element.attribs.alt || "Question related image"}
+              src={src}
+              alt={alt || "Question related image"}
+              width={width}
+              height={height}
+              className={styles.questionImage}
               loading="lazy"
               decoding="async"
             />
@@ -66,14 +70,14 @@ export function QuestionBlock({
 
   const renderContent = React.useCallback((htmlContent: string) => {
     if (!htmlContent) return null;
-    const safeHtml = preprocessHtml(htmlContent);
+    const safeHtml = sanitizeHtml(preprocessHtml(htmlContent));
     return <div className={styles.htmlContent}>{parse(safeHtml, parserOptions)}</div>;
   }, [parserOptions]);
 
   const renderOptionText = React.useCallback((text: string) => {
       if (!text) return null;
-      const safeHtml = preprocessHtml(text);
-      return parse(safeHtml, parserOptions); 
+      const safeHtml = sanitizeHtml(preprocessHtml(text));
+      return parse(safeHtml, parserOptions);
   }, [parserOptions]);
 
   const numericalInputId = `numerical-input-${question.id}`;

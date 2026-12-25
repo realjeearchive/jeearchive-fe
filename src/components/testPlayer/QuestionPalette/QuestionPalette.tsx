@@ -1,6 +1,6 @@
 "use client";
 
-import StatusIcon from "@/components/testPlayer/StatusIcon/StatusIcon";
+import StatusIcon, { STATUS_LABELS } from "@/components/testPlayer/StatusIcon/StatusIcon";
 import styles from "./QuestionPalette.module.css";
 import type { QuestionStatus } from "@/features/tests/playertypes";
 
@@ -23,20 +23,21 @@ export default function QuestionPalette({
   onQuestionSelect,
 }: QuestionPaletteProps) {
   return (
-    <div className={styles.palette} role="list" aria-label="Question navigation palette">
+    <div className={styles.palette} role="group" aria-label="Question navigation palette">
       {questionStates.map((qState) => {
         return (
           <button
             key={qState.questionId}
             className={styles.questionButton}
             onClick={() => onQuestionSelect(qState.questionId)}
-            aria-label={`Question ${qState.localQuestionNumber}: ${qState.status}`}
+            aria-label={`Question ${qState.localQuestionNumber}: ${STATUS_LABELS[qState.status]}`}
             aria-current={qState.localQuestionNumber === currentQuestionNumber ? "true" : undefined}
           >
             <StatusIcon
               type={qState.status}
               value={qState.localQuestionNumber}
               isCurrent={qState.localQuestionNumber === currentQuestionNumber}
+              decorative
             />
           </button>
         );

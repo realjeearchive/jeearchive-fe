@@ -1,5 +1,5 @@
 // src/features/solutions/solutionsApi.ts
-import { authenticatedFetch, ApiError } from "@/features/auth/api";
+import { api } from "@/lib/api/client";
 
 // --- STRICT TYPES FOR SOLUTION PAYLOAD ---
 
@@ -36,6 +36,10 @@ export interface SolutionOption {
   optionBtext?: string;
   optionCtext?: string;
   optionDtext?: string;
+  optionAimage?: string[];
+  optionBimage?: string[];
+  optionCimage?: string[];
+  optionDimage?: string[];
 }
 
 export interface SolutionExplanation {
@@ -43,6 +47,7 @@ export interface SolutionExplanation {
   questionId: string;
   text: string;
   videoUrl?: string | null;
+  image?: string[];
 }
 
 export interface AttemptStatus {
@@ -60,6 +65,8 @@ export interface SolutionQuestion {
   type: string;
   questionNumber: number;
   comprehensionContent: string;
+  image?: string[];
+  comprehensionImage?: string[];
   positiveMarks: number;
   negativeMarks: number;
   isOutOfSyllabus: boolean;
@@ -98,38 +105,11 @@ export interface SolutionApiResponse {
   success: boolean;
 }
 
-// --- STRICT RESPONSE HANDLER ---
-async function handleJson<T>(res: Response): Promise<T> {
-  const data: unknown = await res.json().catch(() => null);
-
-  if (!res.ok) {
-    let message = 'Something went wrong.';
-    if (data && typeof data === 'object' && 'message' in data) {
-      const errorData = data as Record<string, unknown>;
-      message = String(errorData.message);
-    }
-    throw new ApiError(message, res.status);
-  }
-
-  if (data && typeof data === 'object' && 'data' in data) {
-    const wrapper = data as Record<string, unknown>;
-    if (wrapper.data && typeof wrapper.data === 'object' && !Array.isArray(wrapper.data)) {
-      return { ...wrapper, data: wrapper.data } as T;
-    }
-  }
-
-  return data as T;
-}
-
 // ==========================================
 // API CALL
 // ==========================================
 
 export const fetchTestSolutionData = async (testStatusId: string): Promise<SolutionApiResponse> => {
   console.info(`[API: Solutions] Fetching deep solution data for session: ${testStatusId}`);
-  const res = await authenticatedFetch(`/testStatus/getPaper?testStatusId=${testStatusId}`, {
-    method: "GET",
-  });
-  
-  return handleJson<SolutionApiResponse>(res);
+  return api.get<SolutionApiResponse>(`/testStatus/getPaper?testStatusId=${testStatusId}`);
 };

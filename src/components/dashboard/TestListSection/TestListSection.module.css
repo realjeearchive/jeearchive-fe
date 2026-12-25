@@ -39,6 +39,11 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.row:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: -2px;
+}
+
 .row + .row {
   border-top: 1px solid var(--icon-idle);
 }

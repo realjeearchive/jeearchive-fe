@@ -6,12 +6,24 @@ import type { QuestionStatus } from "@/features/tests/playertypes";
 
 export type StatusIconInput = QuestionStatus | "marked" | "answeredMarked";
 
+export const STATUS_LABELS: Record<StatusIconInput, string> = {
+  notVisited: "not visited",
+  notAnswered: "not answered",
+  answered: "answered",
+  markedForReview: "marked for review",
+  marked: "marked for review",
+  answeredAndMarked: "answered and marked for review",
+  answeredMarked: "answered and marked for review",
+};
+
 interface StatusIconProps {
   type: StatusIconInput;
   value?: number | string;
   isCurrent?: boolean;
   width?: number;
   height?: number;
+  /** Set when a labelled ancestor (e.g. a button with its own aria-label) already describes this icon. */
+  decorative?: boolean;
 }
 
 export default function StatusIcon({
@@ -20,6 +32,7 @@ export default function StatusIcon({
   isCurrent = false,
   width,
   height,
+  decorative = false,
 }: StatusIconProps) {
   const getStyleClass = (t: StatusIconInput) => {
     switch (t) {
@@ -54,7 +67,12 @@ export default function StatusIcon({
         isCurrent ? styles.current : "",
       ].join(" ")}
       role="img"
-      aria-label={`Question status: ${type}${value !== undefined ? `, ${value}` : ""}`}
+      aria-hidden={decorative || undefined}
+      aria-label={
+        decorative
+          ? undefined
+          : `Question status: ${STATUS_LABELS[type]}${value !== undefined ? `, ${value}` : ""}`
+      }
       style={{
         width: width ? `${width}px` : undefined,
         height: height ? `${height}px` : undefined,

@@ -34,7 +34,10 @@ function subjectKey(subject: string | undefined): SubjectKey | null {
   return null;
 }
 
-export const transformSingleTestData = (rawData: SingleTestPayload | null): TransformedSingleTestUI | null => {
+export const transformSingleTestData = (
+  rawData: SingleTestPayload | null,
+  paperTotalMarks?: number
+): TransformedSingleTestUI | null => {
   if (!rawData) return null;
 
   const { math, physics, chemistry, overall, exam, finalVerdict } = rawData;
@@ -50,8 +53,9 @@ export const transformSingleTestData = (rawData: SingleTestPayload | null): Tran
     if (key) maxBySubject[key] += Math.max(0, q.totalPositiveMarks || 0);
   }
   const fromPaper = maxBySubject.maths + maxBySubject.physics + maxBySubject.chemistry;
-  // Old fixed values only if the paper's questions are missing.
-  const fallbackTotal = isAdvanced ? 180 : 300;
+  // Only if the paper's questions are missing: the paper total the caller
+  // knows, else the old fixed values.
+  const fallbackTotal = paperTotalMarks ?? (isAdvanced ? 180 : 300);
   const totalMarks = fromPaper > 0 ? fromPaper : fallbackTotal;
   const subjectTotal = (key: SubjectKey) => (fromPaper > 0 ? maxBySubject[key] : fallbackTotal / 3);
 

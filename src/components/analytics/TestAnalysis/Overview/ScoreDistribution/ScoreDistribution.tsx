@@ -6,6 +6,7 @@ import { AnalyticsCard } from "../../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../../Shared/chartTheme";
 import { TransformedSingleTestUI } from "@/features/analytics/singleTestTransformer";
 import styles from "./ScoreDistribution.module.css";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface PieDatum {
   id: string;
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export const ScoreDistribution = ({ meta, subjects }: Props) => {
+  const reducedMotion = usePrefersReducedMotion();
   const data = useMemo(() => {
     const rawData: PieDatum[] = [
       {
@@ -93,7 +95,12 @@ export const ScoreDistribution = ({ meta, subjects }: Props) => {
       subtitle="Subject-wise Contribution"
       className={styles.cardOverride}
     >
-      <div className={styles.chartContainer}>
+      <p className="sr-only">
+        {data.length > 0
+          ? `Score contribution by subject, total ${totalScore}: ${data.map((d) => `${d.label} ${d.value}`).join(", ")}.`
+          : "No positive scores to map."}
+      </p>
+      <div className={styles.chartContainer} aria-hidden={data.length > 0 || undefined}>
         {data.length > 0 ? (
           <ResponsivePie<PieDatum>
             data={data}
@@ -117,6 +124,7 @@ export const ScoreDistribution = ({ meta, subjects }: Props) => {
               </div>
             )}
             layers={["arcs", CenteredMetric]}
+            animate={!reducedMotion}
           />
         ) : (
           <div

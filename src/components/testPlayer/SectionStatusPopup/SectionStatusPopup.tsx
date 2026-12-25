@@ -7,12 +7,14 @@ import StatusIcon from "../StatusIcon/StatusIcon";
 import { useTestEngineStore } from "@/features/tests/testEngineStore";
 
 interface Props {
+  id?: string;
   anchorRect: DOMRect;
   targetSectionId: string;
   onClose: () => void;
 }
 
 export function SectionStatusPopup({
+  id,
   anchorRect,
   targetSectionId,
   onClose,
@@ -79,6 +81,7 @@ export function SectionStatusPopup({
 
   return createPortal(
     <div
+      id={id}
       className={styles.popup}
       role="dialog"
       aria-label="Section question status summary"

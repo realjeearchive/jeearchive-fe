@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import { QuestionData } from "@/components/chapterwise/ChapterWiseInterface";
-import { authenticatedFetch } from "@/features/auth/api";
+import { api } from "@/lib/api/client";
+import { addBookmarkApi, removeBookmarkApi } from "@/features/bookmarks/api";
 import { toast } from "sonner";
+import { markStaleAfterPracticeAnswer, markStaleAfterBookmarkChange } from "@/lib/staleAfterSubmit";
 
 interface ChapterPracticeState {
   questions: QuestionData[];
@@ -23,9 +25,10 @@ interface ChapterPracticeState {
   
   toggleTimer: () => void;
   toggleBookmark: (questionId: string) => Promise<void>;
+  reset: () => void;
 }
 
-export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) => ({
+const chapterPracticeInitialState = {
   questions: [],
   activeQuestionId: "",
   userAnswers: {},
@@ -33,7 +36,13 @@ export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) =
   revealedSolutions: {},
   questionTimes: {},
   isTimerRunning: false,
-  bookmarkedQuestions: {}, 
+  bookmarkedQuestions: {},
+};
+
+export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) => ({
+  ...chapterPracticeInitialState,
+
+  reset: () => set(chapterPracticeInitialState),
 
   initStore: (fetchedQuestions, initialQuestionId) => {
     const state = get();
@@ -85,7 +94,9 @@ export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) =
     return {
       activeQuestionId: id,
       isTimerRunning: true, // Always start timer on navigation
-      questionTimes: { ...state.questionTimes, [id]: 0 } // Reset time to 0
+      // Continue the question's accumulated time on revisit instead of
+      // resetting it to 0 (BUG-017).
+      questionTimes: { ...state.questionTimes, [id]: state.questionTimes[id] ?? 0 }
     };
   }),
 
@@ -135,25 +146,11 @@ export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) =
 
     try {
       if (!isCurrentlyBookmarked) {
-        const res = await authenticatedFetch(`/bookMarked/add`, {
-          method: "POST",
-          body: JSON.stringify({ questionId }),
-        });
-
-        if (!res.ok) {
-          const errorData = await res.json().catch(() => ({}));
-          if (errorData?.errors?.includes("Already Added")) return;
-          throw new Error("Failed to add bookmark");
-        }
+        await addBookmarkApi(questionId);
       } else {
-        const res = await authenticatedFetch(`/bookMarked/remove?questionId=${encodeURIComponent(questionId)}`, {
-          method: "DELETE", 
-        });
-
-        if (!res.ok) {
-          throw new Error("Failed to remove bookmark");
-        }
+        await removeBookmarkApi(questionId);
       }
+      markStaleAfterBookmarkChange();
     } catch (err) {
       console.warn("[ChapterPractice] Bookmark sync error:", err);
       toast.error("Bookmark not saved. Check your connection.");      
@@ -181,13 +178,9 @@ export const useChapterPracticeStore = create<ChapterPracticeState>((set, get) =
         userAnswerRaw: Array.isArray(selectedOption) ? selectedOption : [selectedOption] 
       };
 
-      const res = await authenticatedFetch(`/chapterWise/questions/${questionId}/submit`, {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
+      await api.post(`/chapterWise/questions/${questionId}/submit`, payload);
+      markStaleAfterPracticeAnswer();
 
-      if (!res.ok) throw new Error("Backend rejection");
-      
     } catch (err) {
       console.warn("[ChapterPractice] Submit error:", err);
       toast.error("Network issue. Couldn't save answer."); 

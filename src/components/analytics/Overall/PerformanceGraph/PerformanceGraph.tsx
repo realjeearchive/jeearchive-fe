@@ -5,7 +5,8 @@ import { ResponsiveLine } from "@nivo/line";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
 import styles from "./PerformanceGraph.module.css";
-import { FiTrendingUp, FiLock } from "react-icons/fi";
+import { FiLock } from "react-icons/fi";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
 interface GraphPoint {
   x: string | number;
@@ -17,6 +18,7 @@ interface PerformanceGraphProps {
 }
 
 export const PerformanceGraph: React.FC<PerformanceGraphProps> = ({ data }) => {
+  const reducedMotion = usePrefersReducedMotion();
   const hasData = data && data.length > 0;
 
   const trend = useMemo(() => {
@@ -51,13 +53,18 @@ export const PerformanceGraph: React.FC<PerformanceGraphProps> = ({ data }) => {
     ];
   }, [data, hasData]);
 
+  const summary = hasData
+    ? `Scores across tests: ${data.map((p) => `${p.x} ${p.y}`).join(", ")}. ${trendLabel}.`
+    : "No test scores yet.";
+
   return (
     <AnalyticsCard
       title="Performance Trend"
       subtitle={hasData ? trendLabel : "Score progression across tests"}
     >
       <div className={styles.chartContainer}>
-        <div className={!hasData ? styles.blurredChart : styles.fullChart}>
+        <p className="sr-only">{summary}</p>
+        <div className={!hasData ? styles.blurredChart : styles.fullChart} aria-hidden={hasData || undefined}>
           <ResponsiveLine
             data={chartData}
             theme={analyticsChartTheme}
@@ -128,7 +135,7 @@ export const PerformanceGraph: React.FC<PerformanceGraphProps> = ({ data }) => {
                 ))}
               </div>
             )}
-            animate={true}
+            animate={!reducedMotion}
             motionConfig="gentle"
           />
         </div>

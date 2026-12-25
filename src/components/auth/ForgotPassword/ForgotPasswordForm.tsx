@@ -3,12 +3,10 @@
 import Styles from './ForgotPasswordForm.module.css';
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { z } from 'zod';
 import { AuthInput } from '../AuthInput/AuthInput';
 import { AuthButton } from '../AuthButton/AuthButton';
 import { FormError } from '../FormError/FormError';
-import Logo from '../../../../public/images/logo.webp';
 import { forgotPasswordEmailSchema, type ForgotPasswordEmailInput } from '@/features/auth/schemas';
 import { passwordEmailVerificationRequest } from '@/features/auth/api';
 import { useRouter } from 'next/navigation';
@@ -53,10 +51,10 @@ export function ForgotPasswordForm() {
     }
 
     try {
-      console.info(`[Auth: ForgotPassword] Requesting OTP for: ${parsed.email}`);
+      console.info("[Auth: ForgotPassword] Requesting OTP");
       await passwordEmailVerificationRequest({ email: parsed.email });
 
-      console.info(`[Auth: ForgotPassword] OTP sent successfully to: ${parsed.email}`);
+      console.info("[Auth: ForgotPassword] OTP sent successfully");
       toast.success('If an account exists, a reset code has been sent to your email.');
       
       router.push(`/reset-password?email=${encodeURIComponent(parsed.email)}`);
@@ -89,7 +87,7 @@ export function ForgotPasswordForm() {
       <FormError message={error} />
 
       <form onSubmit={handleSubmit} className={Styles.forgotPasswordForm}>
-        <AuthInput id="email" name="email" type="email" label="Email address" required placeholder="Email" error={fieldErrors.email} />
+        <AuthInput id="email" name="email" type="email" label="Email address" required placeholder="Email" autoComplete="email" error={fieldErrors.email} />
 
         <AuthButton type="submit" loading={loading}>
           <div className="font-medium">Verify Email</div>

@@ -1,9 +1,8 @@
 "use client";
 
-import { questionTypeTag } from "@/utils/questionType";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { useBookmarkStore } from "@/store/useBookmarkStore";
+import { useBookmarksQuery, useRemoveBookmark } from "@/features/bookmarks/useBookmarksQuery";
 import { Loader } from "@/components/ui/loader";
 import Latex from "@/components/testPlayer/Latex/Latex";
 import { Search, BookmarkMinus, Play } from "lucide-react";
@@ -11,6 +10,7 @@ import Styles from "./bookmarks.module.css";
 
 import { RateLimitModal } from "@/components/ui/RateLimitModal/RateLimitModal";
 import { useRateLimitStore } from "@/store/useRateLimitStore";
+import { typeLabel } from "@/features/questions/normalize";
 
 // --- Dynamic Bookmark Icon SVG (Matches Chapter-wise aesthetic) ---
 function BookmarkIcon() {
@@ -35,26 +35,12 @@ const prepareForPreview = (html: string) => {
 };
 
 export default function BookmarksPage() {
-  const { bookmarks, isLoading, error, fetchBookmarks, removeBookmark } = useBookmarkStore();
+  const { data: bookmarks = [], isPending: isLoading, isError } = useBookmarksQuery();
+  const { mutate: removeBookmark } = useRemoveBookmark();
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSubjectFilter, setActiveSubjectFilter] = useState<string>("All");
 
-  const { isRateLimited } = useRateLimitStore();
-  const [showLoader, setShowLoader] = useState(false);
-
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    if (isLoading) {
-      timer = setTimeout(() => setShowLoader(true), 150);
-    } else {
-      setShowLoader(false);
-    }
-    return () => clearTimeout(timer);
-  }, [isLoading]);
-
-  useEffect(() => {
-    fetchBookmarks();
-  }, [fetchBookmarks]);
+  const isRateLimited = useRateLimitStore((s) => s.isRateLimited);
 
   const filteredBookmarks = useMemo(() => {
     return bookmarks.filter((q) => {
@@ -71,27 +57,24 @@ export default function BookmarksPage() {
   }, [bookmarks, searchQuery, activeSubjectFilter]);
 
   if (isLoading && !isRateLimited) {
-    if (!showLoader) {
-      return <main style={{ minHeight: "85vh" }} aria-hidden="true" />; // Blank for first 150ms to prevent flicker
-    }
     return (
-      <main
+      <section
         style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "85vh" }}
         aria-label="Loading bookmarks"
       >
         <Loader label="Loading your saved questions..." />
-      </main>
+      </section>
     );
   }
 
-  if (error && !isRateLimited) {
+  if (isError && !isRateLimited) {
     return (
-      <main
+      <section
         style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "85vh", color: "var(--color-error-main)" }}
         aria-label="Bookmarks error"
       >
-        <p role="alert">{error}</p>
-      </main>
+        <p role="alert">Failed to load bookmarks. Please refresh.</p>
+      </section>
     );
   }
 
@@ -177,7 +160,7 @@ export default function BookmarksPage() {
           </aside>
 
           {/* ─── RIGHT CONTENT ─────────────────────────────────────────────────── */}
-          <main className={Styles.rightContent} aria-label="Bookmarked questions list">
+          <section className={Styles.rightContent} aria-label="Bookmarked questions list">
             <div className={Styles.scrollContentWrapper}>
               <div className={Styles.listHeader}>
                 <h2 className={Styles.listTitle}>
@@ -194,7 +177,7 @@ export default function BookmarksPage() {
                 <div className={Styles.questionsList} role="list">
                   {filteredBookmarks.map((q, index) => {
                     const plainTextContent = prepareForPreview(q.content);
-                    const uiType = questionTypeTag(q.type);
+                    const uiType = typeLabel(q.type);
 
                     return (
                       <Link
@@ -252,7 +235,7 @@ export default function BookmarksPage() {
                 </div>
               )}
             </div>
-          </main>
+          </section>
         </div>
       </div>
     </>
