@@ -11,10 +11,16 @@ import { useShallow } from "zustand/react/shallow";
 import { useUserStore } from "@/store";
 import { useStreakStore } from "@/store/useStreakStore";
 
-import { useNotificationStore } from "@/store/useNotificationStore";
 import { NotificationPopup, type NotificationItem } from "@/components/popups/NotificationPopup/NotificationPopup";
 import { useStreakQuery } from "@/features/streak/useStreakQuery";
-import { useNotificationsQuery } from "@/features/notification/useNotificationsQuery";
+import {
+  listMayHaveChanged,
+  useMarkAllNotificationsRead,
+  useMarkNotificationsRead,
+  useNotificationsListQuery,
+  useUnreadCountQuery,
+} from "@/features/notification/useNotificationsQuery";
+import { flattenPages } from "@/features/notification/cache";
 import { StreakPopup } from "@/components/popups/StreakPopup/StreakPopup";
 import { DailyGoalPopup } from "@/components/popups/DailyGoalPopup/DailyGoalPopup";
 import { DISCORD_URL } from "@/config/contact";
@@ -64,23 +70,34 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
     }))
   );
 
+  // The bell. Read state lives on the server; the badge is polled
+  // (useUnreadCountQuery) and the list is only fetched once the bell opens.
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
-  const { data: rawNotifications } = useNotificationsQuery();
-  const { readIds, markAsRead } = useNotificationStore(
-    useShallow((s) => ({ readIds: s.readIds, markAsRead: s.markAsRead }))
-  );
+  const { data: unreadCount = 0 } = useUnreadCountQuery();
+  const notificationList = useNotificationsListQuery(isNotificationOpen);
+  const markRead = useMarkNotificationsRead();
+  const markAllRead = useMarkAllNotificationsRead();
   const notifications = useMemo<NotificationItem[]>(
     () =>
-      (rawNotifications ?? []).map((raw) => ({
+      flattenPages(notificationList.data).map((raw) => ({
         id: raw.id,
         subject: raw.subject,
         content: raw.content,
         createdAt: raw.created_at,
-        isRead: readIds.has(raw.id),
+        type: raw.type,
+        link: raw.link ?? null,
+        isRead: raw.isRead ?? false,
       })),
-    [rawNotifications, readIds]
+    [notificationList.data]
   );
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
+  // More unread than last time: something new arrived, so the list is out of date.
+  const lastUnread = useRef<number | null>(null);
+  useEffect(() => {
+    if (lastUnread.current !== null && unreadCount > lastUnread.current) void listMayHaveChanged();
+    lastUnread.current = unreadCount;
+  }, [unreadCount]);
+  const handleMarkAsRead = useCallback((id: string) => markRead.mutate([id]), [markRead]);
+  const handleMarkAllAsRead = useCallback(() => markAllRead.mutate(), [markAllRead]);
 
   const [canGoBack, setCanGoBack] = useState(false);
   const [canGoForward, setCanGoForward] = useState(false);
@@ -262,7 +279,14 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
           isOpen={isNotificationOpen}
           onOpenChange={setIsNotificationOpen}
           notifications={notifications}
-          onMarkAsRead={markAsRead}
+          unreadCount={unreadCount}
+          status={notificationList.isPending ? "loading" : notificationList.isError && notifications.length === 0 ? "error" : "ready"}
+          onRetry={() => void notificationList.refetch()}
+          hasMore={!!notificationList.hasNextPage}
+          loadingMore={notificationList.isFetchingNextPage}
+          onLoadMore={() => void notificationList.fetchNextPage()}
+          onMarkAsRead={handleMarkAsRead}
+          onMarkAllAsRead={handleMarkAllAsRead}
           trigger={
             <button
               id="notification-bell-btn"
@@ -273,7 +297,7 @@ const Header: React.FC<HeaderProps> = ({ isSidebarToggled, toggleSidebar }) => {
             >
               <FiBell size={16} aria-hidden="true" />
               {unreadCount > 0 && (
-                <span className={styles.unreadBadge}>{unreadCount}</span>
+                <span className={styles.unreadBadge} aria-hidden="true">{unreadCount > 99 ? "99+" : unreadCount}</span>
               )}
             </button>
           }
