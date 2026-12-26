@@ -13,19 +13,20 @@ interface Props {
 export function BottomConsentBar({ note, onConsent, customLabel = "I am ready to begin" }: Props) {
   const [isChecked, setIsChecked] = useState(false);
 
-  const handleBegin = async () => {
+  const handleBegin = () => {
     if (!isChecked) {
       toast.error("Please read and agree to the instructions.");
-      return; 
+      return;
     }
 
+    // Ask for fullscreen (it must start inside this click) but don't wait
+    // for it: some browsers never answer the request, and the test must
+    // open anyway.
     const el = document.documentElement;
-    if (el.requestFullscreen) {
-      try {
-        await el.requestFullscreen();
-      } catch (err) {
-        console.error("Fullscreen failed", err);
-      }
+    try {
+      el.requestFullscreen?.()?.catch((err) => console.warn("Fullscreen failed", err));
+    } catch (err) {
+      console.warn("Fullscreen failed", err);
     }
 
     onConsent();
