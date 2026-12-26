@@ -1,7 +1,7 @@
 // src/features/helpSupport/useHelpSupport.ts
 
 import { useCallback } from 'react';
-import { useHelpSupportStore } from '@/store/useHelpSupportStore';
+import { RATE_LIMITED_MESSAGE, useHelpSupportStore } from '@/store/useHelpSupportStore';
 import { toast } from 'sonner';
 
 export const useHelpSupport = () => {
@@ -17,7 +17,8 @@ export const useHelpSupport = () => {
     if (success) {
       toast.success(type === "Review" ? 'Review submitted successfully!' : 'Bug report submitted successfully!');
     } else {
-      toast.error('Failed to submit. Please try again.');
+      const { error: why } = useHelpSupportStore.getState();
+      toast.error(why === RATE_LIMITED_MESSAGE ? why : 'Failed to submit. Please try again.');
     }
     
     return success;

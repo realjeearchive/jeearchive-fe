@@ -2,6 +2,11 @@
 
 import { create } from 'zustand';
 import { sendEmailToSupport } from '@/features/helpSupport/api';
+import { ApiError } from '@/lib/api/client';
+
+// Each report is an email to the support inbox, so the backend allows 3 at
+// once and then one every 5 minutes.
+export const RATE_LIMITED_MESSAGE = "You've sent a few reports in a short time. Please wait a few minutes and try again.";
 
 interface HelpSupportState {
   // State
@@ -53,7 +58,9 @@ export const useHelpSupportStore = create<HelpSupportState>((set) => ({
       
       let errorMessage = 'An unexpected error occurred.';
       
-      if (error instanceof Error) {
+      if (error instanceof ApiError && error.status === 429) {
+        errorMessage = RATE_LIMITED_MESSAGE;
+      } else if (error instanceof Error) {
         errorMessage = error.message;
       } else if (error && typeof error === 'object' && 'message' in error) {
         errorMessage = String((error as Record<string, unknown>).message);

@@ -188,6 +188,7 @@ export default function HelpSupportContent() {
             value={bugDescription}
             onChange={(e) => setBugDescription(e.target.value)}
             disabled={isSubmitting}
+            maxLength={5000} // the backend's limit
             aria-label="Description"
           />
         </div>
