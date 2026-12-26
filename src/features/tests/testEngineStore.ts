@@ -96,6 +96,33 @@ export const saveToLocal = (state: TestEngineState) => {
 
 let lastTickSave = 0;
 
+// NTA rule: an answer counts only once it is saved ("Save & Next", or
+// "Mark for Review & Next" with an option picked). A pick that is never
+// saved is not sent to the server, not scored, and is dropped when the
+// student moves to another question.
+const isSavedStatus = (s: QuestionStatus) => s === "answered" || s === "answeredAndMarked";
+
+const hasPick = (q: QuestionState) =>
+  q.selectedOptionIds.length > 0 || (q.numericAnswer !== null && q.numericAnswer !== "");
+
+/** Saves the on-screen pick as the question's answer, with the given status. */
+const savePick = (q: QuestionState, status: QuestionStatus): QuestionState => {
+  const picked = hasPick(q);
+  return {
+    ...q,
+    status,
+    savedOptionIds: picked ? [...q.selectedOptionIds] : [],
+    savedNumericAnswer: picked ? q.numericAnswer : null,
+  };
+};
+
+/** Puts the on-screen pick back to the saved answer (question left unsaved). */
+const dropUnsavedPick = (q: QuestionState): QuestionState => ({
+  ...q,
+  selectedOptionIds: [...q.savedOptionIds],
+  numericAnswer: q.savedNumericAnswer,
+});
+
 const mapBackendStatusToFrontend = (
   att: BackendAttemptStatus
 ): QuestionStatus => {
@@ -137,7 +164,7 @@ const buildPayload = (state: TestEngineState, status: "IN_PROGRESS" | "COMPLETED
 
     transformedQuestions[q.questionId] = {
       questionId: q.questionId,
-      userAnswer: q.numericAnswer ? [q.numericAnswer] : q.selectedOptionIds, 
+      userAnswer: q.savedNumericAnswer ? [q.savedNumericAnswer] : q.savedOptionIds,
       markedForReview: q.status === "markedForReview" || q.status === "answeredAndMarked",
       isVisited: q.isVisited,
       timeSpent: state.questionTimeSpent[q.questionId] || 0,
@@ -214,6 +241,10 @@ function parseHierarchicalData(data: HierarchicalSessionData): { sections: TestS
 
         qTimeSpentMap[q.id] = att.timeSpent || 0;
 
+        // The server only ever holds saved answers.
+        const optionIds = (tq.kind !== 'numerical' && att.userAnswer) ? att.userAnswer : [];
+        const numeric = (tq.kind === 'numerical' && att.userAnswer) ? att.userAnswer[0] : null;
+
         qMap[q.id] = {
           questionId: q.id,
           globalQuestionNumber: tq.globalQuestionNumber,
@@ -222,8 +253,10 @@ function parseHierarchicalData(data: HierarchicalSessionData): { sections: TestS
           isVisited: att.isVisited || false,
           timeSpentSeconds: att.timeSpent || 0, // Keeping for backwards compat temporarily
           isBookmarked: false,
-          selectedOptionIds: (tq.kind !== 'numerical' && att.userAnswer) ? att.userAnswer : [],
-          numericAnswer: (tq.kind === 'numerical' && att.userAnswer) ? att.userAnswer[0] : null
+          selectedOptionIds: optionIds,
+          numericAnswer: numeric,
+          savedOptionIds: [...optionIds],
+          savedNumericAnswer: numeric,
         };
         return tq;
       });
@@ -316,9 +349,17 @@ export const useTestEngineStore = create<TestEngineState>()(
               
               // 1. Merge Questions
               Object.keys(localProgress.questionsById).forEach(qid => {
-                if (qMap[qid]) {
-                  qMap[qid] = { ...qMap[qid], ...localProgress.questionsById[qid] };
+                if (!qMap[qid]) return;
+                const local = localProgress.questionsById[qid] as Partial<QuestionState>;
+                const merged = { ...qMap[qid], ...local } as QuestionState;
+                if (local.savedOptionIds === undefined) {
+                  // Written by an older version that kept no saved answer:
+                  // the status says whether the pick on screen was saved.
+                  const saved = isSavedStatus(merged.status);
+                  merged.savedOptionIds = saved ? [...merged.selectedOptionIds] : [];
+                  merged.savedNumericAnswer = saved ? merged.numericAnswer : null;
                 }
+                qMap[qid] = merged;
               });
 
               // 2. Merge Time Spent
@@ -341,6 +382,11 @@ export const useTestEngineStore = create<TestEngineState>()(
           console.warn("[TestEngine] Failed to parse local progress", e);
         }
       }
+
+      // Only the question on screen can have an unsaved pick.
+      Object.keys(qMap).forEach(qid => {
+        if (qid !== initialQ) qMap[qid] = dropUnsavedPick(qMap[qid]);
+      });
 
       if (initialQ && qMap[initialQ]?.status === "notVisited") {
           qMap[initialQ] = { ...qMap[initialQ], status: "notAnswered" as QuestionStatus, isVisited: true };
@@ -416,7 +462,13 @@ export const useTestEngineStore = create<TestEngineState>()(
       set((state): Partial<TestEngineState> => {
         const newQs = { ...state.questionsById };
         const newChanges = new Set(state.changedQuestionIds);
-        
+
+        // Leaving a question without saving drops its unsaved pick.
+        const leaving = state.activeQuestionId;
+        if (leaving && leaving !== questionId && newQs[leaving]) {
+          newQs[leaving] = dropUnsavedPick(newQs[leaving]);
+        }
+
         if (newQs[questionId].status === "notVisited") {
           newQs[questionId] = { ...newQs[questionId], status: "notAnswered" as QuestionStatus, isVisited: true };
           newChanges.add(questionId);
@@ -446,9 +498,10 @@ export const useTestEngineStore = create<TestEngineState>()(
         else if (qDef?.kind === "multi") newIds = newIds.includes(value) ? newIds.filter(id => id !== value) : [...newIds, value];
         else newIds = [value];
 
-        const nextState = { 
+        // Only the on-screen pick changes; nothing to send to the server
+        // until it is saved.
+        const nextState = {
           questionsById: { ...state.questionsById, [questionId]: { ...prev, selectedOptionIds: newIds, numericAnswer: newNum } },
-          changedQuestionIds: new Set(state.changedQuestionIds).add(questionId)
         };
         saveToLocal({ ...state, ...nextState } as TestEngineState);
         return nextState;
@@ -472,15 +525,16 @@ export const useTestEngineStore = create<TestEngineState>()(
       const { activeQuestionId, questionsById } = get();
       if (!activeQuestionId) return;
       const q = questionsById[activeQuestionId];
-      const hasAns = q.selectedOptionIds.length > 0 || (q.numericAnswer !== null && q.numericAnswer !== "");
-      
-      set((state): Partial<TestEngineState> => ({
-        questionsById: { 
-            ...state.questionsById, 
-            [activeQuestionId]: { ...q, status: (hasAns ? "answered" : "notAnswered") as QuestionStatus } 
-        },
-        changedQuestionIds: new Set(state.changedQuestionIds).add(activeQuestionId)
-      }));
+      const status: QuestionStatus = hasPick(q) ? "answered" : "notAnswered";
+
+      set((state): Partial<TestEngineState> => {
+        const nextState = {
+          questionsById: { ...state.questionsById, [activeQuestionId]: savePick(q, status) },
+          changedQuestionIds: new Set(state.changedQuestionIds).add(activeQuestionId)
+        };
+        saveToLocal({ ...state, ...nextState } as TestEngineState);
+        return nextState;
+      });
       moveToNextQuestion(get, set);
     },
 
@@ -488,15 +542,15 @@ export const useTestEngineStore = create<TestEngineState>()(
       const { activeQuestionId, questionsById } = get();
       if (!activeQuestionId) return;
       const q = questionsById[activeQuestionId];
-      const hasAns = q.selectedOptionIds.length > 0 || (q.numericAnswer !== null && q.numericAnswer !== "");
-      
-      const newStatus: QuestionStatus = hasAns ? ("answeredAndMarked" as QuestionStatus) : ("markedForReview" as QuestionStatus);
+      // With an option picked this saves it too ("answered and marked",
+      // which NTA evaluates); with none it only marks the question.
+      const newStatus: QuestionStatus = hasPick(q) ? "answeredAndMarked" : "markedForReview";
 
       set((state): Partial<TestEngineState> => {
-        const nextState = { 
-          questionsById: { 
-            ...state.questionsById, 
-            [activeQuestionId]: { ...state.questionsById[activeQuestionId], status: newStatus } 
+        const nextState = {
+          questionsById: {
+            ...state.questionsById,
+            [activeQuestionId]: savePick(state.questionsById[activeQuestionId], newStatus)
           },
           changedQuestionIds: new Set(state.changedQuestionIds).add(activeQuestionId)
         };
@@ -516,9 +570,11 @@ export const useTestEngineStore = create<TestEngineState>()(
             ...state.questionsById, 
             [activeQuestionId]: { 
               ...state.questionsById[activeQuestionId], 
-              selectedOptionIds: [], 
-              numericAnswer: null, 
-              status: "notAnswered" as QuestionStatus 
+              selectedOptionIds: [],
+              numericAnswer: null,
+              savedOptionIds: [],
+              savedNumericAnswer: null,
+              status: "notAnswered" as QuestionStatus
             } 
           },
           changedQuestionIds: new Set(state.changedQuestionIds).add(activeQuestionId)

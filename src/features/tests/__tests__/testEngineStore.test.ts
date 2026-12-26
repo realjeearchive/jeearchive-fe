@@ -155,7 +155,7 @@ describe("syncWithServer / buildPayload", () => {
   });
 
   it("sends only changed questions plus the active question on auto-sync", async () => {
-    useTestEngineStore.getState().selectOption("q2", "A");
+    useTestEngineStore.getState().toggleBookmark("q2");
     await useTestEngineStore.getState().syncWithServer();
 
     expect(updateTestSession).toHaveBeenCalledTimes(1);
@@ -170,7 +170,7 @@ describe("syncWithServer / buildPayload", () => {
     // Current behaviour: `activeQuestionId` is unconditionally added to the
     // sync set, so idsToSync is never empty while a question is active -
     // buildPayload only returns null when there is truly nothing to send.
-    useTestEngineStore.getState().selectOption("q2", "A");
+    useTestEngineStore.getState().toggleBookmark("q2");
     await useTestEngineStore.getState().syncWithServer();
     vi.clearAllMocks();
 
@@ -354,6 +354,31 @@ describe("initFromBackendSession restoring local progress", () => {
     expect(state.timeLeftSeconds).toBe(9000);
     expect(state.activeQuestionId).toBe("q2");
     expect(state.questionsById["q1"].status).toBe("answered");
+    // Saved by an older version without a saved-answer field: an "answered"
+    // status means the pick was saved.
+    expect(state.questionsById["q1"].savedOptionIds).toEqual(["A"]);
+  });
+
+  it("drops an old-format unsaved pick on a question that isn't on screen", () => {
+    localStorage.setItem(
+      "test_progress_test-1",
+      JSON.stringify({
+        testId: "test-1",
+        questionsById: { q1: { status: "notAnswered", isVisited: true, selectedOptionIds: ["C"], numericAnswer: null } },
+        sectionTimeSpent: {},
+        questionTimeSpent: {},
+        timeLeftSeconds: 9000,
+        activeQuestionId: "q2",
+        activeSectionId: "sec-0",
+        timestamp: Date.now(),
+        createdAt: null,
+      })
+    );
+
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+    const q1 = useTestEngineStore.getState().questionsById["q1"];
+    expect(q1.selectedOptionIds).toEqual([]);
+    expect(q1.savedOptionIds).toEqual([]);
   });
 
   it("ignores local progress that isn't actually newer", () => {
@@ -402,11 +427,11 @@ describe("in-flight sync safety", () => {
       () => new Promise<void>((resolve) => { resolveSync = resolve; })
     );
 
-    useTestEngineStore.getState().selectOption("q1", "A");
+    useTestEngineStore.getState().toggleBookmark("q1");
     const syncPromise = useTestEngineStore.getState().syncWithServer();
 
     // A new edit arrives while the first sync is still in flight.
-    useTestEngineStore.getState().selectOption("q2", "B");
+    useTestEngineStore.getState().toggleBookmark("q2");
 
     resolveSync();
     await syncPromise;
@@ -420,10 +445,10 @@ describe("in-flight sync safety", () => {
       () => new Promise<void>((_, reject) => { rejectSync = reject; })
     );
 
-    useTestEngineStore.getState().selectOption("q1", "A");
+    useTestEngineStore.getState().toggleBookmark("q1");
     const syncPromise = useTestEngineStore.getState().syncWithServer();
 
-    useTestEngineStore.getState().selectOption("q2", "B");
+    useTestEngineStore.getState().toggleBookmark("q2");
 
     rejectSync(new Error("network down"));
     await syncPromise;
@@ -431,5 +456,99 @@ describe("in-flight sync safety", () => {
     const changed = useTestEngineStore.getState().changedQuestionIds;
     expect(changed.has("q1")).toBe(true);
     expect(changed.has("q2")).toBe(true);
+  });
+});
+
+describe("only saved answers count (NTA rule)", () => {
+  beforeEach(() => {
+    useTestEngineStore.getState().initFromBackendSession(FAKE_SESSION);
+  });
+
+  const lastPayload = (fn: unknown) => {
+    const calls = (fn as ReturnType<typeof vi.fn>).mock.calls;
+    return calls[calls.length - 1][0];
+  };
+
+  it("does not send a pick until it is saved", async () => {
+    useTestEngineStore.getState().selectOption("q1", "A");
+    await useTestEngineStore.getState().syncWithServer();
+    expect(lastPayload(updateTestSession).questionsById.q1.userAnswer).toEqual([]);
+
+    useTestEngineStore.getState().saveAndNext();
+    await useTestEngineStore.getState().syncWithServer();
+    expect(lastPayload(updateTestSession).questionsById.q1.userAnswer).toEqual(["A"]);
+  });
+
+  it("drops an unsaved pick when the student moves to another question", () => {
+    useTestEngineStore.getState().selectOption("q1", "B");
+    useTestEngineStore.getState().jumpToQuestion("q2");
+    const q1 = useTestEngineStore.getState().questionsById["q1"];
+    expect(q1.selectedOptionIds).toEqual([]);
+    expect(q1.status).toBe("notAnswered");
+  });
+
+  it("goes back to the saved answer when a changed pick is left unsaved", () => {
+    const s = useTestEngineStore.getState;
+    s().selectOption("q1", "A");
+    s().saveAndNext();
+    s().jumpToQuestion("q1");
+    s().selectOption("q1", "B");
+    s().setActiveSectionId(s().sections[1].id);
+    const q1 = s().questionsById["q1"];
+    expect(q1.selectedOptionIds).toEqual(["A"]);
+    expect(q1.status).toBe("answered");
+  });
+
+  it("submits saved answers only, not the pick on screen", async () => {
+    const s = useTestEngineStore.getState;
+    s().selectOption("q1", "A");
+    s().saveAndNext(); // q1 saved, now on q2
+    s().selectOption("q2", "B"); // never saved
+    await s().submitTest();
+    const qs = lastPayload(submitTestSession).questionsById;
+    expect(qs.q1.userAnswer).toEqual(["A"]);
+    expect(qs.q2.userAnswer).toEqual([]);
+  });
+
+  it("Mark for Review & Next with a pick saves it as answered and marked", async () => {
+    const s = useTestEngineStore.getState;
+    s().selectOption("q1", "C");
+    s().markForReview();
+    await s().submitTest();
+    const q1 = lastPayload(submitTestSession).questionsById.q1;
+    expect(q1.userAnswer).toEqual(["C"]);
+    expect(q1.markedForReview).toBe(true);
+  });
+
+  it("saves a numerical answer with Save & Next", async () => {
+    const s = useTestEngineStore.getState;
+    s().jumpToQuestion("q3");
+    s().selectOption("q3", "42");
+    s().saveAndNext();
+    await s().submitTest();
+    expect(lastPayload(submitTestSession).questionsById.q3.userAnswer).toEqual(["42"]);
+  });
+
+  it("Clear Response also clears the saved answer", async () => {
+    const s = useTestEngineStore.getState;
+    s().selectOption("q1", "A");
+    s().saveAndNext();
+    s().jumpToQuestion("q1");
+    s().clearResponse();
+    await s().submitTest();
+    expect(lastPayload(submitTestSession).questionsById.q1.userAnswer).toEqual([]);
+  });
+
+  it("treats answers loaded from the server as saved", async () => {
+    const withAnswer = structuredClone(FAKE_SESSION);
+    (withAnswer.Physics as Record<string, Array<Record<string, unknown>>>).SingleCorrect[1].attemptStatus = {
+      userAnswer: ["D"], isVisited: true, markedForReview: false, timeSpent: 12, status: "ANSWERED",
+    };
+    useTestEngineStore.setState(initialState, true);
+    useTestEngineStore.getState().initFromBackendSession(withAnswer);
+    const s = useTestEngineStore.getState;
+    expect(s().questionsById["q2"].status).toBe("answered");
+    await s().submitTest();
+    expect(lastPayload(submitTestSession).questionsById.q2.userAnswer).toEqual(["D"]);
   });
 });
