@@ -107,6 +107,60 @@
   color: var(--text-secondary);
 }
 
+/* Error screen (the markup used these names, but they were never defined,
+   so its two buttons rendered unstyled and touching) */
+.errorIcon {
+  color: var(--color-error-main);
+}
+
+.errorTitle {
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.errorBackButton,
+.errorRefreshButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--shape-radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.errorBackButton {
+  background-color: var(--color-brand-primary);
+  color: #000;
+  border: none;
+}
+
+.errorBackButton:hover {
+  opacity: 0.9;
+}
+
+.errorRefreshButton {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.errorRefreshButton:hover {
+  color: var(--text-primary);
+  background-color: var(--glass-bg-hover);
+}
+
 /* Back Button */
 .backButton {
   padding: var(--space-sm) var(--space-md);
