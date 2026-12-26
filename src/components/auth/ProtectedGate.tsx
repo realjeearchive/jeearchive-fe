@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { useUserStore } from "@/store/userStore";
 import { BrandSplashScreen } from "@/components/ui/BrandSplashScreen/BrandSplashScreen";
+import { ServerUnreachable } from "@/components/auth/ServerUnreachable";
 import { evictOld } from "@/lib/cache";
 
 const SEVEN_DAYS_MS = 7 * 864e5;
@@ -30,6 +31,8 @@ export function ProtectedGate({ children, allowIncompleteOnboarding = false }: {
   const initialized = useAuthStore((s) => s.initialized);
   const initFromRefresh = useAuthStore((s) => s.initFromRefresh);
   const hasLoggedOut = useAuthStore((s) => s.hasLoggedOut);
+  const serverUnreachable = useAuthStore((s) => s.serverUnreachable);
+  const retryRefresh = useAuthStore((s) => s.retryRefresh);
   const stageNumber = useUserStore((s) => s.stageNumber);
   const syncStageNumber = useUserStore((s) => s.syncStageNumber);
   const profile = useUserStore((s) => s.profile);
@@ -48,6 +51,9 @@ export function ProtectedGate({ children, allowIncompleteOnboarding = false }: {
     if (!initialized) return;
     const here = pathname + (typeof window !== "undefined" ? window.location.search : "");
     if (!accessToken) {
+      // The server didn't answer: the student may well still be logged in,
+      // so show the retry screen (below) instead of the login page.
+      if (serverUnreachable && !hasLoggedOut) return;
       // After a deliberate logout, the next login should start at the
       // dashboard, not bounce back to the page the user logged out from.
       router.replace(hasLoggedOut ? "/login" : `/login?redirectTo=${encodeURIComponent(here)}`);
@@ -56,7 +62,7 @@ export function ProtectedGate({ children, allowIncompleteOnboarding = false }: {
     if (stageNumber === null) { if (!stageRequested.current) { stageRequested.current = true; void syncStageNumber(); } return; }
     if (stageNumber < 4 && !allowIncompleteOnboarding) { router.replace(`/onboarding?redirectTo=${encodeURIComponent(here)}`); return; }
     if (stageNumber >= 4 && !profile) void fetchProfile();
-  }, [initialized, accessToken, hasLoggedOut, stageNumber, pathname, router, syncStageNumber, profile, fetchProfile, allowIncompleteOnboarding]);
+  }, [initialized, accessToken, hasLoggedOut, serverUnreachable, stageNumber, pathname, router, syncStageNumber, profile, fetchProfile, allowIncompleteOnboarding]);
 
   const ready = initialized && !!accessToken && stageNumber !== null && (allowIncompleteOnboarding || stageNumber >= 4);
 
@@ -66,6 +72,11 @@ export function ProtectedGate({ children, allowIncompleteOnboarding = false }: {
     void evictOld(["test_session_"]);
     evictStaleLocalProgress();
   }, [ready]);
+
+  if (initialized && !accessToken && serverUnreachable && !hasLoggedOut) {
+    const here = pathname + (typeof window !== "undefined" ? window.location.search : "");
+    return <ServerUnreachable onRetry={retryRefresh} loginHref={`/login?redirectTo=${encodeURIComponent(here)}`} />;
+  }
 
   return ready ? <>{children}</> : <BrandSplashScreen />;
 }

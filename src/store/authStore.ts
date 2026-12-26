@@ -13,8 +13,12 @@ interface AuthState {
   isLoading: boolean;
   initialized: boolean;
   hasLoggedOut: boolean;
+  /** The last session check failed because the server didn't answer (not a 401/403). */
+  serverUnreachable: boolean;
   setAccessToken: (token: string | null) => void;
   initFromRefresh: () => Promise<void>;
+  /** Checks the session again after a serverUnreachable failure. */
+  retryRefresh: () => Promise<void>;
   /** Deliberate logout: ends the session and clears all of this user's data. */
   logout: () => void;
   /** The server ended the session (refresh got 401/403): log out, keep data. */
@@ -44,6 +48,7 @@ export const useAuthStore = create<AuthState>()(
     isLoading: false,
     initialized: false,
     hasLoggedOut: false,
+    serverUnreachable: false,
 
     setAccessToken: (token) => {
       set({ accessToken: token });
@@ -90,6 +95,7 @@ export const useAuthStore = create<AuthState>()(
           try {
             const data = await refreshTokenRequest();
             if (data?.accessToken) get().setAccessToken(data.accessToken);
+            set({ serverUnreachable: false });
             break;
           } catch (err) {
             if (isSessionGone(err) || attempt >= delays.length) throw err;
@@ -99,11 +105,20 @@ export const useAuthStore = create<AuthState>()(
       } catch (err) {
         // Mark as initialized so we don't loop. Only a 401/403 clears the
         // session hint; after a temporary failure a reload can still work.
-        set({ accessToken: null });
-        if (isSessionGone(err)) setSessionHint(false);
+        // ProtectedGate shows a retry screen for serverUnreachable instead
+        // of sending a still-logged-in student to /login.
+        const gone = isSessionGone(err);
+        set({ accessToken: null, serverUnreachable: !gone });
+        if (gone) setSessionHint(false);
       } finally {
         set({ initialized: true, isLoading: false });
       }
+    },
+
+    retryRefresh: async () => {
+      if (get().accessToken) return;
+      set({ initialized: false });
+      await get().initFromRefresh();
     },
 
     logout: () => {
@@ -112,6 +127,7 @@ export const useAuthStore = create<AuthState>()(
         accessToken: null,
         initialized: true,
         hasLoggedOut: true,
+        serverUnreachable: false,
       });
       setSessionHint(false);
       void import("@/lib/clearUserData").then((m) => m.clearUserData());
@@ -122,7 +138,7 @@ export const useAuthStore = create<AuthState>()(
       // /login?redirectTo=<this page>, and local data (e.g. unsynced test
       // answers) stays. If a different account logs in next,
       // setAccessToken() sees the new user id and clears everything.
-      set({ accessToken: null, initialized: true });
+      set({ accessToken: null, initialized: true, serverUnreachable: false });
       setSessionHint(false);
     },
   }))

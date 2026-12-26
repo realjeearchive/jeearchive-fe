@@ -17,7 +17,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   refreshTokenRequest.mockReset();
   clearUserData.mockReset();
-  useAuthStore.setState({ accessToken: null, initialized: false, hasLoggedOut: false, isLoading: false });
+  useAuthStore.setState({ accessToken: null, initialized: false, hasLoggedOut: false, isLoading: false, serverUnreachable: false });
   document.cookie = "ja_session=1; Path=/";
 });
 
@@ -82,5 +82,42 @@ describe("expireSession vs logout", () => {
     await vi.waitFor(() => expect(clearUserData).toHaveBeenCalled());
 
     expect(useAuthStore.getState().hasLoggedOut).toBe(true);
+  });
+});
+
+describe("server unreachable", () => {
+  it("flags a temporary failure as serverUnreachable, not a logout", async () => {
+    refreshTokenRequest.mockRejectedValue(new TypeError("Failed to fetch"));
+    const done = useAuthStore.getState().initFromRefresh();
+    await vi.runAllTimersAsync();
+    await done;
+
+    const s = useAuthStore.getState();
+    expect(s.initialized).toBe(true);
+    expect(s.accessToken).toBeNull();
+    expect(s.serverUnreachable).toBe(true);
+  });
+
+  it("does not flag a 401 as serverUnreachable", async () => {
+    refreshTokenRequest.mockRejectedValue(new ApiError("gone", 401));
+    await useAuthStore.getState().initFromRefresh();
+    expect(useAuthStore.getState().serverUnreachable).toBe(false);
+  });
+
+  it("retryRefresh checks again and clears the flag once the server answers", async () => {
+    refreshTokenRequest.mockRejectedValue(new TypeError("Failed to fetch"));
+    const first = useAuthStore.getState().initFromRefresh();
+    await vi.runAllTimersAsync();
+    await first;
+    expect(useAuthStore.getState().serverUnreachable).toBe(true);
+
+    refreshTokenRequest.mockReset();
+    refreshTokenRequest.mockResolvedValueOnce({ accessToken: token });
+    await useAuthStore.getState().retryRefresh();
+
+    const s = useAuthStore.getState();
+    expect(s.accessToken).toBe(token);
+    expect(s.serverUnreachable).toBe(false);
+    expect(s.initialized).toBe(true);
   });
 });
