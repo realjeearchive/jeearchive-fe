@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { queryClient } from "@/lib/queryClient";
 import { markStaleAfterPracticeAnswer, markStaleAfterTestSubmit } from "@/lib/staleAfterSubmit";
+import { refetchWhileScoring } from "@/lib/scoringRefetch";
 import { STREAK_QUERY_KEY } from "@/features/streak/useStreakQuery";
 import { DASHBOARD_QUERY_KEY } from "@/features/dashboard/useDashboardQuery";
 import { ANALYTICS_QUERY_KEY } from "@/features/analytics/useAnalyticsQuery";
@@ -52,5 +53,15 @@ describe("markStaleAfterTestSubmit", () => {
     expect(isStale(ANALYTICS_QUERY_KEY)).toBe(true);
     expect(isStale(paperAttemptsQueryKey("JEE_MAIN", "2025"))).toBe(true);
     expect(isStale(STREAK_QUERY_KEY)).toBe(true);
+  });
+
+  it("marks the dashboard stale and starts the scoring refetch window", async () => {
+    sessionStorage.clear();
+    queryClient.setQueryData(DASHBOARD_QUERY_KEY, { x: 0 });
+    markStaleAfterTestSubmit();
+    await Promise.resolve();
+
+    expect(isStale(DASHBOARD_QUERY_KEY)).toBe(true);
+    expect(refetchWhileScoring()).not.toBe(false);
   });
 });

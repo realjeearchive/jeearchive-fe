@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { fetchDashboardData } from "./api";
+import { refetchWhileScoring } from "@/lib/scoringRefetch";
 import type { DashboardDataPayload } from "@/store/useDashboardStore";
 
 export const DASHBOARD_QUERY_KEY = ["dashboard"] as const;
@@ -13,6 +14,8 @@ export function useDashboardQuery() {
       const res = await fetchDashboardData();
       return res.data;
     },
+    // A just-submitted test appears once the worker has scored it.
+    refetchInterval: () => refetchWhileScoring(),
   });
 }
 

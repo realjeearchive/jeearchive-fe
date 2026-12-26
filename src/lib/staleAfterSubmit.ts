@@ -5,6 +5,7 @@ import { STREAK_QUERY_KEY } from "@/features/streak/useStreakQuery";
 import { PAPER_ATTEMPTS_QUERY_KEY } from "@/features/tests/usePaperAttemptsQuery";
 import { BOOKMARKS_QUERY_KEY } from "@/features/bookmarks/useBookmarksQuery";
 import type { StreakData } from "@/features/streak/api";
+import { noteTestSubmitted } from "@/lib/scoringRefetch";
 
 // These only mark caches stale (refetchType "none"), so nothing is refetched
 // right now; each screen refetches the next time it mounts. That keeps a
@@ -32,8 +33,14 @@ export function markStaleAfterBookmarkChange() {
   void queryClient.invalidateQueries({ queryKey: ["chapter"], refetchType: "none" });
 }
 
-/** After a full test is submitted (the dashboard is refreshed separately). */
+/**
+ * After a full test is submitted. The scores are computed by a worker a few
+ * seconds later, so the dashboard and analytics also keep refetching for a
+ * minute (see scoringRefetch.ts) instead of caching pre-scoring numbers.
+ */
 export function markStaleAfterTestSubmit() {
+  noteTestSubmitted();
+  void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY, refetchType: "none" });
   void queryClient.invalidateQueries({ queryKey: ANALYTICS_QUERY_KEY, refetchType: "none" });
   void queryClient.invalidateQueries({ queryKey: PAPER_ATTEMPTS_QUERY_KEY, refetchType: "none" });
   void queryClient.invalidateQueries({ queryKey: STREAK_QUERY_KEY, refetchType: "none" });

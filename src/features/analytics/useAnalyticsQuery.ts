@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { fetchAnalyticsData } from "./api";
+import { refetchWhileScoring } from "@/lib/scoringRefetch";
 import type { AnalyticsDataPayload } from "@/store/useAnalyticsStore";
 
 export const ANALYTICS_QUERY_KEY = ["analytics"] as const;
@@ -13,6 +14,8 @@ export function useAnalyticsQuery() {
       const res = await fetchAnalyticsData();
       return res.data;
     },
+    // A just-submitted test appears once the worker has scored it.
+    refetchInterval: () => refetchWhileScoring(),
   });
 }
 

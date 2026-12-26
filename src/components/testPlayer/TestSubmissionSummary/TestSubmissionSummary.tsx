@@ -2,10 +2,7 @@
 
 import { useTestEngineStore } from "@/features/tests/testEngineStore";
 import { useShallow } from "zustand/react/shallow";
-import { queryClient } from "@/lib/queryClient";
 import { markStaleAfterTestSubmit } from "@/lib/staleAfterSubmit";
-import { DASHBOARD_QUERY_KEY } from "@/features/dashboard/useDashboardQuery";
-import { fetchDashboardData } from "@/features/dashboard/api";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import styles from "./TestSubmissionSummary.module.css";
@@ -58,20 +55,9 @@ export function TestSubmissionSummary() {
 
     try {
       await submitTest();
+      // No dashboard fetch here: the test isn't scored yet, so it would
+      // only cache zeros. The dashboard refetches until the score is in.
       markStaleAfterTestSubmit();
-
-      try {
-        const dashboardResponse = await fetchDashboardData();
-        if (dashboardResponse.success && dashboardResponse.data) {
-          queryClient.setQueryData(DASHBOARD_QUERY_KEY, dashboardResponse.data);
-        }
-      } catch (dashboardError) {
-        console.error(
-          "[TestPlayer: Submit] Failed to refresh dashboard data",
-          dashboardError
-        );
-      }
-
       router.push("/dashboard");
     } catch (error) {
       console.error(
