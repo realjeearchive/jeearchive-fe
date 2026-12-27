@@ -8,6 +8,7 @@ import {
   ExamTypeUI,
 } from "@/components/analytics/AnalyticsHeader/AnalyticsHeader";
 import { formatDate } from "@/lib/formatDate";
+import { examDisplayName, paperTitle } from "@/lib/paperTitle";
 
 export interface RecentTestUI {
   id: string;
@@ -260,25 +261,8 @@ export const transformAnalyticsData = (
       const fullTestDetail = data[examKey]?.allTests?.find(
         (at) => at.id === t.testId,
       );
-      const paperMeta = fullTestDetail?.paperMeta;
-
-      const examRawName = t.examName || "JEE_MAIN";
-      const formattedExamName =
-        examRawName === "JEE_MAIN"
-          ? "JEE Main"
-          : examRawName === "JEE_ADVANCED"
-            ? "JEE Advanced"
-            : examRawName.replace("_", " ");
-
-      const year = paperMeta?.year || "";
-      const month = paperMeta?.month || "";
-      const shift = paperMeta?.shift ? `(${paperMeta.shift})` : "";
-
-      let title = [formattedExamName, year, month, shift]
-        .filter(Boolean)
-        .join(" ")
-        .trim();
-      if (!year && !month) title = `${formattedExamName} Mock Test`;
+      const examName = examDisplayName(t.examName || "JEE_MAIN");
+      const title = paperTitle(examName, fullTestDetail?.paperMeta) ?? `${examName} Mock Test`;
 
       return {
         id: t.testId,

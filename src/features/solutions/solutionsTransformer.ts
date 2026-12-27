@@ -1,5 +1,6 @@
 import { SolutionDataPayload, SolutionQuestion, SubjectGroup } from "./solutionsApi";
 import { negativeMarkSize } from "@/utils/marks";
+import { examDisplayName, paperTitle } from "@/lib/paperTitle";
 import { chapterTitle } from "@/features/chapterWise/utils";
 import { practiceSection, buildOptions, firstImage, allImages } from "@/features/questions/normalize";
 
@@ -68,19 +69,9 @@ export const transformSolutionData = (data: SolutionDataPayload | null): Transfo
   const paper = data.paper;
   if (!paper) return null;
   
-  // 1. Build the beautiful Test Title
-  const examRawName = paper.exam?.name || "Mock";
-  let formattedExamName = examRawName.replace("_", " ");
-  if (examRawName === "JEE_MAIN") formattedExamName = "JEE Main";
-  if (examRawName === "JEE_ADVANCED") formattedExamName = "JEE Advanced";
-
-  const testTitle = [
-    formattedExamName, 
-    paper.year, 
-    paper.date, 
-    paper.month, 
-    paper.shift ? `(${paper.shift})` : ""
-  ].filter(Boolean).join(" ").trim() || "Mock Test";
+  // 1. Test title, same as the dashboard and analytics
+  const examName = examDisplayName(paper.exam?.name || "Mock");
+  const testTitle = paperTitle(examName, paper) ?? `${examName} Test`;
 
   const questions: TransformedQuestion[] = [];
   const subjects: Subject[] = ["Physics", "Chemistry", "Mathematics"];

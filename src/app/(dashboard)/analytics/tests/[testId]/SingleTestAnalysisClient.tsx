@@ -16,6 +16,7 @@ import { findTestById } from "@/store/useAnalyticsStore";
 import { useAnalyticsQuery } from "@/features/analytics/useAnalyticsQuery";
 import { useSingleTestQuery } from "@/features/analytics/useSingleTestQuery";
 import { formatDate } from "@/lib/formatDate";
+import { examDisplayName, paperTitle } from "@/lib/paperTitle";
 
 interface SingleTestAnalysisClientProps {
   testId: string;
@@ -97,22 +98,8 @@ function SingleTestAnalysisInner({ testId }: SingleTestAnalysisClientProps) {
   const testContext = findTestById(rawAnalytics ?? null, testId);
   const formattedDate = formatDate(testContext ? testContext.created_at : new Date());
 
-  const paperMeta = testContext?.paperMeta;
-  const examRawName = testContext?.exam || "JEE_MAIN";
-
-  let formattedExamName = examRawName.replace("_", " ");
-  if (examRawName === "JEE_MAIN") formattedExamName = "JEE Main";
-  if (examRawName === "JEE_ADVANCED") formattedExamName = "JEE Advanced";
-
-  const year = paperMeta?.year || "";
-  const month = paperMeta?.month || "";
-  const shift = paperMeta?.shift ? `(${paperMeta.shift})` : "";
-
-  let testName = [formattedExamName, year, month, shift].filter(Boolean).join(" ").trim();
-
-  if (!year && !month) {
-    testName = `${formattedExamName} Mock Test`;
-  }
+  const examName = examDisplayName(testContext?.exam || "JEE_MAIN");
+  const testName = paperTitle(examName, testContext?.paperMeta) ?? `${examName} Mock Test`;
 
   return (
     <>

@@ -42,7 +42,7 @@ const makePayload = (overrides: Partial<TestReport> = {}): AnalyticsDataPayload 
       Chemistry: [],
     },
     allTests: [
-      { id: "t1", created_at: "2026-01-02T00:00:00Z", source: "mock", exam: "JEE_MAIN", paperMeta: { year: 2025, month: "Jan", shift: "Shift 1" } as never, math: {} as never, physics: {} as never, chemistry: {} as never, overAllAnalytics: {} as never, questionWise: {}, totalDuration: 180 },
+      { id: "t1", created_at: "2026-01-02T00:00:00Z", source: "mock", exam: "JEE_MAIN", paperMeta: { year: 2025, date: "24", month: "Jan", shift: "Shift 1" } as never, math: {} as never, physics: {} as never, chemistry: {} as never, overAllAnalytics: {} as never, questionWise: {}, totalDuration: 180 },
     ],
   },
   jeeMain: { practiceAnalytics: {} as never, testReports: { last3: null, last5: null, all: null } as never, weakChapters: { Mathematics: [], Physics: [], Chemistry: [] }, allTests: [] },
@@ -123,7 +123,7 @@ describe("transformAnalyticsData", () => {
     const result = transformAnalyticsData(payload, "Last 5 Tests", "Overall");
     const t1 = result?.recentTests.find((t) => t.id === "t1");
     const t2 = result?.recentTests.find((t) => t.id === "t2");
-    expect(t1?.title).toBe("JEE Main 2025 Jan (Shift 1)");
+    expect(t1?.title).toBe("JEE Main 2025 24 Jan (Shift 1)");
     expect(t2?.title).toBe("JEE Main Mock Test");
   });
 });

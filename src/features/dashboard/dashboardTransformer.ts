@@ -3,6 +3,7 @@ import { FiAward, FiClock, FiTarget, FiCheckSquare, FiActivity, FiCrosshair } fr
 import { DashboardDataPayload, DashboardTestAttempt, SubjectPractice, QuestionTypeStat } from '@/store/useDashboardStore';
 import { ExamFilter } from '@/components/dashboard/DashboardHeader/DashboardHeader';
 import { formatDate } from '@/lib/formatDate';
+import { examDisplayName, paperTitle } from '@/lib/paperTitle';
 import { PYQ_SUBJECT_TOTALS } from '@/config/pyq';
 
 const getSubjectName = (id: string, index: number): string => {
@@ -168,19 +169,8 @@ export const transformDashboardData = (data: DashboardDataPayload | null, examFi
   const recentTestItems = last5Tests.map((test) => {
     const formattedDate = formatDate(test.createdAt);
     const pd = test.paperDetails;
-    const examRawName = pd?.exam?.name || "Mock";
-
-    let formattedExamName = examRawName.replace("_", " ");
-    if (examRawName === "JEE_MAIN") formattedExamName = "JEE Main";
-    if (examRawName === "JEE_ADVANCED") formattedExamName = "JEE Advanced";
-
-    const year = pd?.year || "";
-    const date = pd?.date || "";
-    const month = pd?.month || "";
-    const shift = pd?.shift ? `(${pd.shift.replace("_", " ")})` : "";
-
-    let title = [formattedExamName, year, date, month, shift].filter(Boolean).join(" ").trim();
-    if (!year && !date && !month) title = `${formattedExamName} Test`;
+    const examName = examDisplayName(pd?.exam?.name || "Mock");
+    const title = paperTitle(examName, pd) ?? `${examName} Test`;
 
     return {
       id: test.testId,
