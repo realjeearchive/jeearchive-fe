@@ -16,6 +16,8 @@ import { noteTestSubmitted } from "@/lib/scoringRefetch";
 export function markStaleAfterPracticeAnswer() {
   void queryClient.invalidateQueries({ queryKey: ["chapter"], refetchType: "none" });
   void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY, refetchType: "none" });
+  // Analytics' weak chapters count practice answers too.
+  void queryClient.invalidateQueries({ queryKey: ANALYTICS_QUERY_KEY, refetchType: "none" });
 
   // The streak only changes on the first answer of the day, so refetch it now
   // (if the header is showing it) only then; that also lets the header's

@@ -16,6 +16,9 @@ export function useAnalyticsQuery() {
     },
     // A just-submitted test appears once the worker has scored it.
     refetchInterval: () => refetchWhileScoring(),
+    // Coming back to a tab left open (e.g. after a test or practice in
+    // another tab) refreshes it, if the copy is over a minute old.
+    refetchOnWindowFocus: true,
   });
 }
 

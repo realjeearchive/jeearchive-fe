@@ -20,15 +20,18 @@ describe("query client defaults", () => {
 describe("markStaleAfterPracticeAnswer", () => {
   beforeEach(() => queryClient.clear());
 
-  it("marks the chapter and dashboard caches stale", async () => {
+  it("marks the chapter, dashboard and analytics caches stale", async () => {
     queryClient.setQueryData(["chapter", "laws-of-motion"], { x: 0 });
     queryClient.setQueryData(DASHBOARD_QUERY_KEY, { x: 0 });
+    queryClient.setQueryData(ANALYTICS_QUERY_KEY, { x: 0 });
 
     markStaleAfterPracticeAnswer();
     await Promise.resolve();
 
     expect(isStale(["chapter", "laws-of-motion"])).toBe(true);
     expect(isStale(DASHBOARD_QUERY_KEY)).toBe(true);
+    // Weak chapters on the analytics page include practice answers.
+    expect(isStale(ANALYTICS_QUERY_KEY)).toBe(true);
   });
 
   it("marks the streak stale once today's first answer has already been counted", async () => {
