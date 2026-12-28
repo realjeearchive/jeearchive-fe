@@ -1,5 +1,9 @@
-import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { LandingPage } from "@/components/landing/LandingPage/LandingPage";
+
+// Built once as static HTML; signed-in visitors are sent to /dashboard by a
+// small inline script on the page (see RevealScript/inline.ts).
+export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "JEE Archive - Free JEE Main & Advanced Mock Tests with NTA Interface",
@@ -22,5 +26,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  redirect("/login");
+  return <LandingPage />;
 }

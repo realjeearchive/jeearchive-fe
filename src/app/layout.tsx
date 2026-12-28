@@ -47,7 +47,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: the landing page adds a class to <html> before
+    // React loads (its scroll-reveal switch); only this element is affected.
+    <html lang="en" suppressHydrationWarning>
       <body
         style={{
           backgroundColor: "var(--bg-main)",

@@ -1,0 +1,213 @@
+/* Top bar, measured from getnotchnook.com (29 Dec 2026): sizes, colours,
+   the 40px scroll point and the .5s morph into a floating pill. Our font
+   (Instrument Sans) and our own links and buttons. */
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 max(10px, 3vw);
+  pointer-events: none;
+  transition: padding 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pill {
+  padding-top: 12px;
+}
+
+.nav {
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1240px;
+  height: 76px;
+  padding: 0 max(6px, 2vw);
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: #fff;
+  transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pill .nav {
+  max-width: 980px;
+  height: 60px;
+  padding: 0 9px 0 20px;
+  border-color: rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  background: rgba(20, 18, 24, 0.82);
+  box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.8);
+  -webkit-backdrop-filter: blur(40px) saturate(1.5);
+  backdrop-filter: blur(40px) saturate(1.5);
+}
+@media (min-width: 1280px) {
+  .pill .nav {
+    max-width: 1140px;
+  }
+}
+
+/* Logo and name */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand img {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+.brand span {
+  font-size: 17.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* Links (desktop) */
+.links {
+  display: none;
+  align-items: center;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.65);
+}
+.pill .links {
+  gap: 24px;
+}
+.links li {
+  white-space: nowrap;
+}
+.links a,
+.signIn {
+  transition: color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.links a:hover,
+.signIn:hover {
+  color: #fff;
+}
+@media (min-width: 1024px) {
+  .links {
+    display: flex;
+  }
+}
+
+/* Right side: Sign in, Start free, menu button */
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+.signIn {
+  display: none;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.65);
+}
+@media (min-width: 1024px) {
+  .signIn {
+    display: inline-flex;
+  }
+}
+@media (max-width: 360px) {
+  .cta {
+    display: none;
+  }
+}
+
+.menuButton {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+}
+.menuButton:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.menuButton svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+@media (min-width: 1024px) {
+  .menuButton {
+    display: none;
+  }
+}
+
+/* Menu panel (below 1024px), opens under the pill with no animation */
+.panel {
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 980px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 28px;
+  background: rgba(20, 18, 24, 0.92);
+  color: #fff;
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.933);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.panel ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panel a {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 16px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.85);
+}
+.panel a:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+@media (min-width: 1024px) {
+  .panel {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .nav {
+    transition: none;
+  }
+}

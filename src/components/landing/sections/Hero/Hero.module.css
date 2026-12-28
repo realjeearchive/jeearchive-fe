@@ -1,0 +1,118 @@
+/* Hero. Layout and entrance follow getnotchnook.com's hero (measured
+   29 Dec 2026); type and buttons are scaled down about a quarter from theirs
+   (owner: too big). Colours are ours: the app's amber (#F59E0B). */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-bottom: clamp(40px, 5vw, 72px);
+}
+
+/* Amber light from the top of the page, and a faint spill behind the monitor. */
+.ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(70% 50% at 50% 0, rgb(66, 38, 6) 0, transparent 70%),
+    radial-gradient(48% 28% at 50% 74%, rgba(245, 158, 11, 0.08), transparent 70%),
+    var(--bg);
+}
+
+.copy {
+  box-sizing: border-box;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: calc(var(--nav-h) + clamp(32px, 5vw, 64px)) max(16px, 4vw) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  color: #fff;
+}
+.title span {
+  display: block;
+}
+.quiet {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.sub {
+  margin: 20px 0 0;
+  max-width: 36em;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.65);
+  text-wrap: pretty;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.fine {
+  margin: 16px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.screen {
+  margin-top: clamp(36px, 5vw, 64px);
+  /* Same side padding as the nav, so the monitor lines up with it. */
+  padding: 0 max(10px, 3vw);
+}
+
+@media (max-width: 640px) {
+  .sub {
+    font-size: 15.5px;
+  }
+}
+
+/* Entrance, as on Notchnook: the headline lifts 12px quickly, the rest
+   rises 72px and fades in, one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .title,
+  .screen {
+    animation: lift 0.22s ease-out both;
+  }
+  .sub,
+  .cta,
+  .fine {
+    animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .sub {
+    animation-delay: 0.08s;
+  }
+  .cta {
+    animation-delay: 0.16s;
+  }
+  .fine {
+    animation-delay: 0.24s;
+  }
+}
+@keyframes lift {
+  from {
+    transform: translateY(12px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0.01;
+    transform: translateY(72px);
+  }
+}

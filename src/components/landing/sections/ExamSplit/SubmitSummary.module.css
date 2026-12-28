@@ -1,0 +1,69 @@
+/* TestSubmissionSummary.module.css with the app's tokens resolved. */
+.page {
+  box-sizing: border-box;
+  background: #f7f7f7;
+  color: #333;
+  font-family: "jeearchive-login-font", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color-scheme: light;
+}
+.banner {
+  padding: 8px 16px;
+  background: #363636;
+  color: #dbd66c;
+  font-size: 12px;
+  font-weight: 700;
+}
+.content {
+  padding: 24px;
+}
+.table {
+  width: 100%;
+  margin-bottom: 40px;
+  border-collapse: collapse;
+  border: 1px solid #cfcfcf;
+  white-space: nowrap;
+}
+.table th,
+.table td {
+  padding: 10px 8px;
+  border: 1px solid #cfcfcf;
+  text-align: left;
+  font-size: 14px;
+  color: #333;
+}
+.table th {
+  background: #e3f7fd;
+}
+.table .center {
+  text-align: center;
+}
+.actions {
+  margin-top: 40px;
+  text-align: center;
+}
+.prompt {
+  margin: 0 0 24px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+.back,
+.submit {
+  padding: 10px 32px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.back {
+  background: #9ca3af;
+}
+.submit {
+  background: #ef4444;
+}

@@ -1,0 +1,235 @@
+/* Frames around the exam screen: a browser on a desktop monitor on wide screens, a phone
+   below 900px. The screen inside is drawn at its own size and scaled. */
+
+.desktop {
+  display: block;
+}
+.phoneOnly {
+  display: none;
+}
+@media (max-width: 899px) {
+  .desktop {
+    display: none;
+  }
+  .phoneOnly {
+    display: block;
+  }
+}
+
+/* Desktop monitor, as wide as the nav (max 1240px): a thin dark-metal edge,
+   black glass around the screen, a soft glare, and a stand. */
+.monitor {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+.body {
+  padding: 2px;
+  border-radius: clamp(16px, 1.7vw, 24px);
+  background: linear-gradient(180deg, #44444c, #1d1d22 35%, #141418);
+  box-shadow:
+    0 40px 120px -40px rgba(0, 0, 0, 0.9),
+    0 0 140px -40px rgba(245, 158, 11, 0.22);
+}
+.glass {
+  position: relative;
+  padding: clamp(8px, 1vw, 14px);
+  border-radius: calc(clamp(16px, 1.7vw, 24px) - 2px);
+  background: #050506;
+}
+.glass .frame {
+  border-radius: clamp(3px, 0.4vw, 6px);
+}
+.glare {
+  position: absolute;
+  inset: clamp(8px, 1vw, 14px);
+  border-radius: clamp(3px, 0.4vw, 6px);
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 34%);
+  pointer-events: none;
+}
+.neck {
+  width: 15%;
+  height: clamp(40px, 5.4vw, 80px);
+  margin: 0 auto;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0) 45%),
+    linear-gradient(90deg, #18181c, #2e2e35 50%, #18181c);
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+}
+.foot {
+  width: 26%;
+  height: clamp(6px, 0.7vw, 10px);
+  margin: 0 auto;
+  border-radius: 3px 3px 8px 8px;
+  background: linear-gradient(180deg, #3a3a42, #1b1b20);
+  box-shadow: 0 18px 30px -8px rgba(0, 0, 0, 0.85);
+}
+
+/* Mac browser title bar, drawn in the screen's own pixels */
+.bar {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  background: linear-gradient(180deg, #f4f4f4, #e7e7e7);
+  border-bottom: 1px solid #d0d0d0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+}
+.lights {
+  display: flex;
+  gap: 8px;
+}
+.lights i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
+}
+.lights i:nth-child(2) {
+  background: #febc2e;
+}
+.lights i:nth-child(3) {
+  background: #28c840;
+}
+.nav {
+  display: flex;
+  gap: 12px;
+  margin-left: 6px;
+}
+.nav svg,
+.url svg {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nav svg {
+  width: 17px;
+  height: 17px;
+  stroke: #8c8c8c;
+  stroke-width: 2.2;
+}
+.nav svg + svg {
+  stroke: #c4c4c4;
+}
+.url {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 460px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  color: #3a3a3a;
+  font-size: 13px;
+  line-height: 1;
+}
+.url svg {
+  width: 11px;
+  height: 11px;
+  stroke: #707070;
+  stroke-width: 2.4;
+}
+
+/* Phone */
+.phone {
+  width: min(100%, 340px);
+  margin: 0 auto;
+  padding: 9px;
+  border-radius: 46px;
+  background: #1a1a20;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 30px 70px -40px rgba(10, 10, 30, 0.55);
+}
+.phone .frame {
+  border-radius: 37px;
+}
+
+/* The scaled area */
+.frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #f7f7f7;
+}
+.frame > div:first-child {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+/* Until the first measurement the screen would show at full size. */
+.frame:not([data-ready]) > div:first-child {
+  visibility: hidden;
+}
+
+/* Pointer (desktop) and touch mark (phone), in the screen's own pixels */
+.pointer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  width: 24px;
+  height: 24px;
+  margin: -3.2px 0 0 -5.5px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+.pointer svg {
+  display: block;
+  transform-origin: 5.5px 3.2px;
+}
+.touch {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  background: rgba(20, 20, 30, 0.22);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.9),
+    0 2px 10px rgba(0, 0, 0, 0.25);
+}
+.ripple {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 19;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: rgba(27, 125, 182, 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

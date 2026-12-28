@@ -1,0 +1,76 @@
+/* Landing page shell. Tokens follow LANDING_DESIGN_SHEET.md §1 and live on
+   this root class, not :root, so the dashboard's tokens never clash. */
+
+.landing {
+  /* Colours (dark) */
+  --bg: #0b0b0d;
+  --ink: #f5f5f6;
+  --soft: #8e8e96;
+  --line: #1d1d21;
+  --pill: #18181c;
+  --tile: #151517;
+  --on: #ffffff;
+  --on-soft: rgba(255, 255, 255, 0.8);
+  --glass: rgba(14, 14, 22, 0.4);
+  --glass-edge: rgba(255, 255, 255, 0.2);
+  --stage: #0e0e16;
+  --desk: #101018;
+
+  /* Type */
+  --sans: var(--font-landing), "Instrument Sans", "Helvetica Neue", Arial, system-ui, sans-serif;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-swap: cubic-bezier(0.3, 0.7, 0.2, 1);
+
+  /* Layout */
+  --nav-h: 76px;
+
+  color-scheme: dark;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* The root layout paints the body in the dashboard brown; under the landing
+   page the overscroll area should match the page. */
+:global(body):has(.landing) {
+  background-color: #0b0b0d !important;
+}
+
+/* Resets sit inside :where() so any component class beats them. */
+:where(.landing a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(.landing button) {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:where(.landing :focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.landing) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Frame around the hero card: 16px at the sides and bottom. */
+/* Sections run edge to edge and set their own padding; the hero starts
+   under the fixed nav and pads itself down past it. */
+.page {
+  display: flex;
+  flex-direction: column;
+}

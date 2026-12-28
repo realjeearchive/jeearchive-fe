@@ -1,0 +1,207 @@
+/* Buttons, LANDING_DESIGN_SHEET.md §3.12 */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 15.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* Primary: ink fill (cards on the page background) */
+.primary {
+  border: 1px solid var(--ink);
+  padding: 14px 26px;
+  background: var(--ink);
+  color: var(--bg);
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, border-color 0.2s;
+}
+.primary:hover,
+.primary:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -16px var(--ink);
+}
+
+/* Primary on dark picture cards */
+.light {
+  border: 1px solid #fff;
+  padding: 14px 26px;
+  background: #fff;
+  color: #0b0b0c;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
+}
+.light:hover,
+.light:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px -12px rgba(255, 255, 255, 0.6);
+}
+
+.ghost {
+  border: 1px solid var(--line);
+  padding: 14px 26px;
+  background: none;
+  color: var(--ink);
+  transition: transform 0.25s var(--ease-out), border-color 0.2s;
+}
+.ghost:hover,
+.ghost:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--ink);
+}
+
+/* Big (hero): Notchnook's hero buttons, scaled down to 48px. Solid is the brand amber; line is
+   a see-through outline. On hover the label shifts left and an arrow slides
+   in on its right. */
+.bigSolid,
+.bigLine {
+  position: relative;
+  height: 48px;
+  padding: 0 24px;
+  gap: 8px;
+  border-radius: 14px;
+  font-size: 15.5px;
+  transition: transform 0.25s, background-color 0.25s, border-color 0.15s;
+}
+.bigSolid {
+  background: #f59e0b;
+  color: #1c1305;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 14px 34px -18px rgba(245, 158, 11, 0.75);
+}
+.bigSolid:hover,
+.bigSolid:focus-visible {
+  background: #fbad26;
+}
+.bigLine {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.bigLine:hover,
+.bigLine:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+.label {
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nudge {
+  position: absolute;
+  top: 50%;
+  right: 15px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bigSolid:hover .label,
+.bigSolid:focus-visible .label,
+.bigLine:hover .label,
+.bigLine:focus-visible .label {
+  transform: translateX(-8px);
+}
+.bigSolid:hover .nudge,
+.bigSolid:focus-visible .nudge,
+.bigLine:hover .nudge,
+.bigLine:focus-visible .nudge {
+  opacity: 1;
+  transform: none;
+}
+
+.primary:active,
+.light:active,
+.ghost:active,
+.bigSolid:active,
+.bigLine:active {
+  transform: scale(0.98);
+}
+
+/* Nav, white (the nav's main action; Notchnook's "Get Pro" sizes) */
+.navWhite {
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 14px;
+  background: #fff;
+  color: #16131c;
+  font-size: 14.5px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent);
+  transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1), color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.navWhite:hover,
+.navWhite:focus-visible {
+  background: #ece8f3;
+}
+
+/* Icon swap: on hover the icon slides down and an arrow drops in. */
+.ico {
+  display: grid;
+  width: 17px;
+  height: 17px;
+  overflow: hidden;
+  flex: none;
+}
+.ico > * {
+  grid-area: 1 / 1;
+  width: 17px;
+  height: 17px;
+  transition: transform 0.4s var(--ease-swap), opacity 0.3s ease;
+}
+.icon {
+  display: grid;
+}
+.icon svg {
+  width: 17px;
+  height: 17px;
+}
+.arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: translateY(-120%);
+  opacity: 0;
+}
+.button:hover .icon,
+.button:focus-visible .icon {
+  transform: translateY(120%);
+  opacity: 0;
+}
+.button:hover .arrow,
+.button:focus-visible .arrow {
+  transform: none;
+  opacity: 1;
+}
+
+@media (max-width: 440px) {
+  .bigSolid,
+  .bigLine {
+    height: 46px;
+    padding: 0 20px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .ico > *,
+  .label,
+  .nudge {
+    transition: none;
+  }
+}

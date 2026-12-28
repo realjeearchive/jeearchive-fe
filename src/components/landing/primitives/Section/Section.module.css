@@ -1,0 +1,26 @@
+/* Section shell. Outer and inner padding are the nav's (header and bar), so
+   section content lines up with the logo and the nav's right edge. */
+.section {
+  padding: clamp(64px, 8vw, 112px) max(10px, 3vw);
+  scroll-margin-top: 12px;
+}
+.inner {
+  box-sizing: border-box;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 max(6px, 2vw);
+}
+
+/* Reveal: children marked data-rise fade up 28px over 1s, 110ms apart
+   (--i is each child's place). Hidden only under html.lp-anim, which the
+   inline script sets when motion is allowed, so nothing hides without JS. */
+:global(html.lp-anim) .section [data-rise] {
+  transition:
+    opacity 1s var(--ease-out),
+    transform 1s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+:global(html.lp-anim) .section:not([data-in]) [data-rise] {
+  opacity: 0;
+  transform: translateY(28px);
+}
