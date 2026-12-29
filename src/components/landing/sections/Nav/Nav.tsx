@@ -53,7 +53,7 @@ export function Nav() {
       <nav className={styles.nav} aria-label="Main">
         <Link href="/" className={styles.brand} onClick={close}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/logo.webp" alt="" width={30} height={30} />
+          <img src="/images/logo-128.webp" alt="" width={30} height={30} />
           <span>{nav.brand}</span>
         </Link>
 

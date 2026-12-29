@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { ExamScreen } from "../Hero/ExamDemo/ExamScreen";
 import s from "./ExamSplit.module.css";
 
@@ -44,17 +44,33 @@ export function Crop({ region, children }: { region: Region; children: ReactNode
   );
 }
 
+/**
+ * One panel of a screen as a floating card: the card has the region's
+ * shape, as large as fits its box (CSS, from --w and --h), and the region
+ * fills it exactly. Regions are cut at the panel's own edges, so no text is
+ * cut through.
+ */
+export function Sheet({ region, children }: { region: Region; children: ReactNode }) {
+  return (
+    <div className={s.sheet} style={{ "--w": region.w, "--h": region.h } as CSSProperties}>
+      <Crop region={region}>{children}</Crop>
+    </div>
+  );
+}
+
 type StillProps = Omit<ComponentProps<typeof ExamScreen>, "rootRef" | "phone" | "width" | "height"> & {
   width?: number;
   height?: number;
+  /** The phone layout (draw it at 390x760). */
+  phone?: boolean;
 };
 
 /** The hero's exam screen, still; by default at the hero monitor's size (1440x856). */
-export function StillExam({ width = 1440, height = 856, ...props }: StillProps) {
+export function StillExam({ width = 1440, height = 856, phone = false, ...props }: StillProps) {
   const ref = useRef<HTMLDivElement>(null);
   return (
     <div ref={ref}>
-      <ExamScreen {...props} phone={false} width={width} height={height} rootRef={ref} />
+      <ExamScreen {...props} phone={phone} width={width} height={height} rootRef={ref} />
     </div>
   );
 }

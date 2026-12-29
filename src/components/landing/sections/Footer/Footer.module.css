@@ -1,0 +1,138 @@
+/* The page's footer (sheet §3.11). Lorain's, measured at 1440: a full-width
+   hairline, then the brand block and link columns on a 1.8 / 1 / 1 / 1 / .8
+   grid, then a 13.5px base row. Same container as the sections, so it lines
+   up with the nav. Her picture scene is left out, so the base row closes
+   the page. */
+
+.ft {
+  margin-top: clamp(16px, 3vw, 48px);
+  border-top: 1px solid var(--line);
+  padding: 0 max(10px, 3vw);
+}
+
+.in,
+.base {
+  box-sizing: border-box;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-inline: max(6px, 2vw);
+}
+
+.in {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr 1fr 0.8fr;
+  gap: 40px clamp(20px, 3vw, 44px);
+  padding-top: clamp(44px, 6vw, 84px);
+}
+
+/* ---------- Brand block ---------- */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+.logo img {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+.logo b {
+  white-space: nowrap;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+.logo span {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.brand p {
+  max-width: 31ch;
+  margin: 16px 0 22px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.btn {
+  padding: 13px 22px 13px 18px;
+  font-size: 15px;
+}
+
+/* ---------- Link columns ---------- */
+
+.title {
+  margin: 6px 0 14px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.in ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.in ul a {
+  transition: color 0.2s;
+}
+.in ul a:hover,
+.in ul a:focus-visible {
+  color: var(--ink);
+}
+.ext::after {
+  content: " ↗";
+  font-size: 0.85em;
+}
+
+/* ---------- Base row ---------- */
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  margin-top: clamp(36px, 5vw, 64px);
+  padding-bottom: 28px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.top {
+  margin-left: auto;
+  transition: color 0.2s;
+}
+.top:hover,
+.top:focus-visible {
+  color: var(--ink);
+}
+
+/* ---------- Smaller screens ---------- */
+
+/* Where the brand column is too narrow for name and tag on one line */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .logo span {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .in {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .in {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

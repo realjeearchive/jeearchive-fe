@@ -5,7 +5,8 @@ interface Props {
   eyebrow: string;
   /** Two-tone heading, as in the hero: the second part is quieter. */
   title: { lead: string; quiet: string };
-  lede?: string;
+  /** Text, or text with a link in it. */
+  lede?: React.ReactNode;
   align?: "left" | "center";
   className?: string;
 }

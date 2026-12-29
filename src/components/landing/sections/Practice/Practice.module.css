@@ -1,0 +1,496 @@
+/* Section 5, Practice (sheet §3.7). The row and cards are Lorain's #sky,
+   measured at 1440 (29 Dec 2026): gap 10, height clamp(320px,33vw,460px),
+   radius 20, open card flex-grow 6.5 over .7s --ease-swap, caption bar
+   with a transparent → rgba(6,8,20,.42) fade, title 12.5 → 21px.
+   Where Lorain has a sky, each card has one screen of chapter-wise
+   practice (Scenes.tsx) in a light of the step's colour. At 860 and
+   below the row turns into a column and the open card unfolds downwards,
+   as a screen can't be cropped the way a sky can. */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(24px, 3vw, 38px);
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  height: clamp(320px, 33vw, 460px);
+  /* The pictures are sized off the row (cqh here, cqw in the column). */
+  container-type: size;
+}
+
+.card {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0e0e12;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: flex-grow 0.7s var(--ease-swap);
+}
+.card[aria-pressed="true"] {
+  flex-grow: 6.5;
+  cursor: default;
+}
+.card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* The step's light. A closed card is a plain strip of its colour, lit
+   from below like one of Lorain's skies; the open card is lit from the top
+   left. The two cross-fade. */
+.light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #121215, #0b0b0e);
+  transition: filter 0.3s;
+}
+.light::before,
+.light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.7s var(--ease-swap);
+}
+.light::before {
+  background:
+    radial-gradient(120% 55% at 50% 100%, rgba(var(--tint), 0.34), transparent 75%),
+    linear-gradient(180deg, rgba(var(--tint), 0.04), rgba(var(--tint), 0.16));
+}
+.light::after {
+  background:
+    radial-gradient(95% 75% at 12% 0, rgba(var(--tint), 0.3), transparent 70%),
+    radial-gradient(70% 60% at 100% 100%, rgba(var(--tint), 0.12), transparent 70%);
+  opacity: 0;
+}
+.card[aria-pressed="true"] .light::before {
+  opacity: 0;
+}
+.card[aria-pressed="true"] .light::after {
+  opacity: 1;
+}
+.card:not([aria-pressed="true"]):hover .light {
+  filter: brightness(1.18);
+}
+
+/* The picture: 1em is one pixel of a 460px-tall row, so it scales with
+   the row and never reflows while a card opens. */
+.body {
+  position: absolute;
+  inset: 0;
+  font-size: calc(100cqh / 460);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.card[aria-pressed="true"] .body {
+  opacity: 1;
+  transition: opacity 0.5s 0.2s;
+}
+.body > * {
+  position: absolute;
+  left: 24em;
+  top: 24em;
+  transition: translate 0.8s var(--ease-swap);
+}
+.card:not([aria-pressed="true"]) .body > * {
+  translate: 0 16em;
+}
+
+/* A closed card shows the step's icon. */
+.mark {
+  position: absolute;
+  z-index: 2;
+  top: 46%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: rgba(var(--tint), 0.12);
+  box-shadow: inset 0 0 0 1px rgba(var(--tint), 0.35);
+  color: rgb(var(--tint));
+  transition:
+    opacity 0.3s,
+    scale 0.3s;
+}
+.mark svg,
+.capIcon svg {
+  width: 18px;
+  height: 18px;
+}
+.card[aria-pressed="true"] .mark {
+  opacity: 0;
+  scale: 0.8;
+}
+.card:not([aria-pressed="true"]):hover .mark {
+  scale: 1.08;
+}
+
+/* Caption bar */
+.cap {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 16px 20px;
+  white-space: nowrap;
+  background: linear-gradient(transparent, rgba(6, 8, 20, 0.42));
+}
+.capIcon {
+  display: none;
+}
+.card:not([aria-pressed="true"]) .cap {
+  justify-content: center;
+  padding-inline: 8px;
+}
+.cap b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  transition: font-size 0.4s;
+}
+.card[aria-pressed="true"] .cap b {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.num {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  line-height: 1.5;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.card[aria-pressed="true"] .num {
+  opacity: 0.75;
+}
+.card:not([aria-pressed="true"]) .num {
+  display: none;
+}
+
+/* ——— The day bar (Lorain's .daybar, measured at 1440): a 46px round
+   button, then a 62px strip with radius 12, labels 12px under it. Here a
+   segment per step; the playhead crosses the open step's segment in 4 s. */
+.bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  margin-top: calc(clamp(24px, 3vw, 38px) * -1 + clamp(20px, 2.6vw, 32px));
+}
+.play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f5f5f6;
+  color: #0b0b0d;
+  cursor: pointer;
+  transition: scale 0.2s var(--ease-out);
+}
+.play:hover {
+  scale: 1.06;
+}
+.play:focus-visible,
+.strip:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.play svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.strip {
+  position: relative;
+  display: flex;
+  height: 62px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #08080c;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+.seg {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  color: rgba(255, 255, 255, 0.35);
+  background:
+    radial-gradient(90% 70% at 50% 100%, rgba(var(--tint), 0.22), transparent 75%),
+    linear-gradient(180deg, transparent, rgba(var(--tint), 0.06));
+  transition: color 0.4s;
+}
+.seg + .seg {
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+.seg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 90% at 50% 100%, rgba(var(--tint), 0.42), transparent 80%),
+    linear-gradient(180deg, rgba(var(--tint), 0.05), rgba(var(--tint), 0.16));
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-swap);
+}
+.seg[data-on] {
+  color: rgb(var(--tint));
+}
+.seg[data-on]::after {
+  opacity: 1;
+}
+.seg svg {
+  position: relative;
+  z-index: 1;
+  width: 17px;
+  height: 17px;
+}
+
+/* The playhead: a 1.5px line with a glowing dot, as Lorain's with her sun. */
+.head {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: calc(100% / var(--n) * var(--at));
+  width: calc(100% / var(--n));
+  pointer-events: none;
+  transition: left 0.5s var(--ease-swap);
+}
+.head i {
+  position: absolute;
+  inset: 0;
+  animation: lpPlayhead var(--every) linear forwards;
+}
+.head i[data-paused] {
+  animation-play-state: paused;
+}
+.head i::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1.5px;
+  background: #fff;
+}
+.head i::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: -6px;
+  width: 13.5px;
+  height: 13.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 3px rgba(var(--tint), 0.55),
+    0 0 14px 3px rgba(var(--tint), 0.6);
+}
+@keyframes lpPlayhead {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+.ticks {
+  display: flex;
+  margin-top: 7px;
+}
+.ticks span {
+  flex: 1;
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  transition: color 0.4s;
+}
+.ticks span[data-on] {
+  color: var(--ink);
+}
+
+/* The sentence for the open step (Lorain's .line: 17px, --soft). */
+.line {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--soft);
+  font-size: 17px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.fine {
+  margin: calc(clamp(24px, 3vw, 38px) * -1 + 14px) 0 0;
+  max-width: 60ch;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--soft);
+  text-align: center;
+}
+
+/* Below 1100 the open card takes a bigger share, so the picture fits. */
+@media (max-width: 1100px) {
+  .card[aria-pressed="true"] {
+    flex-grow: 7;
+  }
+}
+
+/* ——— 860 and below: a column; the open card unfolds downwards. ——— */
+@media (max-width: 860px) {
+  .row {
+    flex-direction: column;
+    gap: 8px;
+    height: auto;
+    container-type: inline-size;
+  }
+  .card {
+    display: grid;
+    grid-template-rows: auto 0fr;
+    flex: none;
+    border-radius: 16px;
+    transition: grid-template-rows 0.7s var(--ease-swap);
+  }
+  .card[aria-pressed="true"] {
+    grid-template-rows: auto 1fr;
+  }
+  /* The column keeps one light for open and closed cards. */
+  .light::before,
+  .light::after {
+    display: none;
+  }
+  .light {
+    background:
+      radial-gradient(80% 90% at 0 0, rgba(var(--tint), 0.28), transparent 70%),
+      radial-gradient(60% 60% at 100% 100%, rgba(var(--tint), 0.1), transparent 70%),
+      linear-gradient(180deg, #131316, #0b0b0e);
+  }
+  .cap,
+  .card:not([aria-pressed="true"]) .cap {
+    position: static;
+    grid-row: 1;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 14px 18px;
+    background: none;
+  }
+  .capIcon {
+    display: grid;
+    color: rgb(var(--tint));
+  }
+  .cap b,
+  .card[aria-pressed="true"] .cap b {
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    transition: none;
+  }
+  .num {
+    font-size: 14px;
+  }
+  .mark {
+    display: none;
+  }
+  .body {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    min-height: 0;
+    overflow: hidden;
+    font-size: calc(100cqw / 640);
+  }
+  .body > * {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 0 24em 24em;
+  }
+  .card:not([aria-pressed="true"]) .body {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .body {
+    font-size: calc(100cqw / 400);
+  }
+  .card[aria-pressed="true"] .num {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .bar {
+    gap: 10px;
+  }
+  .play {
+    width: 40px;
+    height: 40px;
+    margin-top: 6px;
+  }
+  .strip {
+    height: 52px;
+    border-radius: 10px;
+  }
+  .head i::after {
+    top: 6px;
+  }
+  .ticks {
+    display: none;
+  }
+  .line {
+    font-size: 15.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .light::before,
+  .light::after,
+  .body,
+  .card[aria-pressed="true"] .body,
+  .body > *,
+  .mark,
+  .cap b,
+  .num,
+  .seg::after,
+  .head {
+    transition: none;
+  }
+}

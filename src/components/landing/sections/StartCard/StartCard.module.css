@@ -1,0 +1,115 @@
+/* Section 4, the Start card (sheet §3.6). Card sizes are Lorain's #download,
+   measured at 1440 (29 Dec 2026): 28px radius, 96/20/76 padding, 20px gap,
+   88px icon, white pill button, 14px small line. Heading and lede use our
+   scaled-down section type (SectionHead). */
+
+.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: clamp(48px, 7vw, 96px) 20px clamp(40px, 6vw, 76px);
+  border-radius: 28px;
+  text-align: center;
+  color: #fff;
+  /* The hero's amber light, from the top of the card, over --stage. */
+  background:
+    radial-gradient(70% 75% at 50% 0, rgb(70, 40, 8) 0, rgba(70, 40, 8, 0.35) 45%, transparent 75%),
+    radial-gradient(40% 50% at 50% 100%, rgba(245, 158, 11, 0.07), transparent 70%),
+    var(--stage);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* The question palette, faint, only toward the edges. */
+.palette {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0.16;
+  /* Clear in the middle, where the text is; a hint toward the edges. */
+  mask-image: radial-gradient(ellipse at center, transparent 42%, #000 96%);
+}
+.answered {
+  fill: #5b9a3c;
+}
+.notAnswered {
+  fill: #c4553a;
+}
+.marked {
+  fill: #815ea0;
+}
+.notVisited {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.42);
+  stroke-width: 1.5;
+}
+
+/* Our logo on a dark tile, standing in for Lorain's app icon. */
+.appIcon {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #1f1d1c, #111013);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 10, 0.5));
+}
+.appIcon img {
+  display: block;
+  width: 58px;
+  height: 58px;
+}
+
+.title {
+  margin: 0;
+  max-width: 20ch;
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  text-shadow: 0 2px 40px rgba(6, 6, 14, 0.5);
+}
+/* Its own line: "Start your first paper." / "It's free." */
+.quiet {
+  display: block;
+  color: rgba(255, 255, 255, 0.45);
+}
+.lede {
+  margin: 0;
+  max-width: 48ch;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+  text-wrap: pretty;
+  text-shadow: 0 1px 20px rgba(6, 6, 14, 0.6);
+}
+/* Lorain's white pill with an icon: 21px on the icon side. */
+.button {
+  padding-left: 21px;
+}
+.small {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.8);
+  text-wrap: balance;
+  text-shadow: 0 1px 20px rgba(6, 6, 14, 0.6);
+}
+
+@media (max-width: 640px) {
+  .card {
+    border-radius: 20px;
+  }
+  .lede {
+    font-size: 15.5px;
+  }
+}

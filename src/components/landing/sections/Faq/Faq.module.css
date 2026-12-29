@@ -1,0 +1,90 @@
+/* Section 7, "FAQ" (sheet §3.10). Lorain's list, measured at 1440: 780px
+   wide, rows split by 1px lines, 20px questions with a chevron that flips
+   when the row opens. */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(24px, 3vw, 38px);
+}
+
+/* The email in the lede */
+.mail {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--soft);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+.mail:hover,
+.mail:focus-visible {
+  text-decoration-color: var(--ink);
+}
+
+.list {
+  width: 100%;
+  max-width: 780px;
+}
+
+.qa {
+  border-top: 1px solid var(--line);
+}
+.qa:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.qa summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 2px;
+  list-style: none;
+  cursor: pointer;
+  font-size: clamp(17px, 1.5vw, 20px);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.qa summary::-webkit-details-marker {
+  display: none;
+}
+/* Chevron: two 1.6px sides of a 10px square, turned to point down, then up
+   when the row is open. */
+.qa summary::after {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-right: 1.6px solid var(--soft);
+  border-bottom: 1.6px solid var(--soft);
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 0.25s;
+}
+.qa[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.qa summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.qa p {
+  max-width: 62ch;
+  margin: -6px 0 0;
+  padding: 0 2px 22px;
+  font-size: 16.5px;
+  line-height: 1.5;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa summary::after {
+    transition: none;
+  }
+}
