@@ -68,9 +68,9 @@
   margin-bottom: var(--space-md);
 }
 
-.iconContainerPhysics { background-color: rgba(96, 198, 255, 0.12); }
-.iconContainerChemistry { background-color: rgba(74, 222, 128, 0.1); }
-.iconContainerMaths { background-color: rgba(192, 132, 252, 0.1); }
+.iconContainerPhysics { background-color: color-mix(in srgb, var(--subject-physics) 12%, transparent); }
+.iconContainerChemistry { background-color: color-mix(in srgb, var(--subject-chemistry) 10%, transparent); }
+.iconContainerMaths { background-color: color-mix(in srgb, var(--subject-maths) 10%, transparent); }
 
 .subjectIconSvg {
   width: 30px;

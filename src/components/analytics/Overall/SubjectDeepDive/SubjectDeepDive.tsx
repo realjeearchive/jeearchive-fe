@@ -5,6 +5,7 @@ import { ResponsivePie } from "@nivo/pie";
 import { AnalyticsCard } from "../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../Shared/chartTheme";
 import { FiTarget, FiMinusCircle, FiClock, FiLock } from "react-icons/fi";
+import { SUBJECT_COLORS, type SubjectName } from "@/theme/subjectColors";
 import styles from "./SubjectDeepDive.module.css";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
@@ -19,13 +20,6 @@ export interface SubjectStats {
 interface SubjectDeepDiveProps {
   data?: SubjectStats[];
 }
-
-// 🔥 FIX: Mapped strictly to your Global Semantic Subject Colors
-const subjectColors: Record<string, string> = {
-  Physics: "var(--subject-physics)",
-  Chemistry: "var(--subject-chemistry)",
-  Mathematics: "var(--subject-maths)",
-};
 
 export const SubjectDeepDive: React.FC<SubjectDeepDiveProps> = ({ data = [] }) => {
   const reducedMotion = usePrefersReducedMotion();
@@ -47,7 +41,7 @@ export const SubjectDeepDive: React.FC<SubjectDeepDiveProps> = ({ data = [] }) =
         <div className={`${styles.container} ${isEmpty ? styles.blurredChart : ""}`} role="list" aria-label="Subject performance breakdown">
           {subjectsToRender.map((sub) => {
             // Fallback to text-primary if an unknown subject is passed
-            const color = subjectColors[sub.subject] || "var(--text-primary)";
+            const color = SUBJECT_COLORS[sub.subject as SubjectName] || "var(--text-primary)";
             const remaining = Math.max(0, 100 - sub.accuracy);
 
             const donutData = [

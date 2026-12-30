@@ -3,6 +3,7 @@
 import React from "react";
 import { AnalyticsCard } from "../../../AnalyticsCard/AnalyticsCard";
 import { TransformedSingleTestUI } from "@/features/analytics/singleTestTransformer";
+import { SUBJECT_COLORS } from "@/theme/subjectColors";
 import styles from "./ScoreCard.module.css";
 
 const SubjectRow = ({
@@ -67,19 +68,19 @@ export const ScoreCard = ({ meta, subjects }: Props) => {
             label="Mathematics"
             score={subjects.maths.score}
             total={subjects.maths.total}
-            color="#FB7185"
+            color={SUBJECT_COLORS.Mathematics}
           />
           <SubjectRow
             label="Physics"
             score={subjects.physics.score}
             total={subjects.physics.total}
-            color="#60A5FA"
+            color={SUBJECT_COLORS.Physics}
           />
           <SubjectRow
             label="Chemistry"
             score={subjects.chemistry.score}
             total={subjects.chemistry.total}
-            color="#34D399"
+            color={SUBJECT_COLORS.Chemistry}
           />
         </div>
       </div>

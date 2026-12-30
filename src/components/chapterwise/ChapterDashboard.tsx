@@ -4,6 +4,7 @@ import React, { useState, useMemo, useRef, useEffect, useDeferredValue } from "r
 import Link from "next/link";
 import { ChapterInfoResponse } from "@/features/chapterWise/api";
 import { sortQuestions } from "@/features/chapterWise/utils";
+import { SUBJECT_COLORS } from "@/theme/subjectColors";
 import Styles from "./ChapterDashboard.module.css";
 
 import Latex from "@/components/testPlayer/Latex/Latex";
@@ -393,11 +394,11 @@ export const ChapterDashboard: React.FC<ChapterDashboardProps> = ({
   const offset = circumference - (progressPercentage / 100) * circumference;
 
   const subjectColor = subject.toLowerCase().includes("physic")
-    ? "var(--subject-physics)"
+    ? SUBJECT_COLORS.Physics
     : subject.toLowerCase().includes("chemis")
-    ? "var(--subject-chemistry)"
+    ? SUBJECT_COLORS.Chemistry
     : subject.toLowerCase().includes("math")
-    ? "var(--subject-maths)"
+    ? SUBJECT_COLORS.Mathematics
     : "var(--color-brand-primary)";
 
   const activeFilterCount =

@@ -3,9 +3,29 @@
 import React from "react";
 import { ResponsiveBar } from "@nivo/bar";
 import { dashboardNivoTheme } from "@/theme/nivoTheme";
+import { SUBJECT_COLORS, type SubjectName } from "@/theme/subjectColors";
 import styles from "./SubjectScoreChart.module.css";
 import { FiTrendingUp } from "react-icons/fi";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
+
+const SUBJECTS: SubjectName[] = ["Physics", "Chemistry", "Mathematics"];
+
+// One pattern per subject: nivo puts an "inherit" background into the pattern's
+// id, and a var(--...) in there breaks the fill="url(#id)" that points to it.
+const BAR_PATTERNS = SUBJECTS.map((subject) => ({
+  id: `lines-${subject}`,
+  type: "patternLines",
+  background: SUBJECT_COLORS[subject],
+  color: "rgba(255, 255, 255, 0.1)",
+  rotation: -45,
+  lineWidth: 2,
+  spacing: 8,
+}));
+
+const BAR_FILLS = SUBJECTS.map((subject) => ({
+  match: { id: subject },
+  id: `lines-${subject}`,
+}));
 
 interface SubjectScoreChartProps {
   data: Array<{
@@ -38,7 +58,7 @@ const SubjectScoreChart: React.FC<SubjectScoreChartProps> = ({ data }) => {
         {hasData ? (
           <ResponsiveBar
             data={data}
-            keys={["Physics", "Chemistry", "Mathematics"]}
+            keys={SUBJECTS}
             indexBy="test"
             theme={dashboardNivoTheme}
             margin={{ top: 20, right: 20, bottom: 50, left: 50 }}
@@ -46,24 +66,9 @@ const SubjectScoreChart: React.FC<SubjectScoreChartProps> = ({ data }) => {
             layout="vertical"
             valueScale={{ type: "linear" }}
             indexScale={{ type: "band", round: true }}
-            colors={{ scheme: "nivo" }}
-            defs={[
-              {
-                id: "lines",
-                type: "patternLines",
-                background: "inherit",
-                color: "rgba(255, 255, 255, 0.1)",
-                rotation: -45,
-                lineWidth: 2,
-                spacing: 8,
-              },
-            ]}
-            fill={[
-              { match: { id: "Physics" }, id: "lines" },
-              { match: { id: "Chemistry" }, id: "lines" },
-              { match: { id: "Mathematics" }, id: "lines" },
-            ]}
-            borderColor={{ from: "color", modifiers: [["darker", 1.6]] }}
+            colors={({ id }) => SUBJECT_COLORS[id as SubjectName]}
+            defs={BAR_PATTERNS}
+            fill={BAR_FILLS}
             axisTop={null}
             axisRight={null}
             axisBottom={{
@@ -78,7 +83,7 @@ const SubjectScoreChart: React.FC<SubjectScoreChartProps> = ({ data }) => {
             }}
             labelSkipWidth={12}
             labelSkipHeight={12}
-            labelTextColor={{ from: "color", modifiers: [["darker", 3]] }}
+            labelTextColor="var(--bg-surface)"
             legends={[
               {
                 dataFrom: "keys",

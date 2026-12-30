@@ -150,10 +150,12 @@ body {
   --color-avatar-bg: #512DA8;
   --color-avatar-border: #6C4DB6;
 
-  /* Global Subject Colors */
-  --subject-physics: #e8c1a0;
-  --subject-chemistry: #f47560;
-  --subject-maths: #f1e15b;
+  /* Global Subject Colors: physics yellow, chemistry green, maths blue.
+     Muted so they sit on the dark cards and stay apart from the brand amber,
+     success green and info blue. In TSX use SUBJECT_COLORS (src/theme). */
+  --subject-physics: #e6cf7a;
+  --subject-chemistry: #54b38e;
+  --subject-maths: #7596e0;
 
   /* Gamification & Leaderboard Colors */
   --color-streak-yellow: #FBBF24;

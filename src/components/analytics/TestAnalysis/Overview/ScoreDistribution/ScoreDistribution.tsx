@@ -5,6 +5,7 @@ import { ResponsivePie, PieCustomLayerProps } from "@nivo/pie";
 import { AnalyticsCard } from "../../../AnalyticsCard/AnalyticsCard";
 import { analyticsChartTheme } from "../../../Shared/chartTheme";
 import { TransformedSingleTestUI } from "@/features/analytics/singleTestTransformer";
+import { SUBJECT_COLORS } from "@/theme/subjectColors";
 import styles from "./ScoreDistribution.module.css";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 
@@ -28,28 +29,28 @@ export const ScoreDistribution = ({ meta, subjects }: Props) => {
         id: "Mathematics",
         label: "Maths",
         value: Math.max(0, subjects.maths.score),
-        color: "var(--subject-maths)",
+        color: SUBJECT_COLORS.Mathematics,
       },
       {
         id: "Physics",
         label: "Physics",
         value: Math.max(0, subjects.physics.score),
-        color: "var(--subject-physics)",
+        color: SUBJECT_COLORS.Physics,
       },
       {
         id: "Chemistry",
         label: "Chemistry",
         value: Math.max(0, subjects.chemistry.score),
-        color: "var(--subject-chemistry)",
+        color: SUBJECT_COLORS.Chemistry,
       },
     ];
     return rawData.filter((d) => d.value > 0);
   }, [subjects]);
 
   const rawData: PieDatum[] = [
-    { id: "Mathematics", label: "Maths", value: 0, color: "var(--subject-maths)" },
-    { id: "Physics", label: "Physics", value: 0, color: "var(--subject-physics)" },
-    { id: "Chemistry", label: "Chemistry", value: 0, color: "var(--subject-chemistry)" },
+    { id: "Mathematics", label: "Maths", value: 0, color: SUBJECT_COLORS.Mathematics },
+    { id: "Physics", label: "Physics", value: 0, color: SUBJECT_COLORS.Physics },
+    { id: "Chemistry", label: "Chemistry", value: 0, color: SUBJECT_COLORS.Chemistry },
   ]; // Only needed for the legend
 
   const totalScore = meta.myScore;

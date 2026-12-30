@@ -367,14 +367,14 @@
 
 .mainsLabel {
   font-size: var(--text-xs);
-  color: var(--subject-physics);
+  color: var(--text-secondary);
   font-weight: 500;
   margin-bottom: 2px;
 }
 
 .advancedLabel {
   font-size: var(--text-xs);
-  color: var(--subject-maths);
+  color: var(--text-secondary);
   font-weight: 500;
   margin-bottom: 2px;
 }

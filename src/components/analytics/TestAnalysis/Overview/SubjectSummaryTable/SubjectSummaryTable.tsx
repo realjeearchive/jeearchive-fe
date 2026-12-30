@@ -3,6 +3,7 @@
 import React from "react";
 import { AnalyticsCard } from "../../../AnalyticsCard/AnalyticsCard";
 import { TransformedSingleTestUI } from "@/features/analytics/singleTestTransformer";
+import { SUBJECT_COLORS, type SubjectName } from "@/theme/subjectColors";
 import styles from "./SubjectSummaryTable.module.css";
 
 interface Props {
@@ -43,13 +44,7 @@ export const SubjectSummaryTable = ({ subjects }: Props) => {
           </thead>
           <tbody>
             {subjectsArray.map((sub) => {
-              // 🔥 FIX: Mapped strictly to your Global Semantic Subject Colors
-              const color =
-                sub.name === "Physics"
-                  ? "var(--subject-physics)"
-                  : sub.name === "Chemistry"
-                  ? "var(--subject-chemistry)"
-                  : "var(--subject-maths)";
+              const color = SUBJECT_COLORS[sub.name as SubjectName];
 
               return (
                 <tr key={sub.name} className={styles.tableRow}>
